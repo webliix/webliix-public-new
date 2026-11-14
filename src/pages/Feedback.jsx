@@ -190,8 +190,8 @@ export default function Feedback() {
       {step === 'success' ? (
         /* ── Success State ─────────────────────────────────────────────── */
         <div className="flex flex-col items-center text-center py-16 space-y-6 !mt-4 sm:!mt-6">
-          <div className="w-20 h-20 rounded-full bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center">
-            <CheckCircle2 className="w-10 h-10 text-emerald-400" />
+          <div className="w-20 h-20 rounded-full bg-theme-primary/15 border border-theme-primary/40 text-theme-primary shadow-spatial flex items-center justify-center">
+            <CheckCircle2 className="w-10 h-10 text-theme-primary" />
           </div>
           <div className="space-y-3">
             <div className="flex items-center justify-center gap-1">
@@ -225,10 +225,8 @@ export default function Feedback() {
         <>
           {/* Page Header */}
           <div className="text-center max-w-xl mx-auto mb-10 space-y-3 !mt-4 sm:!mt-6">
-            <span className="px-4 py-1.5 theme-rounded-badge glass-spatial border border-theme-primary/40 text-xs font-mono text-theme-primary font-semibold uppercase tracking-widest inline-flex items-center gap-1.5">
-              <MessageSquare className="w-3.5 h-3.5" /> We Value Your Opinion
-            </span>
-            <h1 className="text-4xl sm:text-5xl font-display font-extrabold text-theme-text">
+
+        <h1 className="text-4xl sm:text-5xl font-display font-extrabold text-theme-text">
               Client Reviews &amp; <span className="text-shimmer">Verified Project Testimonials</span>
             </h1>
             <p className="text-theme-muted text-base">

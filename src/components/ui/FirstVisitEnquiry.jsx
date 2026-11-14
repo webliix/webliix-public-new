@@ -148,7 +148,7 @@ export default function FirstVisitEnquiry() {
               onClick={(e) => e.stopPropagation()}
             >
               {/* gradient accent bar */}
-              <div className="h-[3px] w-full theme-rounded-container bg-gradient-to-r from-theme-primary via-violet-500 to-theme-primary" />
+              <div className="h-[3px] w-full theme-rounded-container bg-theme-primary" />
 
               {/* mobile drag handle pill */}
               <div className="flex sm:hidden justify-center pt-2.5 pb-0">
@@ -200,17 +200,16 @@ export default function FirstVisitEnquiry() {
                           className="h-9 sm:h-11 w-auto object-contain"
                           draggable={false}
                         />
-                        <div className="space-y-1.5">
-                          <span className="inline-flex items-center gap-1.5 px-3 py-1 theme-rounded-badge bg-theme-primary/15 border border-theme-primary/30 text-theme-primary text-[10px] sm:text-[11px] font-mono font-bold uppercase tracking-widest">
-                            <Sparkles className="w-3 h-3 shrink-0" />
-
+                        <div className="space-y-2">
+                          <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 theme-rounded-badge bg-theme-primary/15 border border-theme-primary/30 text-theme-primary text-xs sm:text-sm font-mono font-bold uppercase tracking-wider">
+                            <Sparkles className="w-3.5 h-3.5 shrink-0" />
                             Free Consultation • Zero Obligation
                           </span>
-                          <h2 className="text-[1.3rem] sm:text-2xl font-display font-extrabold text-theme-text leading-snug">
+                          <h2 className="text-2xl sm:text-3xl font-display font-extrabold text-theme-text leading-snug">
                             Let's Build Something{' '}
                             <span className="text-shimmer">Remarkable</span>
                           </h2>
-                          <p className="text-xs text-theme-muted leading-relaxed max-w-[18rem] mx-auto">
+                          <p className="text-sm sm:text-base text-theme-muted leading-relaxed max-w-sm mx-auto">
                             Share your project details. Our team responds in{' '}
                             <strong className="text-theme-text">under 2 hours</strong>.
                           </p>
@@ -321,12 +320,12 @@ export default function FirstVisitEnquiry() {
                       {/* ── Footer strip ────────────────────── */}
                       <div className="mt-4 pt-4 border-t border-theme-border/40
                                       flex flex-col sm:flex-row items-center justify-between
-                                      gap-2 text-[11px] text-theme-muted">
+                                      gap-2 text-xs sm:text-sm text-theme-muted">
                         <a
                           href={`tel:${siteConfig.brand.contactPhone.replace(/\s/g, '')}`}
-                          className="flex items-center gap-1.5 hover:text-theme-primary transition-colors"
+                          className="flex items-center gap-1.5 hover:text-theme-primary transition-colors font-medium"
                         >
-                          <Phone className="w-3 h-3 shrink-0" />
+                          <Phone className="w-3.5 h-3.5 shrink-0" />
                           {siteConfig.brand.contactPhone}
                         </a>
                         <button
@@ -363,11 +362,11 @@ export default function FirstVisitEnquiry() {
                       {/* animated checkmark */}
                       <div className="relative mt-1">
                         <div className="w-[4.5rem] h-[4.5rem] sm:w-20 sm:h-20 rounded-full
-                                        bg-emerald-500/15 border border-emerald-500/40
+                                        bg-theme-primary/15 border border-theme-primary/40 shadow-spatial
                                         flex items-center justify-center">
                           <motion.svg
                             viewBox="0 0 44 44"
-                            className="w-9 h-9 sm:w-11 sm:h-11 text-emerald-400"
+                            className="w-9 h-9 sm:w-11 sm:h-11 text-theme-primary"
                           >
                             <motion.circle
                               cx="22" cy="22" r="19"
@@ -394,16 +393,16 @@ export default function FirstVisitEnquiry() {
 
                       {/* text */}
                       <div className="space-y-2">
-                        <h2 className="text-xl sm:text-2xl font-display font-extrabold text-theme-text flex items-center justify-center gap-2">
+                        <h2 className="text-2xl sm:text-3xl font-display font-extrabold text-theme-text flex items-center justify-center gap-2">
                           <span>Enquiry Received!</span>
-                          <Sparkles className="w-5 h-5 text-theme-primary shrink-0" />
+                          <Sparkles className="w-6 h-6 text-theme-primary shrink-0" />
                         </h2>
-                        <p className="text-xs sm:text-sm text-theme-muted leading-relaxed max-w-[16rem] sm:max-w-xs mx-auto">
+                        <p className="text-sm sm:text-base text-theme-muted leading-relaxed max-w-sm mx-auto">
                           Thank you,{' '}
                           <strong className="text-theme-text">{form.name || 'there'}</strong>!
                           Our team will review your project and contact you on{' '}
                           <strong className="text-theme-text">{form.phone}</strong>{' '}
-                          within 2 to 4 business hours.
+                          within 2 business hours.
                         </p>
                       </div>
 

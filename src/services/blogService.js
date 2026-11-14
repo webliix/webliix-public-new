@@ -123,11 +123,73 @@ export function normalizeArticle(article) {
   if (typeof normalized.coverImage === 'string') {
     normalized.coverImage = normalized.coverImage.replace(/http:\/\/localhost:(8082|8080|5173)/g, 'https://webliix-crm-backend.onrender.com');
   }
+  if (typeof normalized.coverImageUrl === 'string') {
+    normalized.coverImageUrl = normalized.coverImageUrl.replace(/http:\/\/localhost:(8082|8080|5173)/g, 'https://webliix-crm-backend.onrender.com');
+  }
+  if (typeof normalized.ogImageUrl === 'string') {
+    normalized.ogImageUrl = normalized.ogImageUrl.replace(/http:\/\/localhost:(8082|8080|5173)/g, 'https://webliix-crm-backend.onrender.com');
+  }
   if (typeof normalized.content === 'string') {
     normalized.content = normalized.content.replace(/http:\/\/localhost:(8082|8080|5173)/g, 'https://webliix-crm-backend.onrender.com');
   }
 
+  // Top image: either preview or graph
+  const previewImage = normalized.coverImageUrl || normalized.coverImage || '';
+  const graphImage = normalized.ogImageUrl || '';
+  const topImage = previewImage || graphImage || normalized.featuredImage || '';
+
+  normalized.coverImageUrl = previewImage || topImage;
+  normalized.coverImage = previewImage || topImage;
+  normalized.ogImageUrl = graphImage || topImage;
+  normalized.featuredImage = normalized.featuredImage || topImage;
+
+  // Clean duplicate top image from content body if present (preserving all other body images)
+  if (normalized.content && topImage) {
+    normalized.content = stripDuplicateCoverImages(normalized.content, topImage);
+  }
+
   return normalized;
+}
+
+/**
+ * Strips duplicate cover / hero images from the article's rich HTML content body
+ * so that an article never renders two duplicate images on top.
+ */
+export function stripDuplicateCoverImages(content, topImage) {
+  if (!content || typeof content !== 'string') return content || '';
+  if (!topImage || typeof topImage !== 'string') return content;
+
+  // Extract base asset identifier from topImage (e.g. "veytable-hero-background" or "IMG_2752")
+  let baseKey = '';
+  try {
+    const cleanUrl = topImage.split(/[?#]/)[0];
+    const segments = cleanUrl.split('/');
+    const lastSeg = segments[segments.length - 1] || '';
+    const rawKey = lastSeg.split('.')[0].replace(/^v\d+_?/, '');
+    if (rawKey && rawKey.length >= 4) {
+      baseKey = rawKey;
+    }
+  } catch (_) {}
+
+  if (!baseKey) return content;
+
+  let cleaned = content;
+
+  // Only remove figure/img that specifically matches the top image asset key
+  cleaned = cleaned.replace(/<figure[^>]*>[\s\S]*?<\/figure>/gi, (figureBlock) => {
+    if (figureBlock.includes(baseKey)) return '';
+    return figureBlock;
+  });
+
+  cleaned = cleaned.replace(/<img[^>]+>/gi, (imgTag) => {
+    if (imgTag.includes(baseKey)) return '';
+    return imgTag;
+  });
+
+  // Clean empty paragraphs left behind by removing the duplicate image
+  cleaned = cleaned.replace(/<p[^>]*>[\s\u00a0]*<\/p>/gi, '');
+
+  return cleaned;
 }
 
 /**
@@ -207,6 +269,15 @@ export async function getBlogBySlug(slugOrId) {
     }
     throw new Error('Article not found');
   } catch (err) {
+    // Seamless fallback for aliases / alternate slugs
+    if (slugOrId === 'veytable-restaurant-software') {
+      try {
+        const fallback = await apiRequest('/restaurant-management-software');
+        if (fallback && (fallback.title || fallback.id)) {
+          return normalizeArticle(fallback);
+        }
+      } catch (_) {}
+    }
     console.error(`Failed to load article "${slugOrId}":`, err);
     throw err;
   }

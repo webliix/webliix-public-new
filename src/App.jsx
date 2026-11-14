@@ -44,6 +44,7 @@ const PrivacyPolicy = React.lazy(() => import('./pages/PrivacyPolicy'));
 const TermsAndConditions = React.lazy(() => import('./pages/TermsAndConditions'));
 const RefundPolicy = React.lazy(() => import('./pages/RefundPolicy'));
 const Disclaimer = React.lazy(() => import('./pages/Disclaimer'));
+const Products = React.lazy(() => import('./pages/Products'));
 
 export default function App() {
   return (
@@ -63,6 +64,13 @@ export default function App() {
                       <Route path="/" element={<Home />} />
                       <Route path="/about" element={<About />} />
                       <Route path="/services" element={<Services />} />
+                      <Route path="/solutions" element={<Services />} />
+                      <Route path="/products" element={<Products />} />
+                      <Route path="/veytable" element={<Navigate to="/products" replace />} />
+                      <Route path="/solutions/veytable" element={<Navigate to="/products" replace />} />
+                      <Route path="/products/veytable" element={<Navigate to="/products" replace />} />
+                      <Route path="/qr-booking" element={<Navigate to="/products" replace />} />
+                      <Route path="/restaurant-qr" element={<Navigate to="/products" replace />} />
                       <Route path="/portfolio" element={<Portfolio />} />
                       <Route path="/portfolio-website" element={<Navigate to="/portfolio" replace />} />
                       <Route path="/portfolio-site" element={<Navigate to="/portfolio" replace />} />

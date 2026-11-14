@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
   Sparkles,
   ArrowRight,
   ArrowUpRight,
   CheckCircle2,
-  HelpCircle,
   ChevronDown,
   Globe,
   Layout,
@@ -15,215 +15,111 @@ import {
   Share2,
   Wrench,
   ShieldCheck,
-  Briefcase,
-  Users,
-  Building2,
   Rocket,
   Check,
-  Layers,
-  Send,
-  MessageSquare,
-  Clock,
-  Award,
-  Zap,
   Palette,
   MapPin,
   PhoneCall,
   BarChart3,
   ShoppingCart,
-  TrendingUp,
-  Cpu,
-  Bot,
-  RefreshCw,
-  FileCode,
-  CreditCard,
-  PlusCircle,
-  Star,
-  Info,
-  Lightbulb
+  Zap,
+  Award,
+  Clock,
+  HelpCircle
 } from 'lucide-react';
 import { siteConfig } from '../config/siteConfig';
-import { useModal } from '../context/ModalContext';
 import WebliixCard from '../components/ui/WebliixCard';
 import WebliixButton from '../components/ui/WebliixButton';
-import WebliixIcon from '../components/ui/WebliixIcon';
 import Breadcrumbs from '../components/ui/Breadcrumbs';
-import {
-  WebliixInput,
-  WebliixTextarea,
-  WebliixSelect,
-  WebliixFieldGroup,
-  WebliixLabel,
-  netlifyEncode
-} from '../components/ui/WebliixInput';
-import { submitPublicLead } from '../services/leadService';
-
-const FORM_NAME = 'launchkit-enquiry';
 
 export default function LaunchKit() {
   const [openFaq, setOpenFaq] = useState(null);
-  const [selectedPackage, setSelectedPackage] = useState('02 Professional (Starting @ ₹19,999)');
-  const [formData, setFormData] = useState({
-    name: '',
-    businessName: '',
-    email: '',
-    phone: '',
-    country: '',
-    website: '',
-    needs: 'New Website',
-    package: '02 Professional (Starting @ ₹19,999)',
-    budget: '₹15,000–₹35,000',
-    targetMarket: '',
-    message: ''
-  });
-  const [submitting, setSubmitting] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
-  const { showToast } = useModal();
+  const [activeScenario, setActiveScenario] = useState(1);
 
   const toggleFaq = (index) => {
     setOpenFaq(openFaq === index ? null : index);
   };
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
-  };
-
-  const handleSelectPackageCTA = (pkgName) => {
-    setSelectedPackage(pkgName);
-    setFormData((prev) => ({ ...prev, package: pkgName }));
-    const element = document.getElementById('launchkit-form-section');
-    if (element) {
-      const navOffset = 90;
-      const elementPosition = element.getBoundingClientRect().top;
-      const offsetPosition = elementPosition + window.pageYOffset - navOffset;
-      window.scrollTo({
-        top: offsetPosition,
-        behavior: 'smooth'
-      });
-    }
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setSubmitting(true);
-    try {
-      const reqText = `[Country: ${formData.country || 'N/A'}] [Current Website: ${formData.website || 'None'}] [Target Market: ${formData.targetMarket || 'N/A'}] ${formData.message || ''}`;
-      await submitPublicLead({
-        name: formData.name,
-        email: formData.email,
-        phone: formData.phone,
-        companyName: formData.businessName,
-        serviceRequested: formData.package || 'LaunchKit Tier',
-        requirements: reqText,
-        source: 'LAUNCHKIT_PAGE',
-        page: '/launchkit',
-      });
-      setSubmitted(true);
-      if (showToast) {
-        showToast('Thank you! Your LaunchKit inquiry has been received. Our team will review your business requirements and get back to you within 2 to 4 business hours.', 'success');
-      }
-    } catch (err) {
-      if (showToast) {
-        showToast(err.message || 'Unable to submit your LaunchKit inquiry right now. Please check your connection and try again, or connect directly on WhatsApp at +91 93101 81569.', 'error');
-      }
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
   const cleanPhone = siteConfig.brand.contactPhone.replace(/\D/g, '');
-  const waUrl = `https://wa.me/${cleanPhone}?text=Hi%20Webliix,%20I'm%20interested%20in%20${encodeURIComponent(
-    formData.package || 'LaunchKit'
-  )}%20for%20my%20business%20${encodeURIComponent(formData.businessName || '')}.`;
+  const waUrl = `https://wa.me/${cleanPhone}?text=Hi%20Webliix,%20I'm%20interested%20in%20Webliix%20LaunchKit%20for%20my%20business.`;
 
   // 1. What Your Business Launch Can Include (8 Core Pillars)
   const whatEveryLaunchIncludes = [
     {
       icon: Palette,
       title: 'Brand Identity',
-      items: 'Logo • Colours • Fonts • Visual Direction'
+      items: 'Logo • Colours • Fonts • Brand Kit'
     },
     {
       icon: Layout,
       title: 'Business Website',
-      items: 'Responsive • Clear • Fast • Lead-focused'
+      items: 'Responsive • Fast • Mobile-First • Clear CTAs'
     },
     {
       icon: MapPin,
-      title: 'Google Business Presence',
+      title: 'Google Presence',
       items: 'Business Profile • Maps • Search Console'
     },
     {
       icon: Search,
       title: 'SEO Foundation',
-      items: 'Keyword Research • On-page SEO • Technical Structure'
+      items: 'Keyword Research • On-Page SEO • Schema'
     },
     {
       icon: PhoneCall,
       title: 'Customer Enquiries',
-      items: 'WhatsApp • Calls • Forms • Contact Paths'
+      items: 'WhatsApp • Click-to-Call • Lead Forms'
     },
     {
       icon: BarChart3,
-      title: 'Analytics',
-      items: 'GA4 • Search Console • Conversion Tracking'
+      title: 'Analytics & Tracking',
+      items: 'GA4 Setup • Conversion Events • Insights'
     },
     {
       icon: Share2,
-      title: 'Business Social Profiles',
-      items: 'Profiles • Covers • Starter Brand Assets'
+      title: 'Social Profiles',
+      items: 'Profiles • Covers • Starter Digital Assets'
     },
     {
       icon: Rocket,
-      title: 'Launch Support',
-      items: 'Deployment • Testing • Post-launch Support'
+      title: 'Launch & Care',
+      items: 'SSL • Domain Setup • Post-Launch Support'
     }
   ];
 
   // 2. High-Conversion "Which Business Launch Package Fits Your Needs?" Scenarios
   const whatDoYouNeedOptions = [
     {
-      situation: 'Starting a new business?',
-      recommendation: '01 Essential',
-      badge: 'Get Online',
-      pkgTarget: '01 Essential (Starting @ ₹9,999)',
-      desc: 'Start with the essentials: a professional website, basic brand setup, Google Business Profile setup and core contact options.'
+      id: 0,
+      situation: 'Starting a new business or venture?',
+      recommendation: '01 Essential Launch',
+      price: 'Starting @ ₹9,999',
+      badge: 'Get Online Fast',
+      desc: 'Start with the essentials: a professional mobile-friendly website, brand setup, Google Business Profile setup, and core contact enquiry options.'
     },
     {
-      situation: 'Need a stronger brand and website?',
-      recommendation: '02 Professional',
-      badge: 'Build Your Brand',
-      pkgTarget: '02 Professional (Starting @ ₹19,999)',
-      desc: 'Combine a more complete visual identity, multi-page website, stronger lead sections and a deeper local SEO foundation.'
+      id: 1,
+      situation: 'Need a stronger brand identity & website?',
+      recommendation: '02 Professional Launch',
+      price: 'Starting @ ₹19,999',
+      badge: 'Most Popular',
+      desc: 'Combine a complete visual identity kit, multi-page website, high-converting lead capture sections, and a deep local SEO foundation.'
     },
     {
-      situation: 'Want to improve your Google visibility?',
-      recommendation: '02 Professional + SEO',
-      badge: 'Search Visibility',
-      pkgTarget: '02 Professional (Starting @ ₹19,999)',
-      desc: 'Add keyword research, page optimization, internal linking, Google Business Profile optimization and technical SEO work.'
-    },
-    {
-      situation: 'Need a complete business website system?',
+      id: 2,
+      situation: 'Need a complete business growth system?',
       recommendation: '03 Business Pro',
-      badge: 'Growth Setup',
-      pkgTarget: '03 Business Pro (Starting @ ₹34,999)',
-      desc: 'A larger website structure with service and location content, blog setup, analytics, lead tracking and broader digital foundations.'
+      price: 'Starting @ ₹34,999',
+      badge: 'Scale Operations',
+      desc: 'Expanded website architecture with dedicated service pages, location-focused content, blog setup, analytics tracking, and CRM-ready lead flows.'
     },
     {
-      situation: 'Want to sell products online?',
-      recommendation: '04 E-Commerce',
-      badge: 'Online Store',
-      pkgTarget: '04 E-Commerce (Starting @ ₹29,999)',
-      desc: 'Launch an online store with product categories, shopping cart, checkout, payment integration and basic store SEO.'
-    },
-    {
-      situation: 'Already have a website?',
-      recommendation: 'Custom Add-Ons / Services',
-      badge: 'Improve Existing Site',
-      pkgTarget: 'Custom Add-ons / Individual Services',
-      desc: 'Choose website redesign, SEO, branding, advertising, lead systems or website care according to the specific gaps in your current setup.'
+      id: 3,
+      situation: 'Want to sell products online with checkout?',
+      recommendation: '04 E-Commerce Launch',
+      price: 'Starting @ ₹29,999',
+      badge: 'Online Storefront',
+      desc: 'Launch a high-converting store with product catalogs, shopping cart, UPI/NetBanking payment integration, and mobile checkout.'
     }
   ];
 
@@ -238,54 +134,47 @@ export default function LaunchKit() {
       priceLabel: 'Starting @',
       popular: false,
       badge: 'ESSENTIAL SETUP',
-      desc: 'A practical business website package for startups, professionals and small businesses that need a credible online presence.',
-      delivery: '5–10 working days',
-      support: 'Basic website launch support',
-      ctaText: 'Start My Business',
+      desc: 'A practical turnkey website package for startups, solo professionals, and local businesses that need a clean, credible online presence.',
+      delivery: '5–7 working days',
+      support: 'Launch support included',
+      ctaText: 'Get Started with Essential',
       sections: [
         {
           title: 'Brand Foundation',
           items: [
             'Logo design or logo refinement',
-            'Brand colour palette',
-            'Font / typography selection',
+            'Brand colour palette & typography',
             'Light & dark logo versions',
-            'Basic brand usage guidance'
+            'Basic brand usage assets'
           ]
         },
         {
           title: 'Business Website',
           items: [
             'Professional responsive website',
-            'Up to 3–5 pages',
-            'Mobile-first page structure',
-            'Business-focused interface',
+            'Up to 3–5 custom pages',
+            'Mobile-first responsive layout',
             'WhatsApp & click-to-call buttons',
-            'Contact / enquiry form',
-            'Google Maps integration',
-            'Social media links'
+            'Interactive contact enquiry form',
+            'Google Maps integration'
           ]
         },
         {
           title: 'Google & SEO Foundation',
           items: [
             'Google Business Profile setup',
-            'Basic keyword research',
-            'SEO-friendly page structure',
-            'Unique page titles & descriptions',
-            'SEO-friendly URLs',
-            'XML Sitemap & Robots.txt',
-            'Google Search Console setup',
-            'Google Analytics setup'
+            'Basic keyword & search intent research',
+            'On-page SEO metadata (titles & descriptions)',
+            'XML Sitemap & Robots.txt generation',
+            'Google Search Console & GA4 setup'
           ]
         },
         {
-          title: 'Business Essentials',
+          title: 'Technical & Domain',
           items: [
-            'Business email setup',
-            'Favicon creation',
-            'Social profile image setup',
-            'Basic website launch support'
+            'Domain & SSL HTTPS connection',
+            'Business email setup support',
+            '100% code & domain ownership'
           ]
         }
       ]
@@ -299,58 +188,49 @@ export default function LaunchKit() {
       priceLabel: 'Starting @',
       popular: true,
       badge: 'MOST POPULAR',
-      desc: 'For businesses that need a stronger brand identity, more detailed website content and a stronger foundation for customer enquiries and local search.',
+      desc: 'For ambitious businesses that need a distinguished brand identity, richer service pages, and an authoritative local search foundation.',
       subnote: 'Everything in Essential, plus:',
-      delivery: '10–15 working days',
+      delivery: '7–10 working days',
       support: '90 days post-launch support',
-      ctaText: 'Build My Business Brand',
-      seoHighlight: 'The package includes practical SEO foundations such as structured page content, internal linking, metadata and relevant structured data where appropriate.',
+      ctaText: 'Build My Professional Brand',
       sections: [
         {
           title: 'Complete Brand Starter Kit',
           items: [
-            'Professional logo design & variations',
-            'Primary & secondary colour palette',
-            'Typography system & font pairing',
-            'Brand style direction & Favicon',
-            'Business card design',
-            'Letterhead & email signature design',
-            'Social media profile kit',
-            'Basic brand guidelines'
+            'Professional logo design & vector source files',
+            'Primary & secondary colour system',
+            'Business card & letterhead designs',
+            'Social media profile & cover assets',
+            'Digital brand style guide'
           ]
         },
         {
-          title: 'Business Website',
+          title: 'Business Website Platform',
           items: [
-            'Up to 7–10 pages',
-            'Custom UI design & clear CTA sections',
-            'Service / product content sections',
-            'Client testimonials showcase',
-            'FAQ section',
-            'Gallery / portfolio showcase',
-            'WhatsApp enquiry flow & advanced contact forms',
-            'Google Maps & social integrations'
+            'Up to 7–10 custom responsive pages',
+            'Custom UI design with high-converting CTA sections',
+            'Dedicated service & portfolio showcase sections',
+            'Customer reviews & testimonial showcase',
+            'Direct WhatsApp lead capture workflow',
+            'Speed-optimized 95+ PageSpeed architecture'
           ]
         },
         {
-          title: 'Local SEO Foundation',
+          title: 'Local SEO & GMB Optimization',
           items: [
             'Local keyword research & service mapping',
-            'Relevant location content optimization',
-            'On-page SEO & internal linking',
-            'LocalBusiness & Organization structured data where appropriate',
-            'FAQ structured data where applicable',
-            'Google Business Profile optimization',
-            'Search Console setup & conversion tracking'
+            'Google Business Profile complete optimization',
+            'LocalBusiness & Organization structured schema',
+            'Internal linking & search intent optimization',
+            'Search Console conversion tracking setup'
           ]
         },
         {
-          title: 'Content & Copywriting',
+          title: 'Content & Strategy',
           items: [
             'SEO-focused content structure',
-            'Homepage search-intent optimization',
-            'Service-page content optimization',
-            'FAQ and CTA copy improvement'
+            'Homepage conversion optimization',
+            '90 days dedicated launch support'
           ]
         }
       ]
@@ -364,57 +244,49 @@ export default function LaunchKit() {
       priceLabel: 'Starting @',
       popular: false,
       badge: 'GROWTH SYSTEM',
-      desc: 'For businesses that need a broader website architecture, richer content, stronger analytics and a connected digital launch foundation.',
+      desc: 'For established enterprises requiring broad multi-service architecture, location-focused pages, CRM-ready lead tracking, and priority support.',
       subnote: 'Everything in Professional, plus:',
-      delivery: '15–25 working days',
+      delivery: '12–18 working days',
       support: '180 days post-launch support',
-      ctaText: 'Build My Growth System',
+      ctaText: 'Launch My Growth System',
       sections: [
         {
-          title: 'Brand Identity',
+          title: 'Enterprise Brand Identity',
           items: [
-            'Complete logo system & brand colour system',
-            'Typography system & comprehensive brand guidelines',
-            'Business card, letterhead & email signature',
-            'Social media profile kit & cover design',
-            '3 branded social post templates',
-            'Brand assets optimized for digital use'
+            'Complete multi-format logo suite',
+            'Comprehensive brand guidelines document',
+            'Business stationery & digital collateral',
+            'Social media kit + 3 branded post templates',
+            'Print-ready & vector design files'
           ]
         },
         {
-          title: 'Website Architecture',
+          title: 'Expanded Website Architecture',
           items: [
-            'Up to 12–15 pages',
-            'Advanced custom UI/UX design',
-            'Service / category architecture & multiple service pages',
-            'Relevant location pages & portfolio / project showcase',
-            'Testimonials & review content sections',
-            'FAQ system & blog setup',
-            'Lead-generation sections & WhatsApp conversion flow',
-            'Advanced multi-step enquiry forms'
+            'Up to 12–15 bespoke responsive pages',
+            'Multi-service category architecture',
+            'Location-targeted pages for local search',
+            'Advanced multi-step enquiry & quote forms',
+            'Integrated blog / article publication system',
+            'Client portal or gated content readiness'
           ]
         },
         {
-          title: 'SEO & Search Visibility',
+          title: 'Advanced SEO & Visibility',
           items: [
-            'Competitor and search-intent keyword research',
-            'Service + location content mapping where relevant',
-            'Technical SEO setup & advanced on-page SEO',
-            'Relevant JSON-LD structured data',
-            'Google Business Profile & local search optimization',
-            'Search Console, GA4 & event tracking configuration',
-            'Core Web Vitals review & SEO-ready content structure'
+            'Deep competitor keyword analysis',
+            'Complete JSON-LD rich snippet integration',
+            'Local search citation indexing guidance',
+            'Google Analytics 4 custom event tracking',
+            'Core Web Vitals tuning (98+ PageSpeed)'
           ]
         },
         {
-          title: 'Lead Generation & Growth Foundation',
+          title: 'Growth & CRM Automation',
           items: [
-            'WhatsApp CTA & call tracking setup',
-            'Form conversion and lead source tracking',
-            'CRM-ready lead structure & email notifications',
-            'Google Ads conversion tracking & Meta Pixel setup',
-            'Social sharing optimization',
-            'Basic review and reputation workflow'
+            'CRM-ready lead routing & notifications',
+            'Google Ads & Meta Pixel conversion tags',
+            '180 days dedicated technical care'
           ]
         }
       ]
@@ -428,209 +300,135 @@ export default function LaunchKit() {
       priceLabel: 'Starting @',
       popular: false,
       badge: 'ONLINE STORE',
-      desc: 'For businesses that want to sell products online with a professional storefront, checkout experience and basic search optimization.',
-      delivery: '10–18 working days',
+      desc: 'For product brands wanting a high-converting storefront on Shopify, WooCommerce, or custom React with payment gateway integration.',
+      delivery: '10–14 working days',
       support: '60 days post-launch support',
       ctaText: 'Start Selling Online',
-      subnote: 'Includes:',
+      subnote: 'Online Store Includes:',
       sections: [
         {
-          title: 'Store Features Included',
+          title: 'Store Architecture & Checkout',
           items: [
-            'Professional e-commerce website',
-            'Product & category architecture with mobile-first design',
-            'Product search & filtering capabilities where required',
-            'Shopping cart & checkout flow',
-            'Razorpay / UPI / Stripe payment integration',
-            'WhatsApp support & direct product enquiry option',
-            'Shipping configuration & tax setup',
-            'Basic product SEO & relevant structured data',
-            'Google Analytics, Search Console & conversion tracking',
-            'Social media integration & basic store branding',
-            'Up to 25 products setup included'
-          ]
-        }
-      ],
-      extraNote: 'Additional products, advanced filters, marketplace integrations, shipping APIs and custom functionality are quoted separately.'
-    }
-  ];
-
-  // 4. Detailed Additional Website, SEO &amp; Marketing Services
-  const addonCategories = [
-    {
-      category: 'Branding Add-Ons',
-      tagline: 'Build a consistent visual identity',
-      icon: Palette,
-      items: [
-        {
-          name: 'Logo Design',
-          price: 'Starting @ ₹2,999',
-          features: ['Logo concepts & revisions', 'Logo variations', 'PNG / JPG / SVG / PDF formats', 'Light & dark background versions']
-        },
-        {
-          name: 'Brand Identity',
-          price: 'Starting @ ₹6,999',
-          features: ['Logo design', 'Brand colours & typography', 'Business card & letterhead', 'Email signature & social profile kit', 'Basic brand guide']
-        },
-        {
-          name: 'Brand Kit',
-          price: 'Starting @ ₹9,999',
-          features: ['Complete visual identity system', 'Brand guidelines document', 'Business stationery mockups', 'Editable social post templates', 'Digital brand assets']
-        }
-      ]
-    },
-    {
-      category: 'Website Add-Ons',
-      tagline: 'Add pages and website functionality',
-      icon: Layout,
-      items: [
-        { name: 'Additional Page', price: 'Starting @ ₹999', desc: 'Add a custom service, landing or informational page to the website.' },
-        { name: 'High-Converting Landing Page', price: 'Starting @ ₹2,999', desc: 'Create a focused landing page for an advertising campaign, service or offer.' },
-        { name: 'Blog / CMS System', price: 'Starting @ ₹4,999', desc: 'Publish articles, guides, news or business updates through a content system.' },
-        { name: 'Portfolio & Project Showcase Section', price: 'Starting @ ₹2,999', desc: 'Showcase selected projects, services delivered, results and visual work.' },
-        { name: 'Advanced Form / Lead System', price: 'Starting @ ₹2,999', desc: 'Add multi-step forms, file uploads, conditional fields or webhook integrations.' },
-        { name: 'Payment Gateway Integration', price: 'Starting @ ₹2,999', desc: 'Set up supported payment options such as Razorpay, UPI or Stripe.' },
-        { name: 'Additional Product Setup', price: 'Starting @ ₹499 / product', desc: 'Add product images, variants, descriptions, SKUs and SEO details.' },
-        { name: 'Website Redesign', price: 'Starting @ ₹7,999', desc: 'Refresh an outdated website with a modern responsive structure while reviewing important existing URLs.' }
-      ]
-    },
-    {
-      category: 'Google & SEO',
-      tagline: 'Improve organic and local search visibility',
-      icon: Search,
-      note: 'SEO services focus on the work that helps search engines understand and discover your website; rankings cannot be guaranteed.',
-      items: [
-        {
-          name: 'Local SEO Package',
-          price: 'Starting @ ₹7,999 / month',
-          features: [
-            'Google Business Profile optimization',
-            'Local keyword research & service mapping',
-            'On-page SEO & location content optimization',
-            'Local content & Search Console monitoring',
-            'Monthly performance reporting'
+            'Professional Shopify / custom store setup',
+            'Mobile-first responsive product storefront',
+            'Initial setup for up to 25 products',
+            'Product categories, filters & search',
+            'Shopping cart & streamlined 1-click checkout'
           ]
         },
         {
-          name: 'SEO Growth Package',
-          price: 'Starting @ ₹14,999 / month',
-          features: [
-            'Technical & on-page SEO',
-            'Keyword strategy & content optimization',
-            'Content publishing & internal linking',
-            'Local SEO & Search Console monitoring',
-            'Monthly performance reporting'
+          title: 'Payments & Operations',
+          items: [
+            'Razorpay, UPI, Cards & NetBanking integration',
+            'Automated order email confirmations',
+            'Shipping rates & tax rules configuration',
+            'WhatsApp direct order inquiry button'
           ]
         },
         {
-          name: 'Google Business Profile Management',
-          price: 'Starting @ ₹4,999 / month',
-          features: [
-            'Profile information & service updates',
-            'Business posts and profile activity',
-            'Review response guidance',
-            'Local search visibility improvements'
-          ]
-        }
-      ]
-    },
-    {
-      category: 'Marketing Add-Ons',
-      tagline: 'Support customer acquisition and follow-up',
-      icon: Target,
-      items: [
-        { name: 'Google Ads Management', price: 'Starting @ ₹7,999/mo + Ad Spend', desc: 'Search advertising, campaign structure, conversion tracking and negative keyword management.' },
-        { name: 'Meta Ads Management', price: 'Starting @ ₹7,999/mo + Ad Spend', desc: 'Facebook and Instagram campaigns, audience targeting, retargeting and creative testing.' },
-        { name: 'Social Media Management', price: 'Starting @ ₹7,999/mo', desc: 'Planned social media posts, basic brand consistency, scheduling and publishing support.' },
-        { name: 'WhatsApp Business Setup', price: 'Starting @ ₹2,999', desc: 'Catalog, business profile, quick replies, greeting and away-message setup.' },
-        { name: 'WhatsApp Automation Flow', price: 'Starting @ ₹7,999', desc: 'Automated chat steps, lead capture triggers and notification workflows.' },
-        { name: 'CRM / Lead Management', price: 'Starting @ ₹4,999', desc: 'Lead pipeline configuration, notifications and follow-up workflow setup.' },
-        { name: 'AI Chatbot Integration', price: 'Starting @ ₹9,999', desc: 'Business information chatbot integration for handling common customer questions.' }
-      ]
-    },
-    {
-      category: 'Website Care',
-      tagline: 'Keep your website maintained after launch',
-      icon: Wrench,
-      items: [
-        {
-          name: 'Website Care & Maintenance Plan',
-          price: 'Starting @ ₹1,999 / month',
-          features: [
-            'Website updates & content changes',
-            'Technical monitoring',
-            'Security checks',
-            'Backup monitoring',
-            'Speed & performance checks',
-            'Minor updates & technical support'
+          title: 'E-Commerce SEO & Tracking',
+          items: [
+            'Product schema markup & rich snippets',
+            'GA4 e-commerce purchase tracking',
+            'Google Search Console store indexing',
+            '60 days dedicated store maintenance support'
           ]
         }
       ]
     }
   ];
 
-  // 5. Package Comparison Table (All 4 Tiers)
+  // 4. Package Comparison Table
   const comparisonTable = [
     { feature: 'Starting Price', essential: '₹9,999', professional: '₹19,999', businessPro: '₹34,999', ecommerce: '₹29,999' },
-    { feature: 'Core Pages Included', essential: '3–5 Pages', professional: '7–10 Pages', businessPro: '12–15 Pages', ecommerce: 'Store + Product Pages' },
-    { feature: 'Logo / Brand Design', essential: 'Basic Logo & Colors', professional: 'Brand Starter Kit', businessPro: 'Full Brand System + 3 Posts', ecommerce: 'Basic Store Branding' },
+    { feature: 'Core Pages Included', essential: '3–5 Pages', professional: '7–10 Pages', businessPro: '12–15 Pages', ecommerce: 'Storefront + Catalog' },
+    { feature: 'Brand Design', essential: 'Logo & Colors', professional: 'Brand Starter Kit', businessPro: 'Full Brand System', ecommerce: 'Store Brand Kit' },
     { feature: 'Mobile-First Responsive UI', essential: 'Included', professional: 'Included', businessPro: 'Included', ecommerce: 'Included' },
-    { feature: 'Google Business Profile', essential: 'Setup', professional: 'Optimization', businessPro: 'Expanded Optimization', ecommerce: 'Setup' },
-    { feature: 'Technical & On-Page SEO', essential: 'Basic Setup', professional: 'Expanded SEO Foundation', businessPro: 'Advanced SEO Foundation', ecommerce: 'Product SEO Foundation' },
-    { feature: 'Lead Capture & WhatsApp CTA', essential: 'Standard Form + CTA', professional: 'Advanced Forms + CTA', businessPro: 'Tracking + CRM Ready', ecommerce: 'Cart + Product Enquiries' },
-    { feature: 'E-Commerce / Payment Gateway', essential: 'Not Included', professional: 'Optional Add-on', businessPro: 'Optional Add-on', ecommerce: 'Included (25 Products)' },
-    { feature: 'Google Analytics & Search Console', essential: 'Included', professional: 'Conversion Tracking Included', businessPro: 'Event & Pixel Tracking Included', ecommerce: 'Purchase Tracking Included' },
-    { feature: 'Professional Business Email', essential: '1 Account Setup', professional: 'Included', businessPro: 'Included', ecommerce: 'Included' },
+    { feature: 'Google Business Profile', essential: 'Setup', professional: 'Optimization', businessPro: 'Full Optimization', ecommerce: 'Setup' },
+    { feature: 'Technical & On-Page SEO', essential: 'Basic Setup', professional: 'Expanded Foundation', businessPro: 'Advanced Schema', ecommerce: 'Product SEO' },
+    { feature: 'Customer Enquiry Flow', essential: 'Standard Form + WA', professional: 'Advanced Flow + WA', businessPro: 'CRM-Ready Flow', ecommerce: 'Cart + Checkout' },
+    { feature: 'Payment Gateway', essential: 'Add-on', professional: 'Add-on', businessPro: 'Add-on', ecommerce: 'Included (UPI/Cards)' },
+    { feature: 'Analytics & Search Console', essential: 'Included', professional: 'Events Included', businessPro: 'Full Pixel Tracking', ecommerce: 'Purchase Tracking' },
+    { feature: '100% Code & Domain Rights', essential: 'Yes (100%)', professional: 'Yes (100%)', businessPro: 'Yes (100%)', ecommerce: 'Yes (100%)' },
     { feature: 'Post-Launch Support', essential: 'Launch Support', professional: '90 Days Included', businessPro: '180 Days Included', ecommerce: '60 Days Included' },
-    { feature: 'Standard Delivery Time', essential: '5–10 Working Days', professional: '10–15 Working Days', businessPro: '15–25 Working Days', ecommerce: '10–18 Working Days' }
+    { feature: 'Delivery Turnaround', essential: '5–7 Days', professional: '7–10 Days', businessPro: '12–18 Days', ecommerce: '10–14 Days' }
   ];
 
-  // 6. FAQs (Exact 7 Questions)
-  const faqs = [
+  // 5. 5-Day Launch Process Visual Blueprint
+  const processRoadmap = [
+    { day: 'Day 01', title: 'Discovery & Blueprint', desc: 'We align on your business goals, target audience, brand aesthetic, and finalize project scope.' },
+    { day: 'Day 02', title: 'Brand Identity & Layouts', desc: 'Our designers craft your custom logo, typography, color palette, and high-fidelity wireframes.' },
+    { day: 'Day 03', title: 'Development & Build', desc: 'We build your responsive platform with clean, modern code, fast asset delivery, and mobile-first UX.' },
+    { day: 'Day 04', title: 'Google SEO & Tracking', desc: 'We configure page metadata, Google Business Profile, structured data schemas, GA4, and forms.' },
+    { day: 'Day 05', title: 'Live Launch & Ownership', desc: 'Domain connection, SSL activation, live QA testing, and complete 100% handover of all credentials.' }
+  ];
+
+  // 6. Modular Add-Ons
+  const addonCategories = [
     {
-      q: 'How much does a business website package cost?',
-      a: 'LaunchKit packages start at ₹9,999 for the Essential package. The final project cost depends on the number of pages, branding, e-commerce requirements, SEO scope, integrations and other custom functionality.'
+      category: 'Branding & Creative',
+      icon: Palette,
+      items: [
+        { name: 'Custom Logo Suite', price: '₹2,999' },
+        { name: 'Brand Identity Kit', price: '₹6,999' },
+        { name: 'Full Digital Brand Book', price: '₹9,999' }
+      ]
     },
     {
-      q: 'Can Webliix provide the website and branding together?',
-      a: 'Yes. LaunchKit can combine website development with logo design, brand colours, typography, business cards, social assets, business email and other launch requirements according to the selected package.'
+      category: 'Website Additions',
+      icon: Layout,
+      items: [
+        { name: 'Additional Page', price: '₹999 / page' },
+        { name: 'High-Converting Landing Page', price: '₹2,999' },
+        { name: 'Blog / Article CMS System', price: '₹4,999' }
+      ]
     },
     {
-      q: 'Do LaunchKit packages include SEO?',
-      a: 'Each package includes an SEO foundation appropriate to its scope. Additional local SEO, content optimization, technical SEO and ongoing search work can be added when required.'
+      category: 'Google & Growth',
+      icon: Search,
+      items: [
+        { name: 'Local SEO Package', price: '₹7,999 / mo' },
+        { name: 'Google Ads PPC Setup', price: '₹7,999 / mo' },
+        { name: 'Meta Ads Management', price: '₹7,999 / mo' }
+      ]
     },
     {
-      q: 'Can you help my business appear on Google?',
-      a: 'Webliix can set up or optimize eligible Google Business Profiles and implement technical and on-page SEO foundations. Search visibility depends on relevance, competition, location, site quality and other factors, so specific rankings cannot be guaranteed.'
-    },
-    {
-      q: 'Can I customise a LaunchKit package?',
-      a: 'Yes. LaunchKit packages are starting scopes. Additional pages, website redesign, SEO, e-commerce features, advertising, lead systems, CRM integrations and other services can be added based on your requirements.'
-    },
-    {
-      q: 'Do you provide Google Business Profile setup?',
-      a: 'Yes. Google Business Profile setup and optimization are available according to the selected package and the eligibility of the business.'
-    },
-    {
-      q: 'Do you provide website maintenance after launch?',
-      a: 'Yes. Website care and maintenance can be added to a LaunchKit project or purchased separately according to the website platform and support requirements.'
-    },
-    {
-      q: 'Do you work with businesses outside India?',
-      a: 'Yes. Webliix can work with clients in India and international markets. Scope, communication, payment terms and delivery requirements are discussed for each project.'
+      category: '24/7 Tech Care',
+      icon: Wrench,
+      items: [
+        { name: 'Website Maintenance Plan', price: '₹1,999 / mo' },
+        { name: 'Daily Cloud Backup & Scans', price: 'Included in Care' },
+        { name: 'Ongoing Speed Optimization', price: 'Included in Care' }
+      ]
     }
   ];
 
-  // 7. Execution Process
-  const processRoadmap = [
-    { num: '01', title: 'Discovery & Goals', desc: 'We understand your business, services, target customers, website goals and preferred launch scope.' },
-    { num: '02', title: 'Content & Brand Assets', desc: 'You provide your business information and available assets, or we help structure the required brand and website content.' },
-    { num: '03', title: 'Design & Architecture', desc: 'We organize the page structure, user journey, content hierarchy and conversion paths around your audience.' },
-    { num: '04', title: 'Development & Build', desc: 'We develop the agreed responsive website and implement the selected integrations and functionality.' },
-    { num: '05', title: 'SEO & Tracking Setup', desc: 'We configure page metadata, internal linking, relevant structured data, Search Console, analytics and selected conversion tracking.' },
-    { num: '06', title: 'Review & Revisions', desc: 'You review the development preview and provide feedback within the agreed project revision scope.' },
-    { num: '07', title: 'Live Launch', desc: 'We connect the domain, configure HTTPS, publish the approved website and check the live implementation.' },
-    { num: '08', title: 'Dedicated Support', desc: 'Your included post-launch support period helps with agreed technical fixes and launch-related updates.' }
+  // 7. FAQs
+  const faqs = [
+    {
+      q: 'How much does a Webliix LaunchKit package cost?',
+      a: 'LaunchKit packages start at ₹9,999 for the Essential setup. The final investment depends on the tier chosen, number of custom pages, e-commerce features, and any additional modular services.'
+    },
+    {
+      q: 'Can Webliix deliver my website and branding together?',
+      a: 'Yes! That is the core superpower of LaunchKit. We coordinate your logo design, color typography, responsive website development, and Google presence under one coordinated project.'
+    },
+    {
+      q: 'Do I get 100% ownership of my website and code?',
+      a: 'Yes, 100%. Upon completion, you receive complete access and ownership of domain records, website source code, design assets, and account credentials with zero lock-in fees.'
+    },
+    {
+      q: 'Do LaunchKit packages include Google Business Profile & SEO?',
+      a: 'Yes. All tiers include an SEO foundation suitable for their scope: keyword research, on-page metadata, XML sitemaps, Google Search Console, and Google Business Profile setup or optimization.'
+    },
+    {
+      q: 'Can I customise a LaunchKit package with extra features?',
+      a: 'Absolutely. LaunchKit packages serve as transparent baselines. You can add extra pages, e-commerce checkouts, blog CMS, payment gateways, or advertising campaigns as modular add-ons.'
+    },
+    {
+      q: 'Do you provide support after the website goes live?',
+      a: 'Yes. Every LaunchKit includes post-launch support ranging from standard launch assistance to 90 or 180 days of dedicated maintenance depending on the selected package.'
+    }
   ];
 
   const canonicalUrl = `${siteConfig.brand.website || 'https://webliix.com'}/launch-kit`;
@@ -647,166 +445,178 @@ export default function LaunchKit() {
       contactPoint: {
         '@type': 'ContactPoint',
         telephone: siteConfig.brand.contactPhone,
-        contactType: 'customer support',
-        areaServed: ['IN', 'US', 'CA', 'GB', 'AU', 'Worldwide']
+        contactType: 'customer support'
       }
     },
     serviceType: 'Business Website Design, Branding & SEO Launch Packages',
-    description: 'Website design, branding and SEO launch packages for businesses, startups and professionals, including business websites, brand identity, Google Business Profile setup and SEO foundations.',
-    offers: [
-      {
-        '@type': 'Offer',
-        name: '01 Essential LaunchKit',
-        price: '9999',
-        priceCurrency: 'INR'
-      },
-      {
-        '@type': 'Offer',
-        name: '02 Professional LaunchKit (Most Popular)',
-        price: '19999',
-        priceCurrency: 'INR'
-      },
-      {
-        '@type': 'Offer',
-        name: '03 Business Pro LaunchKit',
-        price: '34999',
-        priceCurrency: 'INR'
-      },
-      {
-        '@type': 'Offer',
-        name: '04 E-Commerce LaunchKit',
-        price: '29999',
-        priceCurrency: 'INR'
-      }
-    ]
-  };
-
-  const faqSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: faqs.map((f) => ({
-      '@type': 'Question',
-      name: f.q,
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: f.a
-      }
+    description: 'Turnkey business website packages combining branding, responsive web development, Google Business Profile optimization, and local SEO foundations.',
+    offers: packages.map(pkg => ({
+      '@type': 'Offer',
+      name: pkg.name,
+      price: pkg.price.replace(/[^\d]/g, ''),
+      priceCurrency: 'INR',
+      description: pkg.desc
     }))
   };
 
   return (
-    <div className="relative min-h-screen pt-28 pb-20 px-6 max-w-7xl mx-auto space-y-16">
+    <div className="relative min-h-screen pt-24 sm:pt-28 lg:pt-32 pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-16 sm:space-y-20">
       <Helmet>
-        <title>Webliix LaunchKit | Turnkey Website, Branding &amp; SEO Package</title>
+        <title>Webliix LaunchKit: Turnkey Business Website &amp; Branding Packages</title>
         <meta
           name="description"
-          content="Launch your business online in 5 days. Webliix LaunchKit bundles a custom responsive website, domain setup, brand assets, Google Business Profile, and local SEO starting from ₹9,999 ($149)."
+          content="Launch your business online in 5-10 days with Webliix LaunchKit. Complete turnkey packages combining website development, brand identity, Google Business Profile, and local SEO."
         />
         <meta
           name="keywords"
           content="Webliix LaunchKit, business website packages, startup website design, Google Business Profile setup, turnkey business launch package, affordable website design India, logo and branding package"
         />
-        <meta name="robots" content="index, follow, max-image-preview:large" />
         <link rel="canonical" href={canonicalUrl} />
-        <meta property="og:title" content="Webliix LaunchKit: Complete Business Website, Branding &amp; Local SEO Package | Webliix" />
-        <meta
-          property="og:description"
-          content="Launch your business online in 5 days. Webliix LaunchKit bundles a custom responsive website, domain setup, brand assets, Google Business Profile, and local SEO starting from ₹9,999 ($149)."
-        />
-        <meta property="og:type" content="website" />
+        <meta property="og:title" content="Webliix LaunchKit | Turnkey Website, Branding & Local SEO Packages" />
+        <meta property="og:description" content="Complete turnkey packages combining professional website development, brand identity, and Google SEO foundations." />
         <meta property="og:url" content={canonicalUrl} />
-        <script type="application/ld+json">{JSON.stringify(serviceSchema)}</script>
-        <script type="application/ld+json">{JSON.stringify(faqSchema)}</script>
+        <meta property="og:type" content="service" />
+        <script type="application/ld+json">
+          {JSON.stringify(serviceSchema)}
+        </script>
       </Helmet>
 
-      {/* Breadcrumbs */}
+      {/* Dynamic Breadcrumbs */}
       <Breadcrumbs />
 
-      {/* Hero Section */}
-      <section className="!mt-4 sm:!mt-6 text-center max-w-4xl mx-auto space-y-6">
-        <div className="inline-flex items-center gap-2 px-4 py-1.5 theme-rounded-badge bg-theme-primary/10 border border-theme-primary/30 text-xs font-mono font-bold uppercase tracking-widest text-theme-primary shadow-sm">
-          <Sparkles className="w-3.5 h-3.5" />
-          <span>WEBLIIX LAUNCH KIT</span>
-        </div>
-
-        <h1 className="text-3xl sm:text-5xl lg:text-6xl font-display font-extrabold text-theme-text leading-[1.15]">
-          Webliix LaunchKit: Complete Business Website, Branding &amp; <span className="text-shimmer">Local SEO Package</span>
+      {/* ═══════════════════════════════════════════════════════════════
+          REDESIGNED HERO SECTION (Theme Cohesive, Zero Text Gradients)
+          ═══════════════════════════════════════════════════════════════ */}
+      <section className="relative text-center max-w-3xl mx-auto space-y-5 pt-2">
+        <h1 className="text-3xl sm:text-5xl lg:text-6xl font-display font-extrabold text-theme-text leading-[1.14] tracking-tight">
+          Everything Your Business Needs to <span className="text-theme-primary">Launch &amp; Grow Online</span>
         </h1>
 
-        <p className="text-base sm:text-lg text-theme-muted leading-relaxed max-w-3xl mx-auto">
-          Launch your business with everything you need to look professional, get discovered and generate enquiries.
+        <p className="text-theme-muted text-sm sm:text-base md:text-lg leading-relaxed max-w-2xl mx-auto">
+          From custom brand identity and domain setup to high-converting responsive web development and Google Business Profile optimization — delivered fast with 100% code ownership.
         </p>
 
-        {/* Value Pillars Badges */}
-        <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-xs sm:text-sm font-mono text-theme-primary font-bold">
-          {['Website', 'Branding', 'Google', 'SEO', 'WhatsApp', 'Business Essentials'].map((pillar, i, arr) => (
-            <React.Fragment key={pillar}>
-              <span className="px-3 py-1 theme-rounded-badge glass-spatial border border-theme-border/70 text-theme-text">
-                {pillar}
-              </span>
-              {i < arr.length - 1 && <span className="text-theme-primary opacity-60">•</span>}
-            </React.Fragment>
-          ))}
+        {/* 4 Value Pillars Ribbon */}
+        <div className="pt-2 flex flex-wrap justify-center items-center gap-3 sm:gap-6 text-xs font-mono text-theme-muted">
+          <span className="flex items-center gap-1.5">
+            <Zap className="w-3.5 h-3.5 text-theme-primary" />
+            <span>5–10 Day Fast Delivery</span>
+          </span>
+          <span className="text-theme-border hidden sm:inline">•</span>
+          <span className="flex items-center gap-1.5">
+            <ShieldCheck className="w-3.5 h-3.5 text-theme-primary" />
+            <span>100% Code &amp; Domain Rights</span>
+          </span>
+          <span className="text-theme-border hidden sm:inline">•</span>
+          <span className="flex items-center gap-1.5">
+            <MapPin className="w-3.5 h-3.5 text-theme-primary" />
+            <span>Google Profile &amp; Local SEO</span>
+          </span>
         </div>
 
-        {/* Pricing & Audience Callout */}
-        <div className="space-y-2 pt-1">
-          <div className="text-2xl sm:text-3xl font-mono font-extrabold text-theme-primary">
-            Starting from ₹9,999*
-          </div>
-          <p className="text-xs sm:text-sm text-theme-muted max-w-2xl mx-auto leading-relaxed">
-            Built for startups, local businesses, professionals, freelancers, home businesses and growing brands.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
+        {/* Direct CTAs to Contact & Packages */}
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-3">
           <a href="#launchkit-packages">
-            <WebliixButton variant="primary" size="lg" icon={ArrowRight}>
-              Get Your Business Online →
+            <WebliixButton variant="primary" size="lg" icon={ArrowRight} className="w-full sm:w-auto font-bold shadow-xs">
+              View Starting Packages
             </WebliixButton>
           </a>
-          <a href="#launchkit-form-section">
-            <WebliixButton variant="ghost" size="lg">
-              Talk to a Webliix Expert
+          <Link to="/contact">
+            <WebliixButton variant="ghost" size="lg" icon={ArrowUpRight} className="w-full sm:w-auto text-theme-primary font-semibold">
+              Book Free Consultation
             </WebliixButton>
-          </a>
+          </Link>
         </div>
-
-        {/* Small Text Disclaimer */}
-        <p className="text-[11px] sm:text-xs text-theme-muted/80 max-w-xl mx-auto italic pt-2">
-          Every business is different. Choose a starting package and customise it according to your actual requirements.
-        </p>
       </section>
 
-      {/* WHAT EVERY WEBLIIX BUSINESS LAUNCH CAN INCLUDE (8 Icon Section) */}
-      <section className="space-y-8 pt-6 border-t border-theme-border/60">
+      {/* ═══════════════════════════════════════════════════════════════
+          WHAT EVERY LAUNCHKIT INCLUDES (8 Core Pillars Grid)
+          ═══════════════════════════════════════════════════════════════ */}
+      <section className="space-y-6 pt-4 border-t border-theme-border/60">
         <div className="text-center max-w-2xl mx-auto space-y-2">
           <span className="text-xs font-mono uppercase tracking-widest text-theme-primary font-bold">
-            Comprehensive Foundation
+            Full-Spectrum Deliverables
           </span>
-          <h2 className="text-3xl sm:text-4xl font-display font-bold text-theme-text">
-            What Your Business Launch Can Include
+          <h2 className="text-2xl sm:text-4xl font-display font-bold text-theme-text">
+            What Every Business Launch Can Include
           </h2>
           <p className="text-theme-muted text-xs sm:text-sm">
-            Everything your business requires to establish authority, attract organic traffic, and convert visitors into leads.
+            Everything is engineered under one roof to ensure cohesive branding, peak performance, and organic search discoverability.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
           {whatEveryLaunchIncludes.map((item, idx) => {
             const Icon = item.icon;
             return (
-              <WebliixCard key={idx} variant="panel" className="p-5 space-y-3 border border-theme-border/70 hover:border-theme-primary/50 transition-colors">
-                <div className="p-2.5 theme-rounded-btn bg-theme-primary/10 text-theme-primary border border-theme-primary/20 w-fit">
-                  <Icon className="w-5 h-5" />
+              <WebliixCard
+                key={idx}
+                variant="panel"
+                className="p-4 sm:p-5 space-y-2.5 border border-theme-border/80 hover:border-theme-primary/60 transition-all duration-300 group"
+              >
+                <div className="w-9 h-9 rounded-xl bg-theme-primary/10 text-theme-primary flex items-center justify-center group-hover:bg-theme-primary group-hover:text-white transition-colors duration-200">
+                  <Icon className="w-4 h-4" />
                 </div>
-                <div>
-                  <h4 className="text-base font-display font-bold text-theme-text">
-                    {item.title}
-                  </h4>
-                  <p className="text-xs font-mono text-theme-muted mt-1 leading-relaxed">
-                    {item.items}
+                <h3 className="text-sm font-display font-bold text-theme-text group-hover:text-theme-primary transition-colors">
+                  {item.title}
+                </h3>
+                <p className="text-[11px] font-mono text-theme-muted leading-relaxed">
+                  {item.items}
+                </p>
+              </WebliixCard>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* ═══════════════════════════════════════════════════════════════
+          INTERACTIVE SCENARIO SELECTOR
+          ═══════════════════════════════════════════════════════════════ */}
+      <section className="space-y-6 pt-4 border-t border-theme-border/60">
+        <div className="text-center max-w-2xl mx-auto space-y-2">
+          <span className="text-xs font-mono uppercase tracking-widest text-theme-primary font-bold">
+            Tailored Recommendations
+          </span>
+          <h2 className="text-2xl sm:text-4xl font-display font-bold text-theme-text">
+            Which LaunchKit Package Fits Your Stage?
+          </h2>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          {whatDoYouNeedOptions.map((opt) => {
+            const isSelected = activeScenario === opt.id;
+            return (
+              <WebliixCard
+                key={opt.id}
+                variant="panel"
+                onClick={() => setActiveScenario(opt.id)}
+                className={`p-5 space-y-3 cursor-pointer border transition-all duration-300 flex flex-col justify-between ${
+                  isSelected
+                    ? 'border-theme-primary bg-theme-primary/[0.06] shadow-spatial'
+                    : 'border-theme-border/80 hover:border-theme-primary/50'
+                }`}
+              >
+                <div className="space-y-2">
+                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider inline-block ${
+                    isSelected ? 'bg-theme-primary text-white' : 'bg-theme-primary/10 text-theme-primary'
+                  }`}>
+                    {opt.badge}
+                  </span>
+                  <h3 className="text-sm font-display font-bold text-theme-text">
+                    {opt.situation}
+                  </h3>
+                  <p className="text-xs text-theme-muted leading-relaxed">
+                    {opt.desc}
                   </p>
+                </div>
+
+                <div className="pt-3 border-t border-theme-border/40 flex items-center justify-between text-xs">
+                  <span className="font-display font-bold text-theme-primary">
+                    {opt.recommendation}
+                  </span>
+                  <span className="font-mono text-xs text-theme-muted">
+                    {opt.price}
+                  </span>
                 </div>
               </WebliixCard>
             );
@@ -814,376 +624,146 @@ export default function LaunchKit() {
         </div>
       </section>
 
-      {/* MAIN LAUNCHKIT PACKAGES (4 TIERS) */}
-      <section id="launchkit-packages" className="space-y-8 pt-6 border-t border-theme-border/60 scroll-mt-24">
+      {/* ═══════════════════════════════════════════════════════════════
+          MAIN LAUNCHKIT PACKAGES (4 TIERS - DIRECT LINKS TO /CONTACT)
+          ═══════════════════════════════════════════════════════════════ */}
+      <section id="launchkit-packages" className="space-y-8 pt-4 border-t border-theme-border/60 scroll-mt-24">
         <div className="text-center max-w-3xl mx-auto space-y-3">
           <span className="text-xs font-mono uppercase tracking-widest text-theme-primary font-bold">
             Transparent Starting Packages
           </span>
-          <h2 className="text-3xl sm:text-4xl font-display font-bold text-theme-text">
-            Choose Your Website &amp; Business Launch Package
+          <h2 className="text-2xl sm:text-4xl font-display font-bold text-theme-text">
+            Choose Your Business Launch Package
           </h2>
-          <p className="text-theme-muted text-xs sm:text-sm leading-relaxed">
-            Select the package that fits your current business stage. Every tier is fully modular and can be customized with additional pages, SEO campaigns, or advertising as you grow.
+          <p className="text-theme-muted text-xs sm:text-sm">
+            Clear deliverables with zero hidden lock-in fees. All packages include source-code ownership and post-launch support.
           </p>
         </div>
 
-        {/* 4 Main Packages Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 items-stretch">
           {packages.map((pkg) => (
             <WebliixCard
               key={pkg.id}
-              variant={pkg.popular ? 'accent' : 'panel'}
-              accentColor="primary"
-              className={`p-6 sm:p-7 space-y-6 flex flex-col justify-between relative ${
+              variant="panel"
+              className={`p-6 sm:p-7 flex flex-col justify-between space-y-6 border transition-all duration-300 relative ${
                 pkg.popular
-                  ? 'border-theme-primary shadow-spatial-xl ring-2 ring-theme-primary/40 xl:-translate-y-2 z-10'
-                  : 'border-theme-border/80'
+                  ? 'border-theme-primary shadow-spatial-lg bg-theme-primary/[0.04]'
+                  : 'border-theme-border/80 hover:border-theme-primary/60 hover:shadow-spatial'
               }`}
             >
-              <div className="space-y-5">
-                {/* Header Badge & Number */}
-                <div className="flex items-center justify-between">
-                  <span
-                    className={`px-3 py-1 theme-rounded-badge text-[11px] font-mono font-bold uppercase ${
-                      pkg.popular
-                        ? 'bg-theme-primary text-white shadow-sm'
-                        : 'bg-theme-primary/15 text-theme-primary border border-theme-primary/30'
-                    }`}
-                  >
-                    {pkg.badge}
-                  </span>
-                  <span className="text-xs font-mono font-bold text-theme-muted">
-                    {pkg.intent}
+              {pkg.popular && (
+                <div className="absolute -top-3 left-1/2 -translate-x-1/2">
+                  <span className="px-3 py-1 rounded-full text-[10px] font-mono font-black uppercase tracking-wider bg-theme-primary text-white shadow-xs">
+                    ★ Most Popular
                   </span>
                 </div>
+              )}
 
-                {/* Package Name & Description */}
-                <div>
-                  <h3 className="text-xl sm:text-2xl font-display font-bold text-theme-text">
+              <div className="space-y-5">
+                <div className="space-y-2 border-b border-theme-border/60 pb-4">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-mono text-theme-muted font-bold">
+                      TIER {pkg.number}
+                    </span>
+                    <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-theme-primary/10 text-theme-primary border border-theme-primary/20">
+                      {pkg.delivery}
+                    </span>
+                  </div>
+
+                  <h3 className="text-2xl font-display font-bold text-theme-text">
                     {pkg.name}
                   </h3>
-                  <p className="text-xs text-theme-muted mt-1.5 leading-relaxed">
+
+                  <div className="flex items-baseline gap-1.5 pt-1">
+                    <span className="text-xs font-mono text-theme-muted">{pkg.priceLabel}</span>
+                    <span className="text-3xl font-display font-extrabold text-theme-primary">
+                      {pkg.price}
+                    </span>
+                  </div>
+
+                  <p className="text-xs text-theme-muted leading-relaxed pt-1">
                     {pkg.desc}
                   </p>
                 </div>
 
-                {/* Price Display */}
-                <div className="pt-2 border-t border-theme-border/40">
-                  <div className="flex items-baseline gap-1.5">
-                    <span className="text-xs font-mono text-theme-muted uppercase font-semibold">
-                      {pkg.priceLabel}
-                    </span>
-                    <span className="text-3xl sm:text-4xl font-display font-extrabold text-theme-primary">
-                      {pkg.price}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-1.5 text-[11px] font-mono text-theme-muted mt-1">
-                    <Clock className="w-3.5 h-3.5 text-theme-primary shrink-0" />
-                    <span>Delivery: {pkg.delivery}</span>
-                  </div>
-                </div>
-
-                {/* Subnote if present (e.g. "Everything in Essential, plus:") */}
-                {pkg.subnote && (
-                  <div className="px-2.5 py-1 theme-rounded-card bg-theme-primary/10 border border-theme-primary/20 text-[11px] font-mono font-bold text-theme-primary">
-                    {pkg.subnote}
-                  </div>
-                )}
-
-                {/* Categorized Features */}
-                <div className="space-y-4 pt-1">
+                {/* Package Sections and Checkmark List */}
+                <div className="space-y-4 text-xs">
                   {pkg.sections.map((sec, sIdx) => (
-                    <div key={sIdx} className="space-y-1.5">
-                      <span className="text-[11px] font-mono font-bold text-theme-text uppercase tracking-wider block border-b border-theme-border/40 pb-1">
+                    <div key={sIdx} className="space-y-2">
+                      <span className="font-mono text-[10px] font-bold text-theme-primary uppercase tracking-wider block">
                         {sec.title}
                       </span>
-                      <ul className="space-y-1.5 text-xs text-theme-muted">
+                      <ul className="space-y-1.5">
                         {sec.items.map((item, iIdx) => (
-                          <li key={iIdx} className="flex items-start gap-2">
-                            <CheckCircle2 className="w-3.5 h-3.5 text-theme-primary shrink-0 mt-0.5" />
-                            <span className="leading-snug">{item}</span>
+                          <li key={iIdx} className="flex items-start gap-2 text-theme-text/90">
+                            <Check className="w-3.5 h-3.5 text-theme-primary shrink-0 mt-0.5" />
+                            <span className="text-[11px] leading-snug">{item}</span>
                           </li>
                         ))}
                       </ul>
                     </div>
                   ))}
                 </div>
+              </div>
 
-                {/* SEO Highlight Note for Professional */}
-                {pkg.seoHighlight && (
-                  <div className="p-3 theme-rounded-card bg-theme-primary/5 border border-theme-primary/20 text-[11px] text-theme-muted leading-relaxed flex items-start gap-2">
-                    <Lightbulb className="w-4 h-4 text-theme-primary shrink-0 mt-0.5" />
-                    <span><strong className="text-theme-text">Google Compliance:</strong> {pkg.seoHighlight}</span>
-                  </div>
-                )}
-
-                {/* Extra note for Ecommerce */}
-                {pkg.extraNote && (
-                  <div className="p-2.5 theme-rounded-card glass-spatial border border-theme-border/60 text-[11px] text-theme-muted leading-relaxed flex items-start gap-2">
-                    <Info className="w-3.5 h-3.5 text-theme-primary shrink-0 mt-0.5" />
-                    <span>{pkg.extraNote}</span>
-                  </div>
-                )}
-
-                {/* Support Duration */}
-                <div className="flex items-center gap-1.5 text-xs font-mono font-bold text-emerald-400 bg-emerald-500/10 p-2.5 theme-rounded-card border border-emerald-500/30">
-                  <ShieldCheck className="w-4 h-4 shrink-0" />
+              {/* Direct CTA button to /contact (No standalone form) */}
+              <div className="pt-4 border-t border-theme-border/60 space-y-2">
+                <Link to="/contact" className="block w-full">
+                  <WebliixButton
+                    variant={pkg.popular ? 'primary' : 'ghost'}
+                    size="md"
+                    fullWidth
+                    icon={ArrowUpRight}
+                    className="font-bold justify-center shadow-xs"
+                  >
+                    {pkg.ctaText}
+                  </WebliixButton>
+                </Link>
+                <div className="text-[10px] font-mono text-theme-muted text-center flex items-center justify-center gap-1">
+                  <Clock className="w-3 h-3 text-theme-primary" />
                   <span>{pkg.support}</span>
                 </div>
               </div>
-
-              {/* Package CTA Button */}
-              <div className="pt-4 border-t border-theme-border/40">
-                <WebliixButton
-                  variant={pkg.popular ? 'primary' : 'ghost'}
-                  size="md"
-                  fullWidth
-                  icon={ArrowUpRight}
-                  onClick={() => handleSelectPackageCTA(pkg.name)}
-                >
-                  {pkg.ctaText}
-                </WebliixButton>
-              </div>
             </WebliixCard>
           ))}
         </div>
-
-        {/* Pricing Microcopy & Disclaimer */}
-        <div className="p-4 theme-rounded-card bg-theme-primary/5 border border-theme-border/60 text-center max-w-3xl mx-auto space-y-1.5">
-          <p className="text-xs font-mono font-bold text-theme-primary uppercase tracking-wider">
-            Clear Scope & Zero Hidden Fees
-          </p>
-          <p className="text-xs text-theme-muted leading-relaxed">
-            Starting packages are designed for standard business scopes. Custom requirements, additional pages, third-party software subscriptions, or ad spends are quoted transparently upfront before any work commences.
-          </p>
-        </div>
       </section>
 
-      {/* HIGH-CONVERSION SECTION: "Which Business Launch Package Fits Your Needs?" */}
-      <section className="space-y-8 pt-6 border-t border-theme-border/60">
+      {/* ═══════════════════════════════════════════════════════════════
+          5-DAY LAUNCH PROCESS TIMELINE
+          ═══════════════════════════════════════════════════════════════ */}
+      <section className="space-y-6 pt-4 border-t border-theme-border/60">
         <div className="text-center max-w-2xl mx-auto space-y-2">
           <span className="text-xs font-mono uppercase tracking-widest text-theme-primary font-bold">
-            Decision Helper
+            Execution Blueprint
           </span>
-          <h2 className="text-3xl sm:text-4xl font-display font-bold text-theme-text">
-            Which Business Launch Package Fits Your Needs?
+          <h2 className="text-2xl sm:text-4xl font-display font-bold text-theme-text">
+            Our 5-Day Fast Turnaround Process
           </h2>
           <p className="text-theme-muted text-xs sm:text-sm">
-            Not sure where to begin? Match your current business situation to the recommended starting path below.
+            A structured workflow designed for rapid launch without cutting corners on speed, code quality, or SEO.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {whatDoYouNeedOptions.map((opt, idx) => (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+          {processRoadmap.map((step, idx) => (
             <WebliixCard
               key={idx}
               variant="panel"
-              className="p-5 space-y-3 flex flex-col justify-between border border-theme-border/70 hover:border-theme-primary/60 transition-all cursor-pointer group"
-              onClick={() => handleSelectPackageCTA(opt.pkgTarget)}
+              className="p-4 sm:p-5 space-y-3 border border-theme-border/80 hover:border-theme-primary/60 transition-all duration-300 relative group"
             >
-              <div className="space-y-2.5">
-                <div className="flex items-center justify-between">
-                  <span className="px-2.5 py-0.5 theme-rounded-badge text-[10px] font-mono font-bold bg-theme-primary/15 text-theme-primary border border-theme-primary/30">
-                    {opt.badge}
-                  </span>
-                  <ArrowRight className="w-4 h-4 text-theme-muted group-hover:text-theme-primary group-hover:translate-x-1 transition-all" />
-                </div>
-
-                <h4 className="text-sm sm:text-base font-display font-bold text-theme-text">
-                  {opt.situation}
-                </h4>
-
-                <div className="text-xs font-mono font-extrabold text-theme-primary flex items-center gap-1.5">
-                  <span>→</span>
-                  <span>{opt.recommendation}</span>
-                </div>
-
-                <p className="text-xs text-theme-muted leading-relaxed">
-                  {opt.desc}
-                </p>
-              </div>
-
-              <div className="pt-2 border-t border-theme-border/40">
-                <span className="text-xs font-mono font-bold text-theme-primary group-hover:underline flex items-center gap-1">
-                  Select {opt.recommendation}
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-mono font-bold text-theme-primary px-2 py-0.5 rounded bg-theme-primary/10">
+                  {step.day}
+                </span>
+                <span className="w-6 h-6 rounded-full bg-theme-card border border-theme-border text-[11px] font-mono font-bold flex items-center justify-center text-theme-muted">
+                  {idx + 1}
                 </span>
               </div>
-            </WebliixCard>
-          ))}
-        </div>
-
-        <div className="text-center pt-2">
-          <a href="#launchkit-form-section">
-            <WebliixButton variant="primary" size="lg" icon={ArrowRight}>
-              Discuss Your Business Launch →
-            </WebliixButton>
-          </a>
-        </div>
-      </section>
-
-      {/* ADD-ON SERVICES SECTION (Modular Enhancements) */}
-      <section className="space-y-8 pt-6 border-t border-theme-border/60">
-        <div className="text-center max-w-2xl mx-auto space-y-2">
-          <span className="text-xs font-mono uppercase tracking-widest text-theme-primary font-bold">
-            Modular Enhancements
-          </span>
-          <h2 className="text-3xl sm:text-4xl font-display font-bold text-theme-text">
-            Additional Website, SEO &amp; Marketing Services
-          </h2>
-          <p className="text-theme-muted text-xs sm:text-sm">
-            Scale your project with modular add-ons. "Starting @" pricing gives you room to expand features without overpaying.
-          </p>
-        </div>
-
-        <div className="space-y-8">
-          {addonCategories.map((cat, cIdx) => {
-            const Icon = cat.icon;
-            return (
-              <div key={cIdx} className="space-y-4">
-                <div className="flex items-center gap-2.5 border-b border-theme-border/60 pb-2">
-                  <div className="p-1.5 theme-rounded-btn bg-theme-primary/10 text-theme-primary border border-theme-primary/20">
-                    <Icon className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <h3 className="text-lg sm:text-xl font-display font-bold text-theme-text">
-                      {cat.category}
-                    </h3>
-                    <span className="text-xs font-mono text-theme-muted">
-                      {cat.tagline}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Optional notice (like for Google SEO) */}
-                {cat.note && (
-                  <div className="p-3 theme-rounded-card bg-theme-primary/5 border border-theme-primary/20 text-xs font-mono text-theme-primary flex items-start gap-2">
-                    <ShieldCheck className="w-4 h-4 text-theme-primary shrink-0 mt-0.5" />
-                    <span><strong className="font-bold">Transparency Note:</strong> {cat.note}</span>
-                  </div>
-                )}
-
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {cat.items.map((item, iIdx) => (
-                    <WebliixCard key={iIdx} variant="panel" className="p-5 space-y-3 flex flex-col justify-between border border-theme-border/70">
-                      <div className="space-y-2">
-                        <div className="flex items-start justify-between gap-2">
-                          <h4 className="text-sm font-display font-bold text-theme-text">
-                            {item.name}
-                          </h4>
-                          <span className="px-2 py-0.5 theme-rounded-badge text-[11px] font-mono font-bold bg-theme-primary/15 text-theme-primary border border-theme-primary/30 shrink-0">
-                            {item.price}
-                          </span>
-                        </div>
-
-                        {item.desc && (
-                          <p className="text-xs text-theme-muted leading-relaxed">
-                            {item.desc}
-                          </p>
-                        )}
-
-                        {item.features && (
-                          <ul className="space-y-1 text-xs text-theme-muted pt-1">
-                            {item.features.map((feat, fIdx) => (
-                              <li key={fIdx} className="flex items-center gap-1.5">
-                                <CheckCircle2 className="w-3.5 h-3.5 text-theme-primary shrink-0" />
-                                <span>{feat}</span>
-                              </li>
-                            ))}
-                          </ul>
-                        )}
-                      </div>
-
-                      <div className="pt-2 border-t border-theme-border/40 flex justify-end">
-                        <WebliixButton
-                          variant="ghost"
-                          size="sm"
-                          icon={ArrowUpRight}
-                          onClick={() => handleSelectPackageCTA(`Add-on: ${item.name} (${item.price})`)}
-                        >
-                          Add to Project
-                        </WebliixButton>
-                      </div>
-                    </WebliixCard>
-                  ))}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* PACKAGE COMPARISON TABLE */}
-      <section className="space-y-8 pt-6 border-t border-theme-border/60">
-        <div className="text-center max-w-2xl mx-auto space-y-2">
-          <span className="text-xs font-mono uppercase tracking-widest text-theme-primary font-bold">
-            Side-By-Side Comparison
-          </span>
-          <h2 className="text-3xl sm:text-4xl font-display font-bold text-theme-text">
-            Compare LaunchKit Packages
-          </h2>
-          <p className="text-theme-muted text-xs sm:text-sm">
-            Quickly evaluate deliverables, SEO depth, timelines, and support durations side-by-side.
-          </p>
-        </div>
-
-        <div className="overflow-x-auto">
-          <table className="w-full max-w-5xl mx-auto text-left border-collapse text-xs">
-            <thead>
-              <tr className="border-b border-theme-border/80">
-                <th className="p-3.5 font-mono font-bold text-theme-primary uppercase">Feature / Scope</th>
-                <th className="p-3.5 font-mono font-bold text-theme-text uppercase">01 Essential</th>
-                <th className="p-3.5 font-mono font-bold text-theme-primary uppercase bg-theme-primary/10 theme-rounded-card">
-                  <span className="inline-flex items-center gap-1">
-                    <span>02 Professional</span>
-                    <Star className="w-3.5 h-3.5 fill-current text-amber-400" />
-                  </span>
-                </th>
-                <th className="p-3.5 font-mono font-bold text-theme-text uppercase">03 Business Pro</th>
-                <th className="p-3.5 font-mono font-bold text-theme-text uppercase">04 E-Commerce</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-theme-border/40 font-mono">
-              {comparisonTable.map((row, idx) => (
-                <tr key={idx} className="hover:bg-theme-primary/5 transition-colors">
-                  <td className="p-3.5 font-sans font-semibold text-theme-text">{row.feature}</td>
-                  <td className="p-3.5 text-theme-muted">{row.essential}</td>
-                  <td className="p-3.5 font-bold text-theme-primary bg-theme-primary/5">{row.professional}</td>
-                  <td className="p-3.5 text-theme-muted">{row.businessPro}</td>
-                  <td className="p-3.5 text-theme-muted">{row.ecommerce}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      {/* EXECUTION PROCESS ROADMAP */}
-      <section className="space-y-8 pt-6 border-t border-theme-border/60">
-        <div className="text-center max-w-2xl mx-auto space-y-2">
-          <span className="text-xs font-mono uppercase tracking-widest text-theme-primary font-bold">
-            Execution Flow
-          </span>
-          <h2 className="text-3xl sm:text-4xl font-display font-bold text-theme-text">
-            From Business Brief to Live Website
-          </h2>
-          <p className="text-theme-muted text-xs sm:text-sm">
-            Our structured workflow keeps the project focused from requirements and content through development, review and launch.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {processRoadmap.map((step, idx) => (
-            <WebliixCard key={idx} variant="panel" className="p-5 space-y-2 flex flex-col justify-between border border-theme-border/60">
-              <div>
-                <span className="px-2 py-0.5 theme-rounded-btn text-[10px] font-mono font-bold bg-theme-primary/15 text-theme-primary border border-theme-primary/30 inline-block mb-1.5">
-                  Step {step.num}
-                </span>
-                <h4 className="text-sm font-display font-bold text-theme-text">
-                  {step.title}
-                </h4>
-              </div>
-              <p className="text-xs text-theme-muted leading-relaxed pt-1 border-t border-theme-border/40">
+              <h3 className="text-sm font-display font-bold text-theme-text group-hover:text-theme-primary transition-colors">
+                {step.title}
+              </h3>
+              <p className="text-[11px] text-theme-muted leading-relaxed">
                 {step.desc}
               </p>
             </WebliixCard>
@@ -1191,414 +771,170 @@ export default function LaunchKit() {
         </div>
       </section>
 
-      {/* FREQUENTLY ASKED QUESTIONS */}
-      <section className="space-y-8 pt-6 border-t border-theme-border/60">
+      {/* ═══════════════════════════════════════════════════════════════
+          PACKAGE COMPARISON TABLE MATRIX
+          ═══════════════════════════════════════════════════════════════ */}
+      <section className="space-y-6 pt-4 border-t border-theme-border/60">
         <div className="text-center max-w-2xl mx-auto space-y-2">
           <span className="text-xs font-mono uppercase tracking-widest text-theme-primary font-bold">
-            Frequently Asked Questions
+            Detailed Comparison
           </span>
-          <h2 className="text-3xl sm:text-4xl font-display font-bold text-theme-text">
-            LaunchKit FAQs
+          <h2 className="text-2xl sm:text-4xl font-display font-bold text-theme-text">
+            Compare LaunchKit Packages
+          </h2>
+        </div>
+
+        <div className="theme-rounded-card overflow-hidden border border-theme-border/80 bg-theme-card/60 glass-spatial">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr className="border-b border-theme-border/60 bg-theme-primary/5 text-theme-text font-mono">
+                  <th className="p-3.5 sm:p-4 font-bold">Feature</th>
+                  <th className="p-3.5 sm:p-4 font-bold text-center">01 Essential</th>
+                  <th className="p-3.5 sm:p-4 font-bold text-center text-theme-primary">02 Professional</th>
+                  <th className="p-3.5 sm:p-4 font-bold text-center">03 Business Pro</th>
+                  <th className="p-3.5 sm:p-4 font-bold text-center">04 E-Commerce</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-theme-border/40 font-mono text-[11px]">
+                {comparisonTable.map((row, rIdx) => (
+                  <tr key={rIdx} className="hover:bg-theme-primary/[0.03] transition-colors">
+                    <td className="p-3 sm:p-4 font-sans font-semibold text-theme-text">{row.feature}</td>
+                    <td className="p-3 sm:p-4 text-center text-theme-muted">{row.essential}</td>
+                    <td className="p-3 sm:p-4 text-center font-bold text-theme-primary bg-theme-primary/[0.04]">{row.professional}</td>
+                    <td className="p-3 sm:p-4 text-center text-theme-muted">{row.businessPro}</td>
+                    <td className="p-3 sm:p-4 text-center text-theme-muted">{row.ecommerce}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      {/* ═══════════════════════════════════════════════════════════════
+          MODULAR ADD-ONS & SERVICE EXPANSION
+          ═══════════════════════════════════════════════════════════════ */}
+      <section className="space-y-6 pt-4 border-t border-theme-border/60">
+        <div className="text-center max-w-2xl mx-auto space-y-2">
+          <span className="text-xs font-mono uppercase tracking-widest text-theme-primary font-bold">
+            Modular Flexibility
+          </span>
+          <h2 className="text-2xl sm:text-4xl font-display font-bold text-theme-text">
+            Optional LaunchKit Add-Ons
           </h2>
           <p className="text-theme-muted text-xs sm:text-sm">
-            Everything you need to know about pricing, branding, SEO inclusions, and customizations.
+            Easily expand your scope with modular additions tailored to your exact growth requirements.
           </p>
         </div>
 
-        <div className="max-w-3xl mx-auto space-y-3">
-          {faqs.map((faq, idx) => {
-            const isOpen = openFaq === idx;
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {addonCategories.map((cat, cIdx) => {
+            const Icon = cat.icon;
             return (
               <WebliixCard
-                key={idx}
+                key={cIdx}
                 variant="panel"
-                className="p-5 space-y-3 cursor-pointer transition-all duration-200 border border-theme-border/60 hover:border-theme-primary/40"
-                onClick={() => toggleFaq(idx)}
+                className="p-5 space-y-3.5 border border-theme-border/80"
               >
-                <div className="flex items-center justify-between gap-4">
-                  <h4 className="text-sm sm:text-base font-display font-bold text-theme-text flex items-center gap-2.5">
-                    <HelpCircle className="w-4 h-4 text-theme-primary shrink-0" />
-                    <span>{faq.q}</span>
-                  </h4>
-                  <ChevronDown
-                    className={`w-4 h-4 text-theme-muted shrink-0 transition-transform duration-300 ${
-                      isOpen ? 'rotate-180 text-theme-primary' : ''
-                    }`}
-                  />
+                <div className="flex items-center gap-2 pb-2 border-b border-theme-border/40">
+                  <div className="p-1.5 rounded-lg bg-theme-primary/10 text-theme-primary">
+                    <Icon className="w-4 h-4" />
+                  </div>
+                  <h3 className="text-sm font-display font-bold text-theme-text">
+                    {cat.category}
+                  </h3>
                 </div>
 
-                {isOpen && (
-                  <p className="text-xs sm:text-sm text-theme-muted leading-relaxed pt-2 border-t border-theme-border/40">
-                    {faq.a}
-                  </p>
-                )}
+                <ul className="space-y-2 text-xs">
+                  {cat.items.map((it, iIdx) => (
+                    <li key={iIdx} className="flex items-center justify-between text-[11px] gap-2">
+                      <span className="text-theme-text/90 font-medium truncate">{it.name}</span>
+                      <span className="font-mono text-theme-primary font-bold shrink-0">{it.price}</span>
+                    </li>
+                  ))}
+                </ul>
               </WebliixCard>
             );
           })}
         </div>
       </section>
 
-      {/* LEAD CAPTURE / ENQUIRY FORM */}
-      <section id="launchkit-form-section" className="space-y-6 pt-6 border-t border-theme-border/60 scroll-mt-24">
-        <WebliixCard
-          variant="panel"
-          className="p-6 sm:p-10 border border-theme-primary/40 shadow-spatial-xl relative overflow-hidden"
-        >
-          <div className="max-w-2xl mx-auto space-y-6">
-            <div className="text-center space-y-2">
-              <span className="px-3 py-1 theme-rounded-badge bg-theme-primary/15 text-theme-primary text-xs font-mono font-bold uppercase tracking-wider inline-flex items-center gap-1.5 border border-theme-primary/30">
-                <Sparkles className="w-3.5 h-3.5" /> Start Your Business Launch
-              </span>
-              <h3 className="text-2xl sm:text-3xl font-display font-extrabold text-theme-text">
-                Ready to Plan Your Business Website & Digital Launch?
-              </h3>
-              <p className="text-xs sm:text-sm text-theme-muted leading-relaxed">
-                Tell us about your business, your goals and what you need. We will review the requirements and prepare the appropriate LaunchKit scope.
-              </p>
-            </div>
-
-            {submitted ? (
-              <div className="py-8 text-center space-y-4">
-                <div className="w-16 h-16 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-400 mx-auto flex items-center justify-center">
-                  <CheckCircle2 className="w-8 h-8" />
-                </div>
-                <h4 className="text-xl font-display font-bold text-theme-text">
-                  LaunchKit Enquiry Received!
-                </h4>
-                <p className="text-sm text-theme-muted max-w-md mx-auto">
-                  Thank you, <strong className="text-theme-text">{formData.name}</strong>. Your LaunchKit inquiry has been received. Our team will review your business requirements and get back to you within 2 to 4 business hours.
-                </p>
-                <div className="pt-4 flex flex-wrap justify-center gap-3">
-                  <a href={waUrl} target="_blank" rel="noopener noreferrer">
-                    <WebliixButton variant="primary" icon={MessageSquare} size="md">
-                      Chat Instantly on WhatsApp
-                    </WebliixButton>
-                  </a>
-                  <WebliixButton
-                    variant="ghost"
-                    size="md"
-                    onClick={() => {
-                      setSubmitted(false);
-                      setFormData({
-                        name: '',
-                        businessName: '',
-                        email: '',
-                        phone: '',
-                        country: '',
-                        website: '',
-                        needs: 'New Website',
-                        package: '02 Professional (Starting @ ₹19,999)',
-                        budget: '₹15,000–₹35,000',
-                        targetMarket: '',
-                        message: ''
-                      });
-                    }}
-                  >
-                    Submit Another Request
-                  </WebliixButton>
-                </div>
-              </div>
-            ) : (
-              <form
-                name={FORM_NAME}
-                method="POST"
-                data-netlify="true"
-                data-netlify-honeypot="bot-field"
-                onSubmit={handleSubmit}
-                className="space-y-4"
-              >
-                <input type="hidden" name="form-name" value={FORM_NAME} />
-                <p className="hidden">
-                  <label>
-                    Don’t fill this out if you're human: <input name="bot-field" />
-                  </label>
-                </p>
-
-                {/* Grid 1: Name & Business Name */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <WebliixFieldGroup>
-                    <WebliixLabel htmlFor="lk-name" required>Your Name</WebliixLabel>
-                    <WebliixInput
-                      id="lk-name"
-                      name="name"
-                      type="text"
-                      required
-                      maxLength={100}
-                      placeholder="e.g. Rahul Sharma / Sarah Jenkins"
-                      value={formData.name}
-                      onChange={handleChange}
-                    />
-                  </WebliixFieldGroup>
-
-                  <WebliixFieldGroup>
-                    <WebliixLabel htmlFor="lk-businessName" required>Business Name</WebliixLabel>
-                    <WebliixInput
-                      id="lk-businessName"
-                      name="businessName"
-                      type="text"
-                      required
-                      maxLength={150}
-                      placeholder="e.g. Apex Health & Wellness"
-                      value={formData.businessName}
-                      onChange={handleChange}
-                    />
-                  </WebliixFieldGroup>
-                </div>
-
-                {/* Grid 2: Email & Phone/WhatsApp */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <WebliixFieldGroup>
-                    <WebliixLabel htmlFor="lk-email" required>Business Email</WebliixLabel>
-                    <WebliixInput
-                      id="lk-email"
-                      name="email"
-                      type="email"
-                      required
-                      maxLength={100}
-                      placeholder="name@yourcompany.com"
-                      value={formData.email}
-                      onChange={handleChange}
-                    />
-                  </WebliixFieldGroup>
-
-                  <WebliixFieldGroup>
-                    <WebliixLabel htmlFor="lk-phone" required>Phone / WhatsApp</WebliixLabel>
-                    <WebliixInput
-                      id="lk-phone"
-                      name="phone"
-                      type="tel"
-                      required
-                      maxLength={20}
-                      placeholder="+91 93101 81569 or +1..."
-                      value={formData.phone}
-                      onChange={handleChange}
-                    />
-                  </WebliixFieldGroup>
-                </div>
-
-                {/* Grid 3: Country & Current Website */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <WebliixFieldGroup>
-                    <WebliixLabel htmlFor="lk-country" required>Country / Region</WebliixLabel>
-                    <WebliixInput
-                      id="lk-country"
-                      name="country"
-                      type="text"
-                      required
-                      maxLength={100}
-                      placeholder="e.g. India, USA, UK, Canada, Australia, UAE..."
-                      value={formData.country}
-                      onChange={handleChange}
-                    />
-                  </WebliixFieldGroup>
-
-                  <WebliixFieldGroup>
-                    <WebliixLabel htmlFor="lk-website" optional>Current Website URL</WebliixLabel>
-                    <WebliixInput
-                      id="lk-website"
-                      name="website"
-                      type="url"
-                      maxLength={200}
-                      placeholder="https://example.com (if redesign)"
-                      value={formData.website}
-                      onChange={handleChange}
-                    />
-                  </WebliixFieldGroup>
-                </div>
-
-                {/* Grid 4: Primary Need & Preferred Package */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <WebliixFieldGroup>
-                    <WebliixLabel htmlFor="lk-needs" required>What Do You Need?</WebliixLabel>
-                    <WebliixSelect
-                      id="lk-needs"
-                      name="needs"
-                      value={formData.needs}
-                      onChange={handleChange}
-                    >
-                      <option value="New Website">Brand New Website</option>
-                      <option value="Website Redesign">Website Redesign</option>
-                      <option value="Branding & Logo">Logo & Brand Identity</option>
-                      <option value="Local SEO & Google Maps">Local SEO & Google Maps</option>
-                      <option value="E-Commerce Store">E-Commerce Online Store</option>
-                      <option value="Paid Advertising">Google & Meta Ads Setup</option>
-                      <option value="Not Sure">Not Sure (Need Recommendations)</option>
-                    </WebliixSelect>
-                  </WebliixFieldGroup>
-
-                  <WebliixFieldGroup>
-                    <WebliixLabel htmlFor="lk-package" required>Preferred Package</WebliixLabel>
-                    <WebliixSelect
-                      id="lk-package"
-                      name="package"
-                      value={formData.package}
-                      onChange={handleChange}
-                    >
-                      <option value="01 Essential (Starting @ ₹9,999)">01 Essential (Starting @ ₹9,999)</option>
-                      <option value="02 Professional (Starting @ ₹19,999)">02 Professional (Most Popular) (Starting @ ₹19,999)</option>
-                      <option value="03 Business Pro (Starting @ ₹34,999)">03 Business Pro (Starting @ ₹34,999)</option>
-                      <option value="04 E-Commerce (Starting @ ₹29,999)">04 E-Commerce (Starting @ ₹29,999)</option>
-                      <option value="Custom Add-ons / Individual Services">Custom Add-ons / Individual Services</option>
-                      <option value="Not Sure">Not Sure (Advise Me)</option>
-                    </WebliixSelect>
-                  </WebliixFieldGroup>
-                </div>
-
-                {/* Grid 5: Approximate Budget & Target Location */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <WebliixFieldGroup>
-                    <WebliixLabel htmlFor="lk-budget" required>Approximate Budget</WebliixLabel>
-                    <WebliixSelect
-                      id="lk-budget"
-                      name="budget"
-                      value={formData.budget}
-                      onChange={handleChange}
-                    >
-                      <option value="Under ₹15,000">Under ₹15,000</option>
-                      <option value="₹15,000–₹35,000">₹15,000–₹35,000</option>
-                      <option value="₹35,000–₹60,000">₹35,000–₹60,000</option>
-                      <option value="₹60,000+">₹60,000+</option>
-                      <option value="Not Sure">Not Sure (Let's Discuss)</option>
-                    </WebliixSelect>
-                  </WebliixFieldGroup>
-
-                  <WebliixFieldGroup>
-                    <WebliixLabel htmlFor="lk-targetMarket" required>Target Market / Customer Location</WebliixLabel>
-                    <WebliixInput
-                      id="lk-targetMarket"
-                      name="targetMarket"
-                      type="text"
-                      required
-                      maxLength={150}
-                      placeholder="e.g. Delhi NCR, California, London, Toronto, Dubai, International..."
-                      value={formData.targetMarket}
-                      onChange={handleChange}
-                    />
-                  </WebliixFieldGroup>
-                </div>
-
-                {/* Message */}
-                <WebliixFieldGroup>
-                  <WebliixLabel htmlFor="lk-message" optional>
-                    Tell us about your business & goals
-                  </WebliixLabel>
-                  <WebliixTextarea
-                    id="lk-message"
-                    name="message"
-                    rows={3}
-                    maxLength={1000}
-                    placeholder="What products or services do you offer? Who are your ideal customers? What are your key website and growth goals?"
-                    value={formData.message}
-                    onChange={handleChange}
-                  />
-                </WebliixFieldGroup>
-
-                {/* Global Trust Note */}
-                <div className="flex items-start gap-2 p-3 theme-rounded-card bg-theme-primary/5 border border-theme-border/60 text-[11px] text-theme-muted">
-                  <Globe className="w-4 h-4 text-theme-primary shrink-0 mt-0.5" />
-                  <span>
-                    <strong>Serving businesses in India & international markets:</strong> Clear scope, milestone-based delivery and agreed project assets provided at completion.
-                  </span>
-                </div>
-
-                {/* Submit Button */}
-                <div className="pt-2">
-                  <WebliixButton
-                    type="submit"
-                    variant="primary"
-                    size="lg"
-                    fullWidth
-                    disabled={submitting}
-                    icon={Send}
-                  >
-                    {submitting ? 'Submitting Request...' : 'Get My LaunchKit Proposal'}
-                  </WebliixButton>
-                </div>
-              </form>
-            )}
-          </div>
-        </WebliixCard>
-      </section>
-
-      {/* Related Solutions Cross-Linking */}
-      <section className="space-y-6 pt-6 border-t border-theme-border/60">
-        <div className="text-center max-w-xl mx-auto space-y-2">
-          <span className="text-xs font-mono uppercase tracking-widest text-theme-primary font-bold">
-            Expand Your Scope
+      {/* ═══════════════════════════════════════════════════════════════
+          FREQUENTLY ASKED QUESTIONS ACCORDION
+          ═══════════════════════════════════════════════════════════════ */}
+      <section className="space-y-6 pt-4 border-t border-theme-border/60 max-w-4xl mx-auto">
+        <div className="text-center space-y-2">
+          <span className="text-xs font-mono uppercase tracking-widest text-theme-primary font-bold flex items-center justify-center gap-1">
+            <HelpCircle className="w-3.5 h-3.5" /> Frequently Asked Questions
           </span>
-          <h3 className="text-2xl font-display font-bold text-theme-text">
-            Explore Specialized Individual Services
-          </h3>
+          <h2 className="text-2xl sm:text-4xl font-display font-bold text-theme-text">
+            Everything You Need to Know
+          </h2>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <WebliixCard variant="panel" className="p-4 space-y-2 border border-theme-border/70 hover:border-theme-primary/50 transition-colors">
-            <h4 className="text-sm font-display font-bold text-theme-text flex items-center justify-between">
-              <span>Full Website Development</span>
-              <ArrowUpRight className="w-3.5 h-3.5 text-theme-primary" />
-            </h4>
-            <p className="text-xs text-theme-muted leading-relaxed">Multi-page corporate portals, interactive calculators, and custom frontend layouts.</p>
-            <Link to="/website-development" className="text-xs font-mono font-medium text-theme-primary hover:underline block pt-1">Explore Websites &rarr;</Link>
-          </WebliixCard>
-
-          <WebliixCard variant="panel" className="p-4 space-y-2 border border-theme-border/70 hover:border-theme-primary/50 transition-colors">
-            <h4 className="text-sm font-display font-bold text-theme-text flex items-center justify-between">
-              <span>SEO &amp; Local Dominance</span>
-              <ArrowUpRight className="w-3.5 h-3.5 text-theme-primary" />
-            </h4>
-            <p className="text-xs text-theme-muted leading-relaxed">Dedicated local search ranking, Google Maps optimization, and citation indexing.</p>
-            <Link to="/seo" className="text-xs font-mono font-medium text-theme-primary hover:underline block pt-1">Explore SEO &rarr;</Link>
-          </WebliixCard>
-
-          <WebliixCard variant="panel" className="p-4 space-y-2 border border-theme-border/70 hover:border-theme-primary/50 transition-colors">
-            <h4 className="text-sm font-display font-bold text-theme-text flex items-center justify-between">
-              <span>E-Commerce Store Setup</span>
-              <ArrowUpRight className="w-3.5 h-3.5 text-theme-primary" />
-            </h4>
-            <p className="text-xs text-theme-muted leading-relaxed">Shopify &amp; WooCommerce setups with online checkout, inventory, and payment gateways.</p>
-            <Link to="/ecommerce-store" className="text-xs font-mono font-medium text-theme-primary hover:underline block pt-1">Explore E-Commerce &rarr;</Link>
-          </WebliixCard>
-
-          <WebliixCard variant="panel" className="p-4 space-y-2 border border-theme-border/70 hover:border-theme-primary/50 transition-colors">
-            <h4 className="text-sm font-display font-bold text-theme-text flex items-center justify-between">
-              <span>Paid Advertising (PPC)</span>
-              <ArrowUpRight className="w-3.5 h-3.5 text-theme-primary" />
-            </h4>
-            <p className="text-xs text-theme-muted leading-relaxed">High-converting Google Ads and Meta Ads campaigns to generate instant enquiries.</p>
-            <Link to="/paid-advertising" className="text-xs font-mono font-medium text-theme-primary hover:underline block pt-1">Explore Paid Ads &rarr;</Link>
-          </WebliixCard>
+        <div className="space-y-3">
+          {faqs.map((faq, idx) => {
+            const isOpen = openFaq === idx;
+            return (
+              <WebliixCard key={idx} variant="panel" className="p-4 sm:p-5 border border-theme-border">
+                <button
+                  onClick={() => toggleFaq(idx)}
+                  className="w-full flex items-center justify-between text-left gap-4 cursor-pointer"
+                >
+                  <h3 className="text-sm font-display font-bold text-theme-text">{faq.q}</h3>
+                  <ChevronDown className={`w-4 h-4 text-theme-primary shrink-0 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+                </button>
+                <AnimatePresence>
+                  {isOpen && (
+                    <motion.div
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: 'auto' }}
+                      exit={{ opacity: 0, height: 0 }}
+                      transition={{ duration: 0.2 }}
+                      className="pt-3 border-t border-theme-border/60 mt-3 text-xs text-theme-muted leading-relaxed"
+                    >
+                      {faq.a}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </WebliixCard>
+            );
+          })}
         </div>
       </section>
 
-      {/* Final Bottom CTA */}
+      {/* ═══════════════════════════════════════════════════════════════
+          FINAL CONVERSION BANNER (DIRECT LINK TO /CONTACT)
+          ═══════════════════════════════════════════════════════════════ */}
       <WebliixCard
         variant="accent"
         accentColor="primary"
-        className="p-8 sm:p-12 text-center space-y-6 theme-rounded-card border border-theme-primary/50 shadow-spatial-lg"
+        className="p-8 sm:p-12 text-center space-y-5 theme-rounded-card border border-theme-primary/50 shadow-spatial-lg"
       >
         <span className="px-3 py-1 theme-rounded-badge bg-theme-primary/20 text-theme-primary text-xs font-mono font-bold uppercase tracking-wider inline-flex items-center gap-1.5">
-          <Sparkles className="w-3.5 h-3.5" /> Turnkey Business Launch
+          <Sparkles className="w-3.5 h-3.5" /> Ready in 5 to 10 Days
         </span>
 
-        <h2 className="text-2xl sm:text-4xl font-display font-extrabold text-theme-text max-w-2xl mx-auto">
-          Ready to Launch Your Business Website &amp; Digital Presence?
+        <h2 className="text-2xl sm:text-4xl font-display font-extrabold text-theme-text max-w-2xl mx-auto leading-tight">
+          Ready to Launch Your Business Website &amp; Brand?
         </h2>
 
-        <p className="text-sm sm:text-base text-theme-muted max-w-xl mx-auto">
-          Tell us about your business, your goals, and what you need from your website. We will recommend the exact LaunchKit package that fits your stage.
+        <p className="text-xs sm:text-sm text-theme-muted max-w-xl mx-auto leading-relaxed">
+          Tell us about your business goals and preferred launch timeline. We will recommend the exact LaunchKit tier that fits your stage with transparent upfront scope.
         </p>
 
-        <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
-          <a href="#launchkit-form-section">
-            <WebliixButton variant="primary" size="lg" icon={ArrowUpRight}>
-              Get Your Business Online
-            </WebliixButton>
-          </a>
+        <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
           <Link to="/contact">
-            <WebliixButton variant="ghost" size="lg">
-              Talk to a Webliix Expert
+            <WebliixButton variant="primary" size="lg" icon={ArrowUpRight} className="font-bold shadow-xs">
+              Start Your LaunchKit Project
             </WebliixButton>
           </Link>
+          <a href={waUrl} target="_blank" rel="noopener noreferrer">
+            <WebliixButton variant="ghost" size="lg" icon={PhoneCall} className="text-theme-primary">
+              Chat on WhatsApp
+            </WebliixButton>
+          </a>
         </div>
       </WebliixCard>
     </div>

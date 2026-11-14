@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Helmet } from 'react-helmet-async';
@@ -37,16 +37,76 @@ import {
 import { siteConfig } from '../config/siteConfig';
 import { businessConfig } from '../config/businessConfig';
 import SpatialHeroCanvas from '../components/spatial/SpatialHeroCanvas';
+import WebliixIsometricShowcase from '../components/spatial/WebliixIsometricShowcase';
+import ServiceCardIllustration from '../components/spatial/ServiceCardIllustrations';
 import WebliixCard from '../components/ui/WebliixCard';
 import WebliixIcon from '../components/ui/WebliixIcon';
 import WebliixButton from '../components/ui/WebliixButton';
 import WebliixSpotlight from '../components/WebliixSpotlight';
+import HeroBackgroundIllustration from '../components/spatial/HeroBackgroundIllustration';
+import {
+  WhyUsBackgroundIllustration,
+  ServicesBackgroundIllustration,
+  LaunchKitBackgroundIllustration,
+  ProcessBackgroundIllustration,
+  IndustryBackgroundIllustration
+} from '../components/spatial/LandingSectionsBackgroundIllustrations';
 import { useModal } from '../context/ModalContext';
 import { optimizeCloudinaryUrl, getCloudinarySrcSet } from '../utils/cloudinary';
 
+
+const CHANGING_SERVICES = [
+  'Business Websites',
+  'Shopify Stores',
+  'Custom Web Apps',
+  'Mobile Apps'
+];
+
+
+const SOLUTIONS = {
+  product: {
+    label: "New product",
+    kicker: "Web & mobile products",
+    title: "Bring a new digital product to life.",
+    stack: ["Product strategy", "UX design", "Development"],
+    progress: 84,
+    stat: "24h",
+    statLabel: "to hear from our team",
+  },
+  commerce: {
+    label: "Online store",
+    kicker: "E-commerce experiences",
+    title: "Create a store customers enjoy using.",
+    stack: ["Store design", "Shopify", "Payments"],
+    progress: 92,
+    stat: "100%",
+    statLabel: "focused on your goals",
+  },
+  scale: {
+    label: "Improve existing",
+    kicker: "Website & software upgrades",
+    title: "Make your current platform work better.",
+    stack: ["UX audit", "Performance", "Conversion"],
+    progress: 78,
+    stat: "3x",
+    statLabel: "faster page loads",
+  },
+};
+
 export default function Home() {
+  const [currentServiceIndex, setCurrentServiceIndex] = useState(0);
+
+  // Smooth rotating text timer
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCurrentServiceIndex((prev) => (prev + 1) % CHANGING_SERVICES.length);
+    }, 2800);
+    return () => clearInterval(timer);
+  }, []);
   const [activeProcessStep, setActiveProcessStep] = useState(0);
   const [expandedFaq, setExpandedFaq] = useState(null);
+  const [selectedSolution, setSelectedSolution] = useState("product");
+  const activeSolution = SOLUTIONS[selectedSolution] || SOLUTIONS.product;
   const { openModal } = useModal();
   const [activeHeroTab, setActiveHeroTab] = useState('ecommerce'); // 'ecommerce' | 'seo'
 
@@ -341,269 +401,231 @@ export default function Home() {
       </Helmet>
 
       {/* ═══════════════════════════════════════════════════════════════
-          REDESIGNED MODERN HERO SECTION (MINIMALIST, HIGH-IMPACT, ZERO GRID)
+          REDESIGNED MODERN SPATIAL HERO SECTION (FULL SCREEN VIEWPORT)
           ═══════════════════════════════════════════════════════════════ */}
-      <section
-        className="relative pt-24 sm:pt-32 md:pt-36 pb-16 px-4 sm:px-6 lg:px-8 overflow-hidden text-center">
-        {/* Fixed Hero Background Layer (Stays fixed in viewport behind hero section) */}
-        <div className="pointer-events-none fixed inset-0 z-0 w-full h-full overflow-hidden">
-          {/* Layered CSS Ambient Radiant Halos */}
-          <div className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[600px] sm:w-[950px] h-[320px] sm:h-[460px] bg-gradient-to-b from-cyan-500/25 via-indigo-500/18 to-transparent blur-[130px] rounded-full opacity-80" />
-          <div className="pointer-events-none absolute top-1/4 -left-20 w-[300px] sm:w-[480px] h-[300px] sm:h-[480px] bg-purple-600/20 blur-[140px] rounded-full" />
-          <div className="pointer-events-none absolute top-1/3 -right-20 w-[300px] sm:w-[480px] h-[300px] sm:h-[480px] bg-cyan-400/20 blur-[140px] rounded-full" />
+      <section className="relative min-h-[100dvh] flex flex-col justify-between pt-24 sm:pt-28 md:pt-32 pb-8 sm:pb-12 px-4 sm:px-6 lg:px-8 overflow-hidden bg-theme-bg">
+        {/* Rich Vector Illustration Backdrop Preserved */}
+        <HeroBackgroundIllustration />
 
-          {/* Interactive Fixed Canvas */}
-          <SpatialHeroCanvas />
-        </div>
+        {/* Ambient Subtle Theme Glows (Theme Colors Only, No Raw Hardcoded Gradients) */}
+        <div className="absolute top-1/4 left-1/4 -translate-x-1/2 -translate-y-1/2 w-96 h-96 rounded-full bg-theme-primary/10 blur-3xl pointer-events-none -z-10" />
+        <div className="absolute bottom-1/4 right-1/4 translate-x-1/3 translate-y-1/3 w-80 h-80 rounded-full bg-theme-secondary/10 blur-3xl pointer-events-none -z-10" />
 
-        <div className="relative z-10 max-w-5xl mx-auto space-y-6 sm:space-y-8">
-          {/* Eyebrow Tagline Badge */}
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 theme-rounded-badge glass-spatial border border-theme-primary/40 text-xs font-mono text-theme-primary font-semibold shadow-xs animate-hero-fade-badge">
-            <span className="w-2 h-2 rounded-full bg-theme-primary animate-pulse" />
-            <span>Turnkey Websites • E-Commerce Stores • Top Google Visibility</span>
-          </div>
+        {/* Subtle Perspective Grid Plane using theme lines */}
+        <div className="hero-grid-plane hidden md:block" aria-hidden="true" />
 
-          {/* Punchy Headline (High-converting, best text, no fluff) */}
-          {/* Punchy Headline (High-converting, best text, no fluff) with Modern Clip-Reveal Effect */}
-          <h1 className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-display font-extrabold text-theme-text leading-[1.08] tracking-tight">
-            <span className="inline-block overflow-hidden py-1">
-              <span className="inline-block animate-hero-reveal-line1">Modern Websites Built to</span>
-            </span>
-            <br />
-            <span className="inline-block overflow-hidden py-1">
-              <span className="inline-block text-shimmer animate-hero-reveal-line2">Win Customers &amp; Grow Sales</span>
-            </span>
-          </h1>
-
-          {/* Crisp 1-Sentence Subhead (Less text, clear value) */}
-          <p className="text-theme-muted text-sm sm:text-base md:text-lg max-w-2xl mx-auto leading-relaxed animate-hero-fade-subhead">
-            We build lightning-fast business websites, online stores, and Google SEO that help you attract more clients, close more sales, and own 100% of your code.
-          </p>
-
-          {/* High-Impact Actions */}
-          <div className="flex flex-wrap items-center justify-center gap-3 pt-1 animate-hero-fade-actions">
-            <Link to="/contact">
-              <WebliixButton variant="primary" icon={ArrowRight} className="text-xs sm:text-sm px-6 py-3">
-                Start Your Project
-              </WebliixButton>
-            </Link>
-            <Link to="/launch-kit">
-              <WebliixButton variant="ghost" icon={Zap} className="text-xs sm:text-sm px-6 py-3 text-theme-primary">
-                Explore 5-Day LaunchKit
-              </WebliixButton>
-            </Link>
-          </div>
-
-          {/* Micro Social Proof & Verified Trust Indicator */}
-          <div className="flex flex-wrap items-center justify-center gap-4 text-xs text-theme-muted font-mono pt-1 animate-hero-fade-proof">
-            <div className="flex items-center gap-1.5">
-              <div className="flex text-amber-400">
-                {[...Array(5)].map((_, i) => (
-                  <Star key={i} className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-                ))}
-              </div>
-              <span className="font-semibold text-theme-text">4.9/5 Rating</span>
-              <span>• 120+ Brands Launched</span>
-            </div>
-            <Link
-              to="/business-information"
-              className="inline-flex items-center gap-1 text-[11px] text-theme-primary hover:underline"
-            >
-              <Award className="w-3.5 h-3.5" />
-              <span>Govt. MSME Registered Enterprise</span>
-            </Link>
-          </div>
-
-          {/* ═══════════════════════════════════════════════════════════
-              NEW INTERACTIVE STUDIO SHOWCASE (CLEAN, MODERN, ENGAGING)
-              ═══════════════════════════════════════════════════════════ */}
-          <div className="pt-4 max-w-4xl mx-auto relative">
-            {/* Floating Modern Accent Badges (Linear/Stripe Studio Aesthetic) */}
-            <div className="hidden lg:flex items-center gap-2 px-3.5 py-1.5 theme-rounded-badge glass-spatial border border-theme-success/40 text-[11px] font-mono text-theme-success absolute -top-3 -left-6 z-20 shadow-xl backdrop-blur-md pointer-events-none">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-              <span>⚡ 0.4s Global Edge Load</span>
-            </div>
-
-            <div className="hidden lg:flex items-center gap-2 px-3.5 py-1.5 theme-rounded-badge glass-spatial border border-theme-primary/40 text-[11px] font-mono text-theme-primary absolute -bottom-3 -right-6 z-20 shadow-xl backdrop-blur-md pointer-events-none">
-              <CheckCircle2 className="w-3.5 h-3.5 text-theme-primary" />
-              <span>100% Code Ownership</span>
-            </div>
-
-            <WebliixCard variant="featured" className="p-4 sm:p-7 shadow-2xl relative text-left bg-theme-card/40 backdrop-blur-xl border border-theme-primary/30">
+        <div className="max-w-7xl w-full mx-auto my-auto relative z-10 py-6 sm:py-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 xl:gap-14 items-center">
+            
+            {/* LEFT COLUMN: Eyebrow, H1, Lead Text, Actions, Proof Checks */}
+            <div className="lg:col-span-6 xl:col-span-6 space-y-6 text-left">
               
-              {/* Studio Header: Browser Chrome + Mode Tabs */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-5 border-b border-theme-border/60">
-                {/* Browser Address Bar Pill */}
-                <div className="flex items-center gap-2">
-                  <div className="flex gap-1.5">
-                    <span className="w-2.5 h-2.5 rounded-full bg-rose-500/80" />
-                    <span className="w-2.5 h-2.5 rounded-full bg-amber-500/80" />
-                    <span className="w-2.5 h-2.5 rounded-full bg-emerald-500/80" />
-                  </div>
-                  <div className="flex items-center gap-1.5 px-3 py-1 theme-rounded-badge bg-theme-bg/35 backdrop-blur-md border border-theme-border/50 text-[11px] font-mono text-theme-muted">
-                    <Lock className="w-3 h-3 text-emerald-400 shrink-0" />
-                    <span>https://yourbusiness.com</span>
-                  </div>
-                </div>
+              {/* Eyebrow Tag */}
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-theme-border/80 bg-theme-card/60 backdrop-blur-md text-xs font-mono text-theme-muted">
+                <Sparkles className="w-3.5 h-3.5 text-theme-primary" />
+                <span>Your technology partner, from idea to launch</span>
+              </div>
 
-                {/* 3 Quick Interactive Switcher Tabs */}
-                <div className="inline-flex p-1 theme-rounded-card bg-theme-bg/35 backdrop-blur-md border border-theme-border/50 text-xs font-mono font-semibold self-start sm:self-auto">
+              {/* Headline */}
+              <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-[52px] font-display font-extrabold text-theme-text leading-[1.12] tracking-tight">
+                Your idea. Expertly built.{" "}
+                <span className="text-theme-primary block sm:inline">Ready to grow.</span>
+              </h1>
+
+              {/* Lead Paragraph */}
+              <p className="text-theme-muted text-sm sm:text-base md:text-lg leading-relaxed max-w-xl">
+                We design and build websites, apps, and digital experiences with care. From the first sketch to continuous support, we make the process clear, dependable, and enjoyable.
+              </p>
+
+              {/* Hero Action Buttons */}
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 pt-1">
+                <Link to="/contact">
                   <button
-                    onClick={() => setActiveHeroTab('ecommerce')}
-                    className={`px-3 py-1.5 theme-rounded-btn transition-all flex items-center gap-1.5 ${
-                      activeHeroTab === 'ecommerce' ? 'bg-theme-primary text-white font-bold shadow-sm'
-                        : 'text-theme-muted hover:text-theme-text'
-                    }`}
+                    type="button"
+                    className="btn-polygon-clipped w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 sm:px-7 py-3 sm:py-3.5 text-sm font-display font-bold text-white bg-theme-primary shadow-sm hover:shadow-spatial cursor-pointer"
                   >
-                    <ShoppingBag className="w-3.5 h-3.5" />
-                    <span>Online Store</span>
+                    <span>Discuss your project</span>
+                    <ArrowRight className="w-4 h-4" />
                   </button>
+                </Link>
+                <Link to="/portfolio">
                   <button
-                    onClick={() => setActiveHeroTab('seo')}
-                    className={`px-3 py-1.5 theme-rounded-btn transition-all flex items-center gap-1.5 ${
-                      activeHeroTab === 'seo' ? 'bg-theme-primary text-white font-bold shadow-sm'
-                        : 'text-theme-muted hover:text-theme-text'
-                    }`}
+                    type="button"
+                    className="btn-slide-fill w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 sm:px-7 py-3 sm:py-3.5 text-sm font-display font-semibold text-theme-text border border-theme-border/80 hover:border-theme-primary bg-theme-card/40 backdrop-blur-sm cursor-pointer"
                   >
-                    <Target className="w-3.5 h-3.5" />
-                    <span>Google SEO</span>
+                    <span>See what we build</span>
                   </button>
+                </Link>
+              </div>
+
+              {/* Proof Row Checks */}
+              <div className="pt-2 flex flex-wrap items-center gap-y-2 gap-x-6 text-xs sm:text-sm font-mono text-theme-muted">
+                <div className="flex items-center gap-2">
+                  <Check className="w-4 h-4 text-theme-primary shrink-0 stroke-[2.5]" />
+                  <span>Free discovery call</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Check className="w-4 h-4 text-theme-primary shrink-0 stroke-[2.5]" />
+                  <span>Clear scope and pricing</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Check className="w-4 h-4 text-theme-primary shrink-0 stroke-[2.5]" />
+                  <span>Friendly expert support</span>
                 </div>
               </div>
 
-              {/* TAB 2: E-Commerce Store */}
-              {activeHeroTab === 'ecommerce' && (
-                <div className="space-y-5">
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div className="p-4 theme-rounded-card glass-spatial bg-theme-card/35 backdrop-blur-md border border-theme-border/50">
-                      <div className="text-xs font-mono text-theme-muted uppercase tracking-wider mb-1">
-                        Checkout Sales
-                      </div>
-                      <div className="text-3xl font-display font-extrabold text-theme-success">
-                        +42%
-                      </div>
-                      <div className="text-[11px] font-mono text-theme-success font-semibold mt-1">
-                        Quick 1-click mobile checkout
-                      </div>
-                    </div>
+            </div>
 
-                    <div className="p-4 theme-rounded-card glass-spatial bg-theme-card/35 backdrop-blur-md border border-theme-border/50">
-                      <div className="text-xs font-mono text-theme-muted uppercase tracking-wider mb-1">
-                        Store Platforms
-                      </div>
-                      <div className="text-3xl font-display font-extrabold text-theme-primary">
-                        Shopify
-                      </div>
-                      <div className="text-[11px] font-mono text-theme-muted mt-1">
-                        + WooCommerce &amp; Custom
-                      </div>
-                    </div>
+            {/* RIGHT COLUMN: Interactive Solution Studio Workspace Card + Floating Metric Badges */}
+            <div className="lg:col-span-6 xl:col-span-6 relative flex flex-col items-center lg:items-end w-full">
+              
+              {/* Outer Wrapper for Workspace and Badges */}
+              <div className="relative w-full max-w-[500px]">
 
-                    <div className="p-4 theme-rounded-card glass-spatial bg-theme-card/35 backdrop-blur-md border border-theme-border/50">
-                      <div className="text-xs font-mono text-theme-muted uppercase tracking-wider mb-1">
-                        Indian Payments
-                      </div>
-                      <div className="text-3xl font-display font-extrabold text-theme-text">
-                        UPI &amp; Cards
-                      </div>
-                      <div className="text-[11px] font-mono text-theme-info font-semibold mt-1">
-                        UPI, Cards &amp; NetBanking
-                      </div>
+                {/* Floating Metric Badge: Top Right */}
+                <div className="hidden sm:flex absolute -top-5 -right-3 z-20 items-center gap-3 px-4 py-2.5 rounded-xl border border-theme-border/80 bg-theme-card/90 backdrop-blur-md shadow-spatial">
+                  <div>
+                    <span className="text-[10px] font-mono text-theme-muted uppercase tracking-wider block">A simple first step</span>
+                    <div className="flex items-baseline gap-1.5">
+                      <span className="text-xl font-display font-extrabold text-theme-primary">{activeSolution.stat}</span>
+                      <span className="text-[11px] font-mono text-theme-muted">{activeSolution.statLabel}</span>
                     </div>
-                  </div>
-
-                  <div className="flex flex-wrap items-center justify-between gap-3 pt-1 text-xs font-mono text-theme-muted border-t border-theme-border/40">
-                    <div className="flex flex-wrap items-center gap-3">
-                      <span className="flex items-center gap-1.5 text-theme-text">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-theme-primary" /> Instant Order Alerts
-                      </span>
-                      <span className="flex items-center gap-1.5 text-theme-text">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-theme-primary" /> WhatsApp Order Integration
-                      </span>
-                    </div>
-
-                    <Link to="/ecommerce-store" className="text-theme-primary hover:underline flex items-center gap-1 ml-auto">
-                      <span>Explore Store Packages</span>
-                      <ArrowRight className="w-3 h-3" />
-                    </Link>
                   </div>
                 </div>
-              )}
 
-              {/* TAB 3: Local SEO & Google Search */}
-              {activeHeroTab === 'seo' && (
-                <div className="space-y-4">
-                  {/* Google SERP Simulated Result */}
-                  <div className="p-3.5 theme-rounded-card bg-theme-bg/35 backdrop-blur-md border border-theme-border/50 space-y-1">
-                    <div className="flex items-center gap-1.5 text-[10.5px] font-mono text-theme-muted">
-                      <Globe className="w-3 h-3 text-emerald-400" />
-                      <span>https://yourbusiness.com</span>
+                {/* Interactive Workspace Studio Card with Corner Brackets */}
+                <div className="relative w-full rounded-2xl border border-theme-border/80 bg-theme-card/85 backdrop-blur-xl p-5 sm:p-7 shadow-2xl overflow-hidden text-left space-y-5">
+                  {/* Four Corner Accents */}
+                  <div className="absolute top-0 left-0 w-3 h-3 border-t-2 border-l-2 border-theme-primary" />
+                  <div className="absolute top-0 right-0 w-3 h-3 border-t-2 border-r-2 border-theme-primary" />
+                  <div className="absolute bottom-0 left-0 w-3 h-3 border-b-2 border-l-2 border-theme-primary" />
+                  <div className="absolute bottom-0 right-0 w-3 h-3 border-b-2 border-r-2 border-theme-primary" />
+
+                  {/* Studio Header: Overline + Live Online Badge */}
+                  <div className="flex items-center justify-between pb-3 border-b border-theme-border/50">
+                    <div>
+                      <span className="text-[10px] font-mono text-theme-primary uppercase tracking-widest block font-bold">Solution Studio</span>
+                      <h2 className="text-sm sm:text-base font-display font-bold text-theme-text">How can we help you?</h2>
                     </div>
-                    <div className="text-sm font-semibold text-theme-primary">
-                      Top-Rated Local Business in Your City | Your Brand
+                    <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-[11px] font-mono text-emerald-400">
+                      <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                      <span>Online</span>
                     </div>
-                    <div className="flex items-center gap-2 text-[11px] font-mono text-amber-400">
-                      <span>★★★★★ 4.9 (52 Google Reviews)</span>
-                      <span className="text-theme-muted">• Open 9 AM - 8 PM</span>
-                    </div>
-                    <p className="text-xs text-theme-muted line-clamp-1">
-                      Professional service, verified Google Maps location, instant contact booking, and 5-star customer reviews.
-                    </p>
                   </div>
 
-                  <div className="flex flex-wrap items-center justify-between gap-3 pt-1 text-xs font-mono text-theme-muted border-t border-theme-border/40">
-                    <div className="flex flex-wrap items-center gap-3">
-                      <span className="flex items-center gap-1.5 text-theme-success font-semibold">
-                        <CheckCircle2 className="w-3.5 h-3.5" /> Top Google Maps Ranking
+                  {/* 3 Interactive Solution Tabs */}
+                  <div className="grid grid-cols-3 gap-2">
+                    {Object.entries(SOLUTIONS).map(([key, sol]) => {
+                      const isActive = selectedSolution === key;
+                      return (
+                        <button
+                          key={key}
+                          type="button"
+                          onClick={() => setSelectedSolution(key)}
+                          className={`py-2 px-2.5 text-xs font-mono font-medium rounded-lg transition-all duration-200 border cursor-pointer ${
+                            isActive
+                              ? 'bg-theme-primary text-white border-theme-primary shadow-xs'
+                              : 'bg-theme-bg/50 border-theme-border/60 text-theme-muted hover:text-theme-text hover:border-theme-primary/50'
+                          }`}
+                        >
+                          {sol.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {/* Active Solution Content Pane */}
+                  <div className="space-y-4 pt-1">
+                    <div>
+                      <span className="text-[11px] font-mono text-theme-primary font-semibold tracking-wide uppercase">
+                        {activeSolution.kicker}
                       </span>
-                      <span className="flex items-center gap-1.5 text-theme-text">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-theme-primary" /> Google Search Ready
-                      </span>
-                      <span className="flex items-center gap-1.5 text-theme-text">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-theme-primary" /> Google Business Profile Setup
-                      </span>
+                      <h3 className="text-base sm:text-lg font-display font-bold text-theme-text mt-1 leading-snug">
+                        {activeSolution.title}
+                      </h3>
                     </div>
 
-                    <Link to="/seo" className="text-theme-primary hover:underline flex items-center gap-1 ml-auto">
-                      <span>Explore SEO Packages</span>
-                      <ArrowRight className="w-3 h-3" />
-                    </Link>
+                    {/* Stack / Deliverable Tags */}
+                    <div className="flex flex-wrap gap-1.5">
+                      {activeSolution.stack.map((item, idx) => (
+                        <span
+                          key={idx}
+                          className="px-2.5 py-1 rounded-md text-[11px] font-mono bg-theme-primary/10 border border-theme-primary/25 text-theme-text font-medium"
+                        >
+                          {item}
+                        </span>
+                      ))}
+                    </div>
+
+                    {/* Progress / Solution Readiness Indicator */}
+                    <div className="space-y-1.5 pt-2">
+                      <div className="flex items-center justify-between text-xs font-mono text-theme-muted">
+                        <span>Project match &amp; delivery speed</span>
+                        <span className="text-theme-primary font-bold">{activeSolution.progress}%</span>
+                      </div>
+                      <div className="w-full h-2 rounded-full bg-theme-bg border border-theme-border/40 overflow-hidden">
+                        <div
+                          className="h-full bg-theme-primary transition-all duration-500 ease-out"
+                          style={{ width: `${activeSolution.progress}%` }}
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Mobile-Only Stat Row */}
+                  <div className="sm:hidden pt-3 border-t border-theme-border/40 flex items-center justify-between text-xs font-mono">
+                    <span className="text-theme-muted">First response time:</span>
+                    <span className="text-theme-primary font-bold">{activeSolution.stat} {activeSolution.statLabel}</span>
+                  </div>
+
+                </div>
+
+                {/* Floating Metric Badge: Bottom Left */}
+                <div className="hidden sm:flex absolute -bottom-5 -left-4 z-20 items-center gap-3 px-4 py-2.5 rounded-xl border border-theme-border/80 bg-theme-card/90 backdrop-blur-md shadow-spatial">
+                  <div className="flex -space-x-2">
+                    <div className="w-7 h-7 rounded-full bg-theme-primary/20 border-2 border-theme-card flex items-center justify-center text-[10px] font-mono font-bold text-theme-primary">UX</div>
+                    <div className="w-7 h-7 rounded-full bg-theme-secondary/20 border-2 border-theme-card flex items-center justify-center text-[10px] font-mono font-bold text-theme-secondary">FE</div>
+                    <div className="w-7 h-7 rounded-full bg-emerald-500/20 border-2 border-theme-card flex items-center justify-center text-[10px] font-mono font-bold text-emerald-400">BE</div>
+                  </div>
+                  <div>
+                    <span className="text-xs font-display font-bold text-theme-text block leading-none">One expert team</span>
+                    <span className="text-[10px] font-mono text-theme-muted">With you from start to finish</span>
                   </div>
                 </div>
-              )}
 
-            </WebliixCard>
+              </div>
+
+            </div>
+
           </div>
-
-          {/* Dynamic Spotlight Feature Banner */}
-          <div className="w-full pt-4">
-            <WebliixSpotlight />
-          </div>
-
-          {/* Simple Clean Trust Ribbon */}
-          <div className="pt-6 border-t border-theme-border/40 flex flex-wrap justify-center sm:justify-between items-center gap-4 text-xs font-mono text-theme-muted">
-            <span className="flex items-center gap-1.5">
-              <Zap className="w-3.5 h-3.5 text-theme-primary" />
-              <span>5-Day Fast Turnaround</span>
-            </span>
-            <span className="flex items-center gap-1.5">
-              <ShieldCheck className="w-3.5 h-3.5 text-theme-primary" />
-              <span>100% Code &amp; Domain Rights</span>
-            </span>
-            <span className="flex items-center gap-1.5">
-              <Globe className="w-3.5 h-3.5 text-theme-primary" />
-              <span>120+ Delivered Worldwide</span>
-            </span>
-            <Link to="/business-information" className="hover:text-theme-primary transition flex items-center gap-1">
-              <Award className="w-3.5 h-3.5 text-theme-primary" />
-              <span>Government Registered (Udyam)</span>
-            </Link>
-          </div>
-
         </div>
+
+        {/* BOTTOM INDUSTRY TICKER */}
+        <div className="w-full max-w-7xl mx-auto pt-8 border-t border-theme-border/40 relative z-10">
+          <div className="flex flex-wrap items-center justify-between gap-4 text-xs font-mono text-theme-muted">
+            <span className="font-semibold text-theme-text/80 uppercase tracking-wider">Digital experiences for:</span>
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 font-bold tracking-widest text-theme-muted/90">
+              <span className="hover:text-theme-primary transition-colors">STARTUPS</span>
+              <span className="text-theme-primary">•</span>
+              <span className="hover:text-theme-primary transition-colors">COMMERCE</span>
+              <span className="text-theme-primary">•</span>
+              <span className="hover:text-theme-primary transition-colors">SERVICE BRANDS</span>
+              <span className="text-theme-primary">•</span>
+              <span className="hover:text-theme-primary transition-colors">OPERATIONS</span>
+            </div>
+            <div className="hidden md:flex items-center gap-2 text-theme-primary font-semibold">
+              <ShieldCheck className="w-3.5 h-3.5" />
+              <span>100% Code &amp; Domain Ownership</span>
+            </div>
+          </div>
+        </div>
+
       </section>
 
-            {/* WRAPPER FOR SECTIONS BELOW HERO: CONTROLLED BY THEME BLUR EFFECTS */}
+      {/* FULL-WIDTH WEBLIIX SPOTLIGHT BANNER */}
+      <WebliixSpotlight />
+
+      {/* WRAPPER FOR SECTIONS BELOW HERO: CONTROLLED BY THEME BLUR EFFECTS */}
       <div
         className="relative z-10 bg-theme-bg/90 transition-[backdrop-filter,background-color] duration-300"
         style={{
@@ -660,46 +682,50 @@ export default function Home() {
       </section>
 
       {/* INFORMATIVE SECTION: WHY CHOOSE WEBLIIX */}
-      <section className="deferred-section relative z-10 max-w-6xl mx-auto px-6 py-12">
-        <div className="text-center max-w-xl mx-auto mb-10 space-y-2">
-          <span className="text-xs font-mono uppercase tracking-widest text-theme-primary font-semibold">
-            Competitive Advantage
-          </span>
-          <h2 className="text-2xl sm:text-4xl font-display font-bold text-theme-text">
-            Why Businesses Work With Webliix
-          </h2>
-          <p className="text-theme-muted text-xs sm:text-sm">
-            We combine website development, search-friendly foundations and practical digital services around the needs of your business and customers.
-          </p>
-        </div>
+      <section className="deferred-section relative z-10 max-w-6xl mx-auto px-6 py-14 overflow-hidden rounded-3xl my-6">
+        <WhyUsBackgroundIllustration />
+        <div className="relative z-10">
+          <div className="text-center max-w-xl mx-auto mb-10 space-y-2">
+            <span className="text-xs font-mono uppercase tracking-widest text-theme-primary font-semibold">
+              Competitive Advantage
+            </span>
+            <h2 className="text-2xl sm:text-4xl font-display font-bold text-theme-text">
+              Why Businesses Work With Webliix
+            </h2>
+            <p className="text-theme-muted text-xs sm:text-sm">
+              We combine website development, search-friendly foundations and practical digital services around the needs of your business and customers.
+            </p>
+          </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-          {whyChooseUs.map((item, idx) => (
-            <WebliixCard key={idx} variant="feature" className="p-6 flex gap-4 items-start group">
-              <WebliixIcon icon={item.iconComponent} variant="badge" size="lg" className="group-hover:scale-110" />
-              <div className="space-y-1.5">
-                <h3 className="text-base font-display font-bold text-theme-text group-hover:text-theme-primary transition-colors">{item.title}</h3>
-                <p className="text-xs text-theme-muted leading-relaxed">{item.desc}</p>
-              </div>
-            </WebliixCard>
-          ))}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            {whyChooseUs.map((item, idx) => (
+              <WebliixCard key={idx} variant="feature" className="p-6 flex gap-4 items-start group">
+                <WebliixIcon icon={item.iconComponent} variant="badge" size="lg" className="group-hover:scale-110" />
+                <div className="space-y-1.5">
+                  <h3 className="text-base font-display font-bold text-theme-text group-hover:text-theme-primary transition-colors">{item.title}</h3>
+                  <p className="text-xs text-theme-muted leading-relaxed">{item.desc}</p>
+                </div>
+              </WebliixCard>
+            ))}
+          </div>
         </div>
-
       </section>
 
       {/* CORE SERVICES */}
-      <section className="deferred-section relative z-10 max-w-6xl mx-auto px-6 py-12">
-        <div className="text-center max-w-xl mx-auto mb-10 space-y-2">
-          <span className="text-xs font-mono uppercase tracking-widest text-theme-primary font-semibold">
-            Services &amp; Solutions
-          </span>
-          <h2 className="text-2xl sm:text-4xl font-display font-bold text-theme-text">
-            Website Development, SEO &amp; Digital Services
-          </h2>
-          <p className="text-theme-muted text-xs sm:text-sm">
-            Explore websites, e-commerce, SEO, advertising, branding and custom software solutions built around your business requirements.
-          </p>
-        </div>
+      <section className="deferred-section relative z-10 max-w-6xl mx-auto px-6 py-14 overflow-hidden rounded-3xl my-6">
+        <ServicesBackgroundIllustration />
+        <div className="relative z-10">
+          <div className="text-center max-w-xl mx-auto mb-10 space-y-2">
+            <span className="text-xs font-mono uppercase tracking-widest text-theme-primary font-semibold">
+              Services &amp; Solutions
+            </span>
+            <h2 className="text-2xl sm:text-4xl font-display font-bold text-theme-text">
+              Website Development, SEO &amp; Digital Services
+            </h2>
+            <p className="text-theme-muted text-xs sm:text-sm">
+              Explore websites, e-commerce, SEO, advertising, branding and custom software solutions built around your business requirements.
+            </p>
+          </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {siteConfig.services.slice(0, 6).map((service) => (
@@ -725,6 +751,7 @@ export default function Home() {
                 <p className="text-theme-muted text-xs leading-relaxed">
                   {service.shortDesc}
                 </p>
+                <ServiceCardIllustration serviceId={service.id} />
               </div>
 
               <div className="pt-3 border-t border-theme-border flex items-center justify-between text-xs gap-2">
@@ -759,126 +786,135 @@ export default function Home() {
             </WebliixButton>
           </Link>
         </div>
+        </div>
       </section>
 
       {/* WEBLIIX LAUNCHKIT SHOWCASE BANNER */}
-      <section className="deferred-section relative z-10 max-w-6xl mx-auto px-6 py-6">
-        <WebliixCard variant="accent" accentColor="primary" className="p-8 sm:p-10 flex flex-col md:flex-row items-center justify-between gap-6 border border-theme-primary/50 shadow-spatial">
-          <div className="space-y-3 max-w-2xl text-center md:text-left">
-            <span className="px-3 py-1 rounded-full bg-theme-primary/15 text-theme-primary text-xs font-mono font-bold border border-theme-primary/30 inline-flex items-center gap-1.5">
-              <WebliixIcon icon={Rocket} variant="inline" size="xs" color="primary" /> Turnkey Business Launch Kit
-            </span>
-            <h3 className="text-2xl sm:text-3xl font-display font-bold text-theme-text">
-              Webliix LaunchKit: Complete Business Launch Package
-            </h3>
-            <p className="text-theme-muted text-xs sm:text-sm leading-relaxed">
-              A practical business launch package combining website development, branding, Google Business Profile support, WhatsApp integration and SEO foundations, starting from ₹9,999.
-            </p>
-          </div>
-          <div className="shrink-0">
-            <Link to="/launch-kit">
-              <WebliixButton variant="primary" icon={ArrowRight} size="md">
-                Explore LaunchKit
-              </WebliixButton>
-            </Link>
-          </div>
-        </WebliixCard>
+      <section className="deferred-section relative z-10 max-w-6xl mx-auto px-6 py-8 overflow-hidden rounded-3xl my-6">
+        <LaunchKitBackgroundIllustration />
+        <div className="relative z-10">
+          <WebliixCard variant="accent" accentColor="primary" className="p-8 sm:p-10 flex flex-col md:flex-row items-center justify-between gap-6 border border-theme-primary/50 shadow-spatial">
+            <div className="space-y-3 max-w-2xl text-center md:text-left">
+              <span className="px-3 py-1 rounded-full bg-theme-primary/15 text-theme-primary text-xs font-mono font-bold border border-theme-primary/30 inline-flex items-center gap-1.5">
+                <WebliixIcon icon={Rocket} variant="inline" size="xs" color="primary" /> Turnkey Business Launch Kit
+              </span>
+              <h3 className="text-2xl sm:text-3xl font-display font-bold text-theme-text">
+                Webliix LaunchKit: Complete Business Launch Package
+              </h3>
+              <p className="text-theme-muted text-xs sm:text-sm leading-relaxed">
+                A practical business launch package combining website development, branding, Google Business Profile support, WhatsApp integration and SEO foundations, starting from ₹9,999.
+              </p>
+            </div>
+            <div className="shrink-0">
+              <Link to="/launch-kit">
+                <WebliixButton variant="primary" icon={ArrowRight} size="md">
+                  Explore LaunchKit
+                </WebliixButton>
+              </Link>
+            </div>
+          </WebliixCard>
+        </div>
       </section>
 
       {/* INDUSTRY CAPABILITIES & SEO KEYWORD COVERAGE */}
-      <section className="deferred-section relative z-10 max-w-6xl mx-auto px-6 py-12">
-        <div className="text-center max-w-2xl mx-auto mb-10 space-y-2">
-          <span className="text-xs font-mono uppercase tracking-widest text-theme-primary font-semibold">
-            Industry Solutions
-          </span>
-          <h2 className="text-2xl sm:text-4xl font-display font-bold text-theme-text">
-            Website & Digital Solutions for Different Business Sectors
-          </h2>
-          <p className="text-theme-muted text-xs sm:text-sm">
-            Website, search and digital solutions can be adapted to the needs of different business types and customer journeys.
-          </p>
-        </div>
+      <section className="deferred-section relative z-10 max-w-6xl mx-auto px-6 py-14 overflow-hidden rounded-3xl my-6">
+        <IndustryBackgroundIllustration />
+        <div className="relative z-10">
+          <div className="text-center max-w-2xl mx-auto mb-10 space-y-2">
+            <span className="text-xs font-mono uppercase tracking-widest text-theme-primary font-semibold">
+              Industry Solutions
+            </span>
+            <h2 className="text-2xl sm:text-4xl font-display font-bold text-theme-text">
+              Website & Digital Solutions for Different Business Sectors
+            </h2>
+            <p className="text-theme-muted text-xs sm:text-sm">
+              Website, search and digital solutions can be adapted to the needs of different business types and customer journeys.
+            </p>
+          </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {industryCapabilities.map((ind, idx) => (
-            <WebliixCard key={idx} variant="panel" className="p-5 flex flex-col justify-between space-y-3 border border-theme-border/70 hover:border-theme-primary/50 transition-colors group">
-              <div className="space-y-2">
-                <div className="flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-theme-primary" />
-                  <h3 className="text-sm font-display font-bold text-theme-text group-hover:text-theme-primary transition-colors">{ind.name}</h3>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {industryCapabilities.map((ind, idx) => (
+              <WebliixCard key={idx} variant="panel" className="p-5 flex flex-col justify-between space-y-3 border border-theme-border/70 hover:border-theme-primary/50 transition-colors group">
+                <div className="space-y-2">
+                  <div className="flex items-center gap-2">
+                    <span className="w-2 h-2 rounded-full bg-theme-primary" />
+                    <h3 className="text-sm font-display font-bold text-theme-text group-hover:text-theme-primary transition-colors">{ind.name}</h3>
+                  </div>
+                  <p className="text-xs text-theme-muted leading-relaxed pl-4">
+                    {ind.desc}
+                  </p>
                 </div>
-                <p className="text-xs text-theme-muted leading-relaxed pl-4">
-                  {ind.desc}
-                </p>
-              </div>
-              <div className="pt-2 pl-4 border-t border-theme-border/40">
-                <Link to={ind.link} className="text-xs font-mono font-medium text-theme-primary inline-flex items-center gap-1 hover:underline">
-                  <span>{ind.linkText}</span>
-                  <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition-transform" />
-                </Link>
-              </div>
-            </WebliixCard>
-          ))}
+                <div className="pt-2 pl-4 border-t border-theme-border/40">
+                  <Link to={ind.link} className="text-xs font-mono font-medium text-theme-primary inline-flex items-center gap-1 hover:underline">
+                    <span>{ind.linkText}</span>
+                    <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition-transform" />
+                  </Link>
+                </div>
+              </WebliixCard>
+            ))}
+          </div>
         </div>
-
       </section>
 
       {/* INTERACTIVE 4-STEP BLUEPRINT WORKFLOW */}
-      <section className="deferred-section relative z-10 max-w-6xl mx-auto px-6 py-12">
-        <div className="text-center max-w-xl mx-auto mb-10 space-y-2">
-          <span className="text-xs font-mono uppercase tracking-widest text-theme-primary font-semibold">
-            Execution Blueprint
-          </span>
-          <h2 className="text-2xl sm:text-4xl font-display font-bold text-theme-text">
-            Our 4-Step Website Development Process
-          </h2>
-          <p className="text-theme-muted text-xs sm:text-sm">
-            Explore how we take a project from discovery and planning through development, testing and launch.
-          </p>
-        </div>
-
-        <WebliixCard variant="panel" className="p-6 sm:p-8 border border-theme-border space-y-6">
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 border-b border-theme-border/60 pb-4">
-            {siteConfig.about.process.map((proc, index) => {
-              const isActive = activeProcessStep === index;
-              return (
-                <WebliixButton
-                  key={proc.step}
-                  variant="utility"
-                  active={isActive}
-                  onClick={() => setActiveProcessStep(index)}
-                  className="flex-col items-start h-auto p-3 text-left w-full"
-                >
-                  <span className={`text-xs font-mono font-bold block ${isActive ? "text-theme-primary" : "text-theme-text/90"}`}>{proc.step}</span>
-                  <span className="text-xs font-display font-bold">{proc.title}</span>
-                </WebliixButton>
-              );
-            })}
+      <section className="deferred-section relative z-10 max-w-6xl mx-auto px-6 py-14 overflow-hidden rounded-3xl my-6">
+        <ProcessBackgroundIllustration />
+        <div className="relative z-10">
+          <div className="text-center max-w-xl mx-auto mb-10 space-y-2">
+            <span className="text-xs font-mono uppercase tracking-widest text-theme-primary font-semibold">
+              Execution Blueprint
+            </span>
+            <h2 className="text-2xl sm:text-4xl font-display font-bold text-theme-text">
+              Our 4-Step Website Development Process
+            </h2>
+            <p className="text-theme-muted text-xs sm:text-sm">
+              Explore how we take a project from discovery and planning through development, testing and launch.
+            </p>
           </div>
 
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={activeProcessStep}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.25 }}
-              className="space-y-4"
-            >
-              <div className="flex items-center gap-3">
-                <span className="text-2xl font-mono font-extrabold text-theme-primary">
-                  {siteConfig.about.process[activeProcessStep].step}
-                </span>
-                <h3 className="text-xl font-display font-bold text-theme-text">
-                  {siteConfig.about.process[activeProcessStep].title} Phase
-                </h3>
-              </div>
-              <p className="text-theme-muted text-sm leading-relaxed max-w-2xl">
-                {siteConfig.about.process[activeProcessStep].desc}
-              </p>
-            </motion.div>
-          </AnimatePresence>
-        </WebliixCard>
+          <WebliixCard variant="panel" className="p-6 sm:p-8 border border-theme-border space-y-6">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 border-b border-theme-border/60 pb-4">
+              {siteConfig.about.process.map((proc, index) => {
+                const isActive = activeProcessStep === index;
+                return (
+                  <WebliixButton
+                    key={proc.step}
+                    variant="utility"
+                    active={isActive}
+                    onClick={() => setActiveProcessStep(index)}
+                    className="flex-col items-start h-auto p-3 text-left w-full"
+                  >
+                    <span className={`text-xs font-mono font-bold block ${isActive ? "text-theme-primary" : "text-theme-text/90"}`}>{proc.step}</span>
+                    <span className="text-xs font-display font-bold">{proc.title}</span>
+                  </WebliixButton>
+                );
+              })}
+            </div>
+
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeProcessStep}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                transition={{ duration: 0.25 }}
+                className="space-y-4"
+              >
+                <div className="flex items-center gap-3">
+                  <span className="text-2xl font-mono font-extrabold text-theme-primary">
+                    {siteConfig.about.process[activeProcessStep].step}
+                  </span>
+                  <h3 className="text-xl font-display font-bold text-theme-text">
+                    {siteConfig.about.process[activeProcessStep].title} Phase
+                  </h3>
+                </div>
+                <p className="text-theme-muted text-sm leading-relaxed max-w-2xl">
+                  {siteConfig.about.process[activeProcessStep].desc}
+                </p>
+              </motion.div>
+            </AnimatePresence>
+          </WebliixCard>
+        </div>
       </section>
 
       {/* FEATURED CLIENT PROJECTS */}
@@ -1073,7 +1109,7 @@ export default function Home() {
       <section className="deferred-section relative z-10 max-w-6xl mx-auto px-6 py-12">
         <WebliixCard variant="accent" accentColor="primary" className="p-8 sm:p-12 text-center space-y-5 border border-theme-primary/50 shadow-spatial-lg">
           <h2 className="text-2xl sm:text-5xl font-display font-bold text-theme-text max-w-2xl mx-auto leading-tight">
-            Ready to Build Your <span className="text-shimmer">Digital Presence?</span>
+            Ready to Build Your <span className="text-theme-primary font-extrabold">Digital Presence?</span>
           </h2>
           <p className="text-theme-muted text-sm max-w-md mx-auto">
             Tell us what you want to build, improve or launch. We can discuss your requirements, scope, timeline and estimated project cost.

@@ -208,14 +208,24 @@ export const WebliixSelect = forwardRef(function WebliixSelect(
  * Edgy custom checkbox with square theme primary indicator.
  */
 export const WebliixCheckbox = forwardRef(function WebliixCheckbox(
-  { label, id, className = '', disabled, ...props },
+  { label, id, className = '', disabled, checked, defaultChecked, onChange, ...props },
   ref
 ) {
+  const [internalChecked, setInternalChecked] = React.useState(defaultChecked || false);
+  const isChecked = checked !== undefined ? Boolean(checked) : internalChecked;
+
+  const handleChange = (e) => {
+    if (checked === undefined) {
+      setInternalChecked(e.target.checked);
+    }
+    if (onChange) onChange(e);
+  };
+
   return (
     <label
       htmlFor={id}
       className={[
-        'flex items-start gap-3 group select-none',
+        'flex items-start gap-3 group select-none min-h-[44px] py-1',
         disabled ? 'cursor-not-allowed opacity-60' : 'cursor-pointer',
       ].join(' ')}
     >
@@ -225,36 +235,39 @@ export const WebliixCheckbox = forwardRef(function WebliixCheckbox(
           id={id}
           type="checkbox"
           disabled={disabled}
-          className="sr-only peer"
+          checked={isChecked}
+          onChange={handleChange}
+          className="sr-only"
           {...props}
         />
         {/* Edgy Square Checkbox Box */}
         <div
           className={[
-            'w-[18px] h-[18px] rounded-none sm:rounded-[2px] border border-theme-border/80',
-            'glass-spatial transition-all duration-150',
-            'peer-checked:bg-theme-primary peer-checked:border-theme-primary',
-            'peer-focus:ring-2 peer-focus:ring-theme-primary/40',
-            'peer-disabled:opacity-50 peer-disabled:cursor-not-allowed',
-            'group-hover:border-theme-primary/60',
+            'w-5 h-5 rounded-[3px] border transition-all duration-150 flex items-center justify-center',
+            isChecked
+              ? 'bg-theme-primary border-theme-primary text-white shadow-sm ring-1 ring-theme-primary/40'
+              : 'bg-theme-bg/80 border-theme-border/80 group-hover:border-theme-primary/60',
+            disabled ? 'opacity-50 cursor-not-allowed' : '',
             className,
           ].join(' ')}
-        />
-        {/* Checkmark SVG */}
-        <svg
-          viewBox="0 0 12 12"
-          className="absolute inset-0 w-full h-full p-0.5 text-white opacity-0 peer-checked:opacity-100 transition-opacity duration-150"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.5"
-          strokeLinecap="square"
-          strokeLinejoin="miter"
         >
-          <path d="M2 6l3 3 5-5" />
-        </svg>
+          {isChecked && (
+            <svg
+              viewBox="0 0 14 14"
+              className="w-3.5 h-3.5 text-white"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M2.5 7.5L5.5 10.5L11.5 3.5" />
+            </svg>
+          )}
+        </div>
       </div>
       {label && (
-        <span className="text-xs sm:text-sm text-theme-muted leading-relaxed group-hover:text-theme-text transition-colors duration-150">
+        <span className="text-xs sm:text-sm text-theme-muted leading-relaxed group-hover:text-theme-text transition-colors duration-150 select-none">
           {label}
         </span>
       )}

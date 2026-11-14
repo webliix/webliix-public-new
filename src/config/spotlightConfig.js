@@ -1,40 +1,52 @@
-
 // ─────────────────────────────────────────────────────────────────────────────
 // HOMEPAGE SPOTLIGHT CONTENT CONFIGURATION
 // ─────────────────────────────────────────────────────────────────────────────
-// Featured Service: Website Development
-// Purpose: Promote professional business websites with a clear starting price.
+// Featured SaaS Product: Veytable
+// Purpose: Spotlight Webliix's flagship restaurant operating platform.
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const currentSpotlight = {
   // Content metadata
-  id: 'spotlight-oct-2026-website-development',
-  type: 'service',
+  id: 'spotlight-veytable',
+  type: 'launch',
   active: true,
-  startDate: '2026-10-01',
-  endDate: '2026-10-31',
 
-  // Eyebrow and timeline badge
-  eyebrow: 'FEATURED WEBLIIX SERVICE',
-  period: 'OCTOBER 2026',
-  badgeText: 'Professional Websites from ₹9,999',
+  // Eyebrow and badge (No "Coming Soon" badge)
+  eyebrow: 'PROPRIETARY SAAS PRODUCT',
+  badgeText: 'Restaurant Platform',
 
-  // Main headline and editorial summary
-  title: 'Your business deserves a website that works as hard as you do.',
+  // Lighter Brand Logo (white text, transparent PNG for dark background)
+  logoUrl: 'https://res.cloudinary.com/vhth8clt/image/upload/v1793408243/veytable-logo-white-transparent.png',
+  logoAlt: 'Veytable',
+
+  // Main headline and editorial summary (no dashes, simple format)
+  title: 'Restaurant Booking & QR Menu Software',
   description:
-    'Establish your online presence with a modern, mobile-friendly business website built to showcase your services and generate enquiries. Get custom pages, WhatsApp integration, essential SEO, domain setup, and launch support starting at just ₹9,999.',
+    'Manage restaurant table reservations, share digital menus and let guests place dine-in orders using QR codes. Everything your restaurant needs for a smoother guest experience in one platform.',
 
   // Call-to-action buttons
-  primaryCtaText: 'Explore Website Plans',
-  primaryCtaUrl: '/website-development',
-  secondaryCtaText: 'Discuss Your Project',
-  secondaryCtaUrl: '/contact',
+  primaryCtaText: 'Explore Veytable',
+  primaryCtaUrl: 'https://veytable.webliix.com',
+  secondaryCtaText: 'View Product Details',
+  secondaryCtaUrl: '/products',
 
-  // Visual highlights / key takeaways
+  // Visual highlights without dashes in clean structured format
   highlights: [
-    '5 Custom, Mobile-Friendly Website Pages',
-    'WhatsApp, Enquiry Forms & Click-to-Call',
-    '1-Year Domain, SSL & Essential SEO Setup',
-    '30 Days of Post-Launch Technical Support'
+    {
+      title: 'Online Table Reservations',
+      desc: 'Let customers request a table online.'
+    },
+    {
+      title: 'Digital QR Menu',
+      desc: 'Let guests scan and view your menu on their phones.'
+    },
+    {
+      title: 'QR Table Ordering',
+      desc: 'Allow guests to select items and send orders from their tables.'
+    },
+    {
+      title: 'Restaurant Management Dashboard',
+      desc: 'Manage reservations, tables and incoming orders in one place.'
+    }
   ]
 };

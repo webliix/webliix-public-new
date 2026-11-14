@@ -31,7 +31,8 @@ import {
   Star,
   Briefcase,
   PhoneCall,
-  LogIn
+  LogIn,
+  Utensils
 } from 'lucide-react';
 import { siteConfig } from '../../config/siteConfig';
 import { useTheme } from '../../context/ThemeContext';
@@ -58,6 +59,14 @@ export default function SpatialNavbar() {
       title: 'Web & App Engineering',
       badge: 'Custom Architecture',
       items: [
+        {
+          name: 'Veytable (Restaurant QR)',
+          path: '/products',
+          tag: 'WebApp Solution',
+          icon: Utensils,
+          desc: 'Smart QR booking, dynamic digital menu & dining session platform',
+          meta: 'Live WebApp • veytable.webliix.com'
+        },
         {
           name: 'Website Development',
           path: '/website-development',
@@ -158,6 +167,13 @@ export default function SpatialNavbar() {
 
   // Flat list for active checks and search
   const allServices = [
+    {
+      name: 'Veytable Restaurant Platform',
+      path: '/products',
+      tag: 'WebApp Solution',
+      icon: Utensils,
+      desc: 'QR booking, digital menu and table management system'
+    },
     {
       name: 'Webliix LaunchKit',
       path: '/launch-kit',
@@ -371,21 +387,22 @@ export default function SpatialNavbar() {
 
   return (
     <header
-      className={`fixed z-[60] left-0 right-0 w-full transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+      className={`fixed top-0 left-0 right-0 z-[60] w-full transition-all duration-300 ease-out ${
         isDocked
-          ? 'top-0 glass-spatial border-b border-theme-border/80 shadow-spatial-lg'
-          : 'top-3 sm:top-4 md:top-5 px-3 sm:px-6 lg:px-8 pointer-events-none'
+          ? 'border-b border-theme-border/70 shadow-sm'
+          : 'border-b border-transparent bg-transparent'
       }`}
       style={{
-        backdropFilter: isDocked ? 'blur(var(--glass-blur, 12px))' : 'none',
-        WebkitBackdropFilter: isDocked ? 'blur(var(--glass-blur, 12px))' : 'none'
+        backgroundColor: isDocked ? 'var(--color-card, rgba(15, 23, 42, 0.94))' : 'transparent',
+        backdropFilter: isDocked ? 'blur(16px)' : 'none',
+        WebkitBackdropFilter: isDocked ? 'blur(16px)' : 'none'
       }}
     >
       <div
-        className={`w-full max-w-7xl mx-auto flex items-center justify-between transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+        className={`w-full max-w-7xl mx-auto flex items-center justify-between px-4 sm:px-6 lg:px-8 transition-all duration-300 ease-out ${
           isDocked
-            ? 'px-4 sm:px-6 h-14 sm:h-16'
-            : 'pointer-events-auto h-20 sm:h-20 lg:h-22 px-3.5 sm:px-6 bg-transparent border border-transparent shadow-none'
+            ? 'h-14 sm:h-16'
+            : 'h-16 sm:h-20 bg-transparent border border-transparent shadow-none'
         }`}
       >
         {/* Brand Logo - Pinned to the Left */}
@@ -397,35 +414,29 @@ export default function SpatialNavbar() {
             height="72"
             fetchPriority="high"
             decoding="async"
-            className={`w-auto object-contain transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105 ${
+            className={`w-auto object-contain transition-all duration-300 ease-out group-hover:scale-105 ${
               isDocked
-                ? 'h-10 sm:h-11 md:h-12'
-                : 'h-16 sm:h-16 lg:h-16'
+                ? 'h-[36px] sm:h-[40px] lg:h-[46px]'
+                : 'h-[38px] sm:h-[42px] lg:h-[48px]'
             }`}
           />
         </Link>
 
-        {/* Right Section: Desktop Navigation Links (adjusted to the right) + Actions & Socials */}
-        <div className="hidden lg:flex items-center gap-4 xl:gap-6 min-w-0 shrink-0">
-          {/* Desktop Navigation Links */}
-          <nav className="flex items-center gap-1 xl:gap-1.5 shrink-0">
+        {/* Right Section: Desktop Navigation Links + Actions & Socials */}
+        <div className="hidden lg:flex items-center justify-end gap-3 xl:gap-5 min-w-0 shrink-0 ml-auto">
+          {/* Desktop Navigation Links with generous breathing room */}
+          <nav className="flex items-center gap-1.5 xl:gap-2.5 shrink-0">
           {/* Home Link - only rendered when NOT on home page */}
           {location.pathname !== '/' && (
             <Link
               to="/"
-              className={`text-xs sm:text-sm font-medium tracking-tight transition-all relative py-1.5 ${
+              className={`text-sm font-display font-medium tracking-tight transition-colors py-1.5 px-3 rounded-lg flex items-center gap-1.5 ${
                 isActive('/')
-                  ? 'text-theme-primary font-bold'
-                  : 'text-theme-muted hover:text-theme-text'
+                  ? 'text-theme-primary font-bold bg-theme-primary/10'
+                  : 'text-theme-muted hover:text-theme-text hover:bg-theme-primary/[0.06]'
               }`}
             >
               Home
-              {isActive('/') && (
-                <motion.div
-                  layoutId="activeNavIndicator"
-                  className="absolute bottom-0 left-0 right-0 h-0.5 bg-theme-primary rounded-full shadow-[0_0_8px_var(--color-primary)]"
-                />
-              )}
             </Link>
           )}
 
@@ -438,24 +449,18 @@ export default function SpatialNavbar() {
             <div className="flex items-center gap-1 cursor-pointer">
               <Link
                 to="/services"
-                className={`text-xs sm:text-sm font-medium tracking-tight transition-all relative py-1.5 flex items-center gap-1.5 ${
+                className={`text-sm font-display font-medium tracking-tight transition-colors py-1.5 px-3 rounded-lg flex items-center gap-1.5 ${
                   isServicesActive()
-                    ? 'text-theme-primary font-bold'
-                    : 'text-theme-muted hover:text-theme-text'
+                    ? 'text-theme-primary font-bold bg-theme-primary/10'
+                    : 'text-theme-muted hover:text-theme-text hover:bg-theme-primary/[0.06]'
                 }`}
               >
-                <span>Services</span>
+                <span>Services & Solutions</span>
                 <ChevronDown
-                  className={`w-3.5 h-3.5 transition-transform duration-300 ${
+                  className={`w-3.5 h-3.5 transition-transform duration-200 ${
                     servicesDropdownOpen ? 'rotate-180 text-theme-primary' : ''
                   }`}
                 />
-                {isServicesActive() && (
-                  <motion.div
-                    layoutId="activeNavIndicator"
-                    className="absolute bottom-0 left-0 right-0 h-0.5 bg-theme-primary rounded-full shadow-[0_0_8px_var(--color-primary)]"
-                  />
-                )}
               </Link>
             </div>
 
@@ -671,9 +676,59 @@ export default function SpatialNavbar() {
                       </div>
 
                       {/* Right: Featured Showcase Rail (3 cols) */}
-                      <div className="col-span-12 lg:col-span-3 flex flex-col">
+                      <div className="col-span-12 lg:col-span-3 flex flex-col gap-3">
+                        {/* 1. Veytable Flagship SaaS Solution */}
                         <div
-                          className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-theme-primary/10 via-theme-bg/50 to-transparent border border-theme-primary/20 relative overflow-hidden flex flex-col justify-between h-full space-y-3.5 transition-[background-color,border-color,border-radius] duration-300"
+                          className="p-3.5 sm:p-4 rounded-2xl bg-gradient-to-br from-emerald-500/15 via-theme-bg/60 to-transparent border border-emerald-500/30 relative overflow-hidden flex flex-col justify-between space-y-2.5 transition-all duration-300 shadow-sm"
+                        >
+                          <div className="space-y-1.5 relative z-10">
+                            <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-[9px] font-mono font-bold">
+                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                              <span>PROPRIETARY PRODUCT</span>
+                            </div>
+
+                            <div className="flex items-center gap-2">
+                              <div className="w-7 h-7 rounded-lg bg-[#C9E6B4] flex items-center justify-center text-[#17241A] font-bold shadow-xs">
+                                <Utensils className="w-4 h-4 text-[#17241A]" />
+                              </div>
+                              <div>
+                                <h3 className="text-xs font-display font-black text-theme-text tracking-tight flex items-center gap-1">
+                                  <span>Veytable</span>
+                                  <span className="text-[10px] text-theme-muted font-normal">OS</span>
+                                </h3>
+                                <p className="text-[10px] text-theme-muted">QR Dining &amp; Booking</p>
+                              </div>
+                            </div>
+
+                            <p className="text-[11px] text-theme-muted leading-tight line-clamp-2">
+                              Less time managing the process. More time welcoming guests.
+                            </p>
+                          </div>
+
+                          <div className="pt-2 border-t border-theme-border/20 flex items-center justify-between relative z-10">
+                            <Link
+                              to="/products"
+                              className="text-[10px] font-mono font-bold text-emerald-400 hover:underline flex items-center gap-1"
+                            >
+                              <span>View Products</span>
+                              <ArrowRight className="w-2.5 h-2.5" />
+                            </Link>
+
+                            <a
+                              href="https://veytable.webliix.com"
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="px-2 py-1 rounded bg-emerald-500 hover:bg-emerald-600 text-white text-[10px] font-bold flex items-center gap-1 transition-colors"
+                            >
+                              <span>App</span>
+                              <ArrowUpRight className="w-2.5 h-2.5" />
+                            </a>
+                          </div>
+                        </div>
+
+
+                        <div
+                          className="p-4 sm:p-5 rounded-2xl bg-theme-card/60 border border-theme-primary/20 relative overflow-hidden flex flex-col justify-between h-full space-y-3.5 transition-[background-color,border-color,border-radius] duration-300"
                           style={{
                             backdropFilter: 'blur(var(--glass-blur, 12px))',
                             WebkitBackdropFilter: 'blur(var(--glass-blur, 12px))'
@@ -777,24 +832,18 @@ export default function SpatialNavbar() {
               <button
                 type="button"
                 onClick={() => setCompanyDropdownOpen(!companyDropdownOpen)}
-                className={`text-xs sm:text-sm font-medium tracking-tight transition-all relative py-1.5 flex items-center gap-1.5 bg-transparent border-none cursor-pointer ${
+                className={`text-sm font-display font-medium tracking-tight transition-colors py-1.5 px-3 rounded-lg flex items-center gap-1.5 cursor-pointer ${
                   isCompanyActive()
-                    ? 'text-theme-primary font-bold'
-                    : 'text-theme-muted hover:text-theme-text'
+                    ? 'text-theme-primary font-bold bg-theme-primary/10'
+                    : 'text-theme-muted hover:text-theme-text hover:bg-theme-primary/[0.06]'
                 }`}
               >
                 <span>Company</span>
                 <ChevronDown
-                  className={`w-3.5 h-3.5 transition-transform duration-300 ${
+                  className={`w-3.5 h-3.5 transition-transform duration-200 ${
                     companyDropdownOpen ? 'rotate-180 text-theme-primary' : ''
                   }`}
                 />
-                {isCompanyActive() && (
-                  <motion.div
-                    layoutId="activeNavIndicator"
-                    className="absolute bottom-0 left-0 right-0 h-0.5 bg-theme-primary rounded-full shadow-[0_0_8px_var(--color-primary)]"
-                  />
-                )}
               </button>
             </div>
 
@@ -955,7 +1004,7 @@ export default function SpatialNavbar() {
                       </div>
 
                       {/* Right: Company Spotlight Card */}
-                      <div className="col-span-12 lg:col-span-4 flex flex-col justify-between p-4 rounded-xl border border-theme-primary/30 bg-gradient-to-br from-theme-primary/[0.08] via-theme-primary/[0.03] to-transparent relative overflow-hidden group">
+                      <div className="col-span-12 lg:col-span-4 flex flex-col justify-between p-4 rounded-xl border border-theme-primary/30 bg-theme-card/60 relative overflow-hidden group">
                         <div className="absolute top-0 right-0 w-32 h-32 bg-theme-primary/20 blur-2xl rounded-full pointer-events-none" />
 
                         <div className="space-y-3 relative z-10">
@@ -1040,24 +1089,18 @@ export default function SpatialNavbar() {
           </div>
 
 
-          {/* Other Nav Links */}
+          {/* Other Nav Links (Blog, Contact) */}
           {navLinks.slice(1).map((link) => (
             <Link
               key={link.path}
               to={link.path}
-              className={`text-xs sm:text-sm font-medium tracking-tight transition-all relative py-1.5 ${
+              className={`text-sm font-display font-medium tracking-tight transition-colors py-1.5 px-3 rounded-lg flex items-center gap-1.5 ${
                 isActive(link.path)
-                  ? 'text-theme-primary font-bold'
-                  : 'text-theme-muted hover:text-theme-text'
+                  ? 'text-theme-primary font-bold bg-theme-primary/10'
+                  : 'text-theme-muted hover:text-theme-text hover:bg-theme-primary/[0.06]'
               }`}
             >
               {link.name}
-              {isActive(link.path) && (
-                <motion.div
-                  layoutId="activeNavIndicator"
-                  className="absolute bottom-0 left-0 right-0 h-0.5 bg-theme-primary rounded-full shadow-[0_0_8px_var(--color-primary)]"
-                />
-              )}
             </Link>
           ))}
           </nav>
@@ -1115,17 +1158,34 @@ export default function SpatialNavbar() {
         </div>
         </div>
 
-        {/* Mobile Menu Toggle */}
+        {/* Mobile Menu Toggle (44px min touch target with animated hamburger-to-X transition) */}
         <button
           onClick={() => setMobileOpen(!mobileOpen)}
-          className={`lg:hidden p-2 theme-rounded-btn text-theme-text hover:text-theme-primary transition-all duration-300 ${
+          className={`lg:hidden w-11 h-11 flex items-center justify-center theme-rounded-btn text-theme-text hover:text-theme-primary transition-all duration-200 cursor-pointer touch-manipulation -webkit-tap-highlight-color-transparent ${
             isDocked
-              ? 'glass-spatial border border-theme-border/80 shadow-sm'
+              ? 'border border-theme-border/80 bg-theme-card/80 shadow-xs'
               : 'bg-transparent border border-transparent shadow-none'
           }`}
-          aria-label="Toggle Navigation"
+          aria-label={mobileOpen ? 'Close Navigation Menu' : 'Open Navigation Menu'}
+          aria-expanded={mobileOpen}
         >
-          {mobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+          <div className="w-5 h-4 flex flex-col justify-between items-center relative" aria-hidden="true">
+            <span
+              className={`w-5 h-0.5 rounded-full transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] origin-center ${
+                mobileOpen ? 'rotate-45 translate-y-[7px] bg-theme-primary' : 'bg-current'
+              }`}
+            />
+            <span
+              className={`w-5 h-0.5 rounded-full transition-all duration-200 ease-out ${
+                mobileOpen ? 'opacity-0 scale-x-0' : 'opacity-100 scale-x-100 bg-current'
+              }`}
+            />
+            <span
+              className={`w-5 h-0.5 rounded-full transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] origin-center ${
+                mobileOpen ? '-rotate-45 -translate-y-[7px] bg-theme-primary' : 'bg-current'
+              }`}
+            />
+          </div>
         </button>
       </div>
 
@@ -1143,10 +1203,11 @@ export default function SpatialNavbar() {
               variant="spatial"
               tilt={false}
               hoverable={false}
-              className="p-4 sm:p-5 space-y-4 max-h-[82vh] overflow-y-auto border border-theme-primary/40 shadow-spatial-2xl glass-spatial transition-[background-color,border-color,backdrop-filter,border-radius] duration-300"
+              className="p-4 sm:p-5 space-y-4 max-h-[calc(100dvh-84px)] overflow-y-auto border border-theme-border/80 shadow-spatial-2xl glass-spatial transition-all duration-200"
               style={{
-                backdropFilter: 'blur(var(--glass-blur, 12px))',
-                WebkitBackdropFilter: 'blur(var(--glass-blur, 12px))',
+                backgroundColor: 'var(--color-card, rgba(15, 23, 42, 0.98))',
+                backdropFilter: 'blur(16px)',
+                WebkitBackdropFilter: 'blur(16px)',
                 overscrollBehavior: 'contain',
                 WebkitOverflowScrolling: 'touch'
               }}
@@ -1190,6 +1251,28 @@ export default function SpatialNavbar() {
                   {mobileServicesOpen && (
                     <div className="p-3 space-y-3 bg-theme-bg/60 border-t border-theme-border/40">
                       
+                                            {/* Featured Veytable WebApp Solution */}
+                      <Link
+                        to="/products"
+                        className="p-3 theme-rounded-card border border-emerald-500/50 bg-emerald-500/10 flex items-center justify-between group shadow-sm hover:shadow-[0_4px_16px_rgba(16,185,129,0.2)] transition-all duration-300"
+                      >
+                        <div className="flex items-center gap-2.5">
+                          <div className="p-1.5 theme-rounded-btn bg-[#C9E6B4] text-[#17241A] font-bold">
+                            <Utensils className="w-4 h-4 text-[#17241A]" />
+                          </div>
+                          <div>
+                            <div className="text-xs font-bold text-theme-text group-hover:text-emerald-400 flex items-center gap-1.5">
+                              <span>Veytable WebApp</span>
+                              <span className="text-[9px] font-mono px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-400 font-bold">LIVE</span>
+                            </div>
+                            <div className="text-[10px] text-theme-muted">
+                              Restaurant QR Booking &amp; Dining System
+                            </div>
+                          </div>
+                        </div>
+                        <ArrowRight className="w-3.5 h-3.5 text-emerald-400 group-hover:translate-x-1 transition-transform" />
+                      </Link>
+
                       {/* Featured LaunchKit banner */}
                       <Link
                         to="/launch-kit"

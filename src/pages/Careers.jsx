@@ -43,7 +43,7 @@ import {
   netlifyEncode
 } from '../components/ui/WebliixInput';
 import Breadcrumbs from '../components/ui/Breadcrumbs';
-import { submitPublicLead } from '../services/leadService';
+import { submitCareerApplication, submitPublicLead } from '../services/leadService';
 import { useAudio } from '../context/AudioContext';
 
 export default function Careers() {
@@ -122,16 +122,21 @@ export default function Careers() {
     playSound('click');
 
     try {
-      const careerReq = `[Application Type: ${appType}] [Role: ${formData.roleApplied || 'N/A'}] [Portfolio/LinkedIn: ${formData.portfolioLink || 'None'}] [Experience: ${formData.experienceYears || 'N/A'}] ${formData.coverLetter || ''}`;
-      await submitPublicLead({
-        name: formData.fullName,
+      await submitCareerApplication({
+        jobTitle: formData.position || selectedRole || 'General Candidate',
+        applicationType: appType,
+        name: formData.name,
         email: formData.email,
         phone: formData.phone,
-        companyName: formData.companyName || (appType === 'partner' ? 'Strategic Partner' : 'Applicant'),
-        serviceRequested: `Career Application (${appType === 'partner' ? 'Strategic Partner' : formData.roleApplied || 'General Candidate'})`,
-        requirements: careerReq,
-        source: 'CAREERS_PAGE',
-        page: '/careers',
+        location: formData.location || 'Remote',
+        experience: formData.experience,
+        portfolioUrl: formData.portfolioUrl,
+        resumeLink: formData.resumeLink,
+        message: appType === 'partner' && formData.clientLead
+          ? `[Partner Pitch] ${formData.message || ''} ${formData.clientLead ? `[Client Lead: ${formData.clientLead}]` : ''}`
+          : formData.message,
+        payoutMethod: formData.payoutMethod,
+        payoutDetails: formData.payoutDetails,
       });
       setFormStatus('success');
       playSound('success');
@@ -308,9 +313,7 @@ export default function Careers() {
 
       {/* Hero Header */}
       <div className="!mt-4 sm:!mt-6 text-center max-w-3xl mx-auto space-y-4">
-        <span className="px-4 py-1.5 theme-rounded-badge glass-spatial border border-theme-primary/40 text-xs font-mono text-theme-primary font-bold uppercase tracking-widest inline-flex items-center gap-1.5 shadow-sm">
-          <Sparkles className="w-3.5 h-3.5" /> Careers &amp; Strategic Partnerships
-        </span>
+
         <h1 className="text-4xl sm:text-6xl font-display font-extrabold text-theme-text leading-tight">
           Careers &amp; Agency Growth Partner Program at <span className="text-shimmer">Webliix</span>
         </h1>
@@ -463,7 +466,7 @@ export default function Careers() {
                   <ul className="space-y-1.5 text-xs text-theme-text">
                     {role.requirements.map((req, j) => (
                       <li key={j} className="flex items-start gap-2">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
+                        <CheckCircle2 className="w-3.5 h-3.5 text-theme-primary shrink-0 mt-0.5" />
                         <span>{req}</span>
                       </li>
                     ))}
@@ -557,8 +560,8 @@ export default function Careers() {
           </div>
 
           {formStatus === 'success' ? (
-            <div className="p-8 text-center space-y-6 theme-rounded-card glass-spatial border border-emerald-500/40">
-              <div className="w-16 h-16 theme-rounded-badge bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 mx-auto flex items-center justify-center">
+            <div className="p-8 text-center space-y-6 theme-rounded-card glass-spatial border border-theme-primary/40 shadow-spatial">
+              <div className="w-16 h-16 theme-rounded-badge bg-theme-primary/15 border border-theme-primary/40 text-theme-primary shadow-spatial mx-auto flex items-center justify-center">
                 <CheckCircle2 className="w-8 h-8" />
               </div>
               <div className="space-y-2">
@@ -687,7 +690,7 @@ export default function Careers() {
                     name="phone"
                     type="tel"
                     required
-                    maxLength={20}
+                    maxLength={50}
                     placeholder="+91 98765 43210"
                     value={formData.phone}
                     onChange={handleInputChange}
@@ -738,7 +741,7 @@ export default function Careers() {
                         name="portfolioUrl"
                         type="url"
                         required
-                        maxLength={200}
+                        maxLength={2048}
                         placeholder="https://github.com/yourhandle OR portfolio URL"
                         value={formData.portfolioUrl}
                         onChange={handleInputChange}
@@ -756,7 +759,7 @@ export default function Careers() {
                       id="app-resume"
                       name="resumeLink"
                       type="url"
-                      maxLength={200}
+                      maxLength={2048}
                       placeholder="https://drive.google.com/your-resume-link"
                       value={formData.resumeLink}
                       onChange={handleInputChange}
@@ -772,7 +775,7 @@ export default function Careers() {
                       id="app-message"
                       name="message"
                       rows={3}
-                      maxLength={1000}
+                      maxLength={5000}
                       placeholder="Tell us about a project you are proud of, or what technologies you love building with..."
                       value={formData.message}
                       onChange={handleInputChange}
@@ -809,7 +812,7 @@ export default function Careers() {
                         name="payoutDetails"
                         type="text"
                         required
-                        maxLength={150}
+                        maxLength={500}
                         placeholder="e.g. rahul@oksbi OR Account + IFSC"
                         value={formData.payoutDetails}
                         onChange={handleInputChange}
@@ -827,7 +830,7 @@ export default function Careers() {
                       id="partner-client-lead"
                       name="clientLead"
                       rows={3}
-                      maxLength={1000}
+                      maxLength={5000}
                       placeholder="e.g. Corporate business seeking custom web application & SEO services. Contact: 9811XXXXXX"
                       value={formData.clientLead}
                       onChange={handleInputChange}

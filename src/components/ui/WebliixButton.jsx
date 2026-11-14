@@ -3,85 +3,53 @@ import React, { forwardRef } from 'react';
 import { useAudio } from '../../context/AudioContext';
 
 /**
- * WebliixButton — Spatial / Edgy Button System
- * Optimized with pure GPU-composited CSS transitions to eliminate
- * non-composited animation warnings and heavy Framer Motion runtime overhead.
- *
- * Variants:
- * primary    → Main CTA
- * ghost      → Secondary CTA
- * secondary  → Alias for ghost
- * utility    → Tabs / filters / controls
- *
- * Sizes:
- * sm / md / lg
+ * WebliixButton — Clean, Modern Theme-Matched Button System
+ * ─────────────────────────────────────────────────────────
+ * - Clean UI matching active theme colors (light & dark mode compatible)
+ * - Solid theme slide-fill hover effect on ghost/secondary buttons
+ * - Pure GPU-composited CSS transitions
+ * - Responsive touch targets (minimum 44px on mobile)
+ * - Safari-optimized tap feedback & crisp vector icons
  */
 
 const VARIANTS = {
   primary: [
-    'relative',
-    'overflow-hidden',
     'bg-theme-primary',
     'text-white',
-    'border border-theme-primary',
-    'theme-rounded-btn',
-    'shadow-[0_5px_18px_rgba(0,0,0,0.16)]',
-    'hover:shadow-[0_16px_36px_-8px_rgba(0,0,0,0.28)]',
-    'hover:-translate-y-0.5',
-    'active:translate-y-0',
-    'active:scale-[0.98]',
-    'focus-visible:outline-none',
-    'focus-visible:ring-2',
-    'focus-visible:ring-theme-primary/40',
-    'focus-visible:ring-offset-2',
-    'focus-visible:ring-offset-theme-background',
+    'border border-theme-primary/90',
+    'hover:brightness-105',
+    'active:scale-[0.985]',
+    'shadow-xs hover:shadow-sm',
+    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-theme-primary/40 focus-visible:ring-offset-2',
   ].join(' '),
 
   ghost: [
-    'relative',
-    'overflow-hidden',
-    'group',
     'bg-transparent',
     'text-theme-text',
-    'border border-theme-border',
-    'theme-rounded-btn',
-    'hover:shadow-[0_10px_28px_-10px_rgba(0,0,0,0.18)]',
-    'hover:-translate-y-0.5',
-    'active:translate-y-0',
-    'active:scale-[0.98]',
-    'focus-visible:outline-none',
-    'focus-visible:ring-2',
-    'focus-visible:ring-theme-primary/35',
-    'focus-visible:ring-offset-2',
-    'focus-visible:ring-offset-theme-background',
+    'border border-theme-border/80',
+    'hover:border-theme-primary',
+    'active:scale-[0.985]',
+    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-theme-primary/30 focus-visible:ring-offset-2',
   ].join(' '),
 
   utility: [
-    'relative',
-    'overflow-hidden',
-    'group',
-    'bg-theme-card',
+    'bg-theme-card/60',
     'text-theme-muted',
-    'border border-theme-border',
-    'theme-rounded-btn',
-    'hover:shadow-[0_10px_26px_-10px_rgba(0,0,0,0.16)]',
-    'hover:-translate-y-0.5',
-    'active:translate-y-0',
-    'active:scale-[0.98]',
-    'focus-visible:outline-none',
-    'focus-visible:ring-2',
-    'focus-visible:ring-theme-primary/30',
-    'focus-visible:ring-offset-2',
-    'focus-visible:ring-offset-theme-background',
+    'border border-theme-border/60',
+    'hover:border-theme-border',
+    'hover:text-theme-text',
+    'hover:bg-theme-card',
+    'active:scale-[0.985]',
+    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-theme-primary/30 focus-visible:ring-offset-2',
   ].join(' '),
 };
 
 VARIANTS.secondary = VARIANTS.ghost;
 
 const SIZES = {
-  sm: 'min-h-9 px-4 py-2 text-xs',
-  md: 'min-h-11 px-5 py-2.5 text-sm',
-  lg: 'min-h-[52px] px-7 py-3.5 text-base',
+  sm: 'min-h-[36px] sm:min-h-9 px-3.5 py-1.5 text-xs',
+  md: 'min-h-[42px] sm:min-h-11 px-5 py-2.5 text-xs sm:text-sm',
+  lg: 'min-h-[48px] sm:min-h-[52px] px-6 sm:px-7 py-3 text-sm sm:text-base',
 };
 
 const GAPS = {
@@ -93,33 +61,8 @@ const GAPS = {
 const ICON_SIZE = {
   sm: 'w-3.5 h-3.5',
   md: 'w-4 h-4',
-  lg: 'w-5 h-5',
+  lg: 'w-4.5 h-4.5 sm:w-5 sm:h-5',
 };
-
-/* ─────────────────────────────────────────────
- * CORNER BRACKETS
- * Signature "targeting" accent — shared visual
- * language with WebliixCard. Two opposite
- * corners draw themselves in on hover.
- * Pure GPU-composited CSS transitions.
- * ───────────────────────────────────────────── */
-function CornerBrackets({ variant }) {
-  const borderColor = variant === 'primary' ? 'border-white/70' : 'border-theme-primary/70';
-  const arm = `pointer-events-none absolute h-2.5 w-2.5 ${borderColor} opacity-0 scale-90 group-hover:opacity-100 group-hover:scale-100 transition-[opacity,transform] duration-200 ease-out corner-bracket`;
-
-  return (
-    <div className="corner-bracket pointer-events-none">
-      <span
-        aria-hidden="true"
-        className={`${arm} left-1.5 top-1.5 border-l-[1.5px] border-t-[1.5px]`}
-      />
-      <span
-        aria-hidden="true"
-        className={`${arm} right-1.5 bottom-1.5 border-r-[1.5px] border-b-[1.5px]`}
-      />
-    </div>
-  );
-}
 
 const WebliixButton = forwardRef(function WebliixButton(
   {
@@ -151,8 +94,6 @@ const WebliixButton = forwardRef(function WebliixButton(
 
   const isDisabled = disabled || loading;
   const isGhost = variant === 'ghost' || variant === 'secondary';
-  const isUtility = variant === 'utility';
-  const isPrimary = variant === 'primary';
 
   const handleClick = (e) => {
     if (isDisabled) return;
@@ -174,31 +115,30 @@ const WebliixButton = forwardRef(function WebliixButton(
       onClick={handleClick}
       onMouseEnter={handleMouseEnter}
       className={[
-        VARIANTS[variant] || VARIANTS.primary,
-        SIZES[size] || SIZES.md,
-        active ? '!border-theme-primary !bg-theme-primary/15 !text-theme-primary font-bold shadow-sm' : '',
-
+        'theme-rounded-btn',
         'group',
+        'relative',
+        'overflow-hidden',
         'inline-flex',
         'items-center',
         'justify-center',
-
         'font-display',
         'font-semibold',
         'tracking-wide',
         'select-none',
         'whitespace-nowrap',
-
+        'cursor-pointer',
+        'touch-manipulation',
+        '-webkit-tap-highlight-color-transparent',
         'will-change-transform',
-        'transition-[transform,box-shadow,border-color,background-color,color]',
-        'duration-200',
-        'ease-out',
+        'transition-all duration-200 ease-out',
 
-        'disabled:cursor-not-allowed',
-        'disabled:opacity-50',
-        'disabled:shadow-none',
-        'disabled:hover:translate-y-0',
-        'disabled:active:scale-100',
+        VARIANTS[variant] || VARIANTS.primary,
+        SIZES[size] || SIZES.md,
+
+        active ? '!border-theme-primary !bg-theme-primary/15 !text-theme-primary font-bold shadow-xs' : '',
+
+        'disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none disabled:active:scale-100',
 
         fullWidth ? 'w-full' : '',
         className,
@@ -207,69 +147,24 @@ const WebliixButton = forwardRef(function WebliixButton(
         .join(' ')}
       {...props}
     >
-      {/* CORNER BRACKETS — signature accent */}
-      <CornerBrackets variant={variant} />
-
-      {/* PRIMARY — MOVING LIGHT EDGE */}
-      {isPrimary && (
-        <>
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute top-0 bottom-0 w-20 bg-gradient-to-r from-transparent via-white/25 to-transparent blur-sm -translate-x-[140%] group-hover:translate-x-[500%] transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
-          />
-
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute top-0 left-3 right-3 h-px bg-white/30"
-          />
-
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute bottom-0 left-0 h-[2px] bg-white/25 w-0 group-hover:w-full transition-[width] duration-300 ease-out"
-          />
-        </>
-      )}
-
-      {/* GHOST / SECONDARY — SPATIAL FILL */}
+      {/* GHOST / SECONDARY — SOLID THEME SLIDE-FILL HOVER EFFECT */}
       {isGhost && (
-        <>
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 origin-left bg-theme-primary scale-x-0 group-hover:scale-x-100 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
-            style={{ transformOrigin: 'left center' }}
-          />
-
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute top-0 bottom-0 w-16 bg-white/10 blur-md -translate-x-[120%] group-hover:translate-x-[600%] transition-transform duration-700 ease-out delay-75"
-          />
-        </>
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 origin-left bg-theme-primary scale-x-0 group-hover:scale-x-100 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] rounded-[inherit]"
+          style={{ transformOrigin: 'left center' }}
+        />
       )}
 
-      {/* UTILITY — ACTIVE EDGE */}
-      {isUtility && (
-        <>
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute bottom-0 left-1/2 h-[2px] -translate-x-1/2 bg-theme-primary w-0 group-hover:w-[55%] transition-[width] duration-300 ease-out"
-          />
-
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-theme-primary/5 opacity-0 group-hover:opacity-100 transition-opacity duration-200"
-          />
-        </>
-      )}
-
-      {/* CONTENT */}
       <span
         className={[
           'relative',
           'z-10',
           'inline-flex',
           'items-center',
+          'justify-center',
           GAPS[size] || GAPS.md,
-          isGhost ? 'transition-colors duration-300 group-hover:text-white' : '',
+          isGhost ? 'transition-colors duration-200 group-hover:text-white' : '',
         ].join(' ')}
       >
         {IconLeft && (
@@ -291,7 +186,7 @@ const WebliixButton = forwardRef(function WebliixButton(
             {children !== undefined && children !== null && children !== false && <span>{children}</span>}
 
             {Icon && (
-              <span className="inline-flex shrink-0 transition-transform duration-200 group-hover:translate-x-1">
+              <span className="inline-flex shrink-0 transition-transform duration-200 group-hover:translate-x-0.5">
                 <Icon className={[ICON_SIZE[size] || ICON_SIZE.md, 'shrink-0'].join(' ')} />
               </span>
             )}

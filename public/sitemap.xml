@@ -119,6 +119,18 @@
 
   <!-- Published Articles -->
   <url>
+    <loc>https://webliix.com/blog/veytable-restaurant-software</loc>
+    <lastmod>2026-11-06</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://webliix.com/blog/restaurant-management-software</loc>
+    <lastmod>2026-11-06</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
     <loc>https://webliix.com/blog/website-development-bhutan</loc>
     <lastmod>2026-10-21</lastmod>
     <changefreq>monthly</changefreq>

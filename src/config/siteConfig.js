@@ -683,6 +683,25 @@ services: [
 
   blogs: [],
 
+  products: [
+    {
+      id: 'veytable',
+      name: 'Veytable Restaurant Platform',
+      tagline: 'Less time managing the process. More time welcoming guests.',
+      badge: 'Flagship Hospitality WebApp',
+      category: 'Hospitality Tech & Dining Operations',
+      status: 'Live & Deployable',
+      link: '/products',
+      externalUrl: 'https://veytable.webliix.com',
+      shortDesc: 'End-to-end QR dining operating system featuring high-entropy table sessions, live kitchen sync, contactless digital menus, and reservation workflows.',
+      pricing: {
+        starter: '₹2,499/mo',
+        pro: '₹4,999/mo',
+        enterprise: 'Custom'
+      }
+    }
+  ],
+
   pricingModules: [
     { id: 'design', name: 'UI/UX Design & Branding', price: 4999 },
     { id: 'frontend', name: 'Responsive Web Development', price: 6999 },

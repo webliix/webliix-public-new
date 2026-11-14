@@ -226,6 +226,11 @@ export default function SpatialFooter() {
           </h3>
           <ul className="space-y-2 text-xs text-theme-muted">
             <li>
+              <Link to="/products" className="hover:text-theme-primary transition-colors flex items-center gap-1 group">
+                <span className="group-hover:translate-x-1 transition-transform font-medium text-emerald-400">Veytable Restaurant Platform</span>
+              </Link>
+            </li>
+            <li>
               <Link to="/launch-kit" className="hover:text-theme-primary transition-colors flex items-center gap-1 group">
                 <span className="group-hover:translate-x-1 transition-transform">Webliix LaunchKit</span>
               </Link>
@@ -294,7 +299,7 @@ export default function SpatialFooter() {
             <li><Link to="/about" className="hover:text-theme-primary transition">About Us</Link></li>
             <li><Link to="/services" className="hover:text-theme-primary transition">Services</Link></li>
             <li><Link to="/portfolio" className="hover:text-theme-primary transition">Portfolio Showcase</Link></li>
-            <li><a href="https://client.webliix.com" target="_blank" rel="noopener noreferrer" className="hover:text-theme-primary transition">Client Portal ↗</a></li>
+            <li><a href="https://login.webliix.com" target="_blank" rel="noopener noreferrer" className="hover:text-theme-primary transition">Client Portal ↗</a></li>
             <li><Link to="/careers" className="hover:text-theme-primary transition">Careers</Link></li>
             <li><Link to="/blog" className="hover:text-theme-primary transition">Knowledge Hub</Link></li>
             <li><Link to="/contact" className="hover:text-theme-primary transition">Contact Us</Link></li>

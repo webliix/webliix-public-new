@@ -46,6 +46,9 @@ const routeLabels = {
   'privacy': 'Privacy Policy',
   'terms-and-conditions': 'Terms & Conditions',
   'terms': 'Terms & Conditions',
+  'veytable': 'Veytable Restaurant Platform',
+  'products': 'Solutions & Products',
+  'solutions': 'Services & Solutions',
   'refund-cancellation': 'Refund & Cancellation',
   'refund': 'Refund Policy',
   'disclaimer': 'Disclaimer'
@@ -53,6 +56,7 @@ const routeLabels = {
 
 // Set of all routes that belong to Services & Solutions
 const serviceRoutes = new Set([
+  'veytable',
   'website-development',
   'web-development',
   'website-design',

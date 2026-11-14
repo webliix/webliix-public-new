@@ -1,5 +1,5 @@
 import safeStorage from '../utils/safeStorage';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import {
@@ -40,7 +40,8 @@ import {
   likeBlogPost,
   recordArticleView,
   getBlogComments,
-  addComment
+  addComment,
+  stripDuplicateCoverImages
 } from '../services/blogService';
 import { useAudio } from '../context/AudioContext';
 
@@ -53,7 +54,7 @@ function CommentNode({ comment, onReply, depth = 0 }) {
     <div
       className={`p-4 sm:p-5 theme-rounded-card glass-spatial border border-theme-border/60 space-y-3 ${
         depth > 0 ? 'bg-theme-bg/60 border-theme-border/40 ml-3 sm:ml-6 mt-2' : ''
-      }`}
+  }`}
     >
       <div className="flex items-center justify-between text-xs">
         <div className="flex items-center gap-2">
@@ -91,6 +92,39 @@ function CommentNode({ comment, onReply, depth = 0 }) {
   );
 }
 
+function ReadingProgressBar() {
+  const barRef = useRef(null);
+
+  useEffect(() => {
+    let ticking = false;
+    const handleScroll = () => {
+      if (!ticking) {
+        window.requestAnimationFrame(() => {
+          if (barRef.current) {
+            const totalScroll = document.documentElement.scrollHeight - window.innerHeight;
+            const progress = totalScroll > 0 ? (window.scrollY / totalScroll) * 100 : 0;
+            barRef.current.style.width = `${Math.min(100, Math.max(0, progress))}%`;
+          }
+          ticking = false;
+        });
+        ticking = true;
+      }
+    };
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  return (
+    <div className="fixed top-0 left-0 right-0 h-1 bg-theme-border/40 z-[999] pointer-events-none">
+      <div
+        ref={barRef}
+        className="h-full bg-theme-primary transition-[width] duration-75 ease-out"
+        style={{ width: '0%' }}
+      />
+    </div>
+  );
+}
+
 export default function BlogPost() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -109,6 +143,7 @@ export default function BlogPost() {
 
   // Share & Copy state
   const [copied, setCopied] = useState(false);
+  const [showMobileToc, setShowMobileToc] = useState(false);
 
   // Comment Form state
   const [commentForm, setCommentForm] = useState({
@@ -137,7 +172,7 @@ export default function BlogPost() {
           setPost({
             ...data,
             viewsCount: initialViews + 1
-          });
+  });
           setLikes(typeof data.likesCount === 'number' ? data.likesCount : 0);
 
           // Record article view in backend
@@ -162,24 +197,24 @@ export default function BlogPost() {
             if (!isCancelled) {
               setRelatedPosts(rel || []);
               setComments(comms || []);
-            }
-          } catch (e) {
+  }
+  } catch (e) {
             console.warn('Could not load related recommendations or comments:', e);
-          }
-        }
-      } catch (err) {
+  }
+  }
+  } catch (err) {
         console.error('Failed to load article:', err);
         if (!isCancelled) setError(err.message || 'Article could not be found.');
-      } finally {
+  } finally {
         if (!isCancelled) setLoading(false);
-      }
-    }
+  }
+  }
 
     loadPostData();
     window.scrollTo({ top: 0, behavior: 'smooth' });
     return () => {
       isCancelled = true;
-    };
+  };
   }, [id]);
 
   // 2. Handle Like Post (Optimistic UI + API Sync)
@@ -201,12 +236,12 @@ export default function BlogPost() {
       const res = await likeBlogPost(targetId);
       if (res && typeof res.likesCount === 'number') {
         setLikes(res.likesCount);
-      }
-    } catch (err) {
+  }
+  } catch (err) {
       console.warn('Like sync notice:', err);
-    } finally {
+  } finally {
       setLikeLoading(false);
-    }
+  }
   };
 
   // 3. Social Sharing Handlers
@@ -217,16 +252,16 @@ export default function BlogPost() {
       title: post?.title || 'Webliix Knowledge Hub',
       text: post?.summary || '',
       url: shareUrl
-    };
+  };
 
     if (navigator.share) {
       try {
         await navigator.share(shareData);
         return;
-      } catch (err) {
+  } catch (err) {
         // Fallback to clipboard
-      }
-    }
+  }
+  }
 
     handleCopyLink();
   };
@@ -253,7 +288,7 @@ export default function BlogPost() {
       setCommentError('Please enter your comment message.');
       playSound('error');
       return;
-    }
+  }
 
     setCommentStatus('submitting');
     setCommentError('');
@@ -266,7 +301,7 @@ export default function BlogPost() {
         authorName: name || 'Anonymous Reader',
         authorEmail: commentForm.authorEmail.trim(),
         content: message
-      });
+  });
 
       // Optimistically insert comment into hierarchy (handling nested replies)
       if (replyingToId) {
@@ -277,30 +312,30 @@ export default function BlogPost() {
                 return {
                   ...c,
                   replies: [...(c.replies || []), newComment]
-                };
-              }
+  };
+  }
               if (c.replies && c.replies.length > 0) {
                 return {
                   ...c,
                   replies: insertReply(c.replies)
-                };
-              }
+  };
+  }
               return c;
-            });
-          };
+  });
+  };
           return insertReply(prev);
-        });
-      } else {
+  });
+  } else {
         setComments(prev => [newComment, ...prev]);
-      }
+  }
 
       // Re-fetch authoritative comments list from backend in background
       try {
         const freshComments = await getBlogComments(targetId);
         if (Array.isArray(freshComments) && freshComments.length > 0) {
           setComments(freshComments);
-        }
-      } catch (_) {}
+  }
+  } catch (_) {}
 
       setCommentForm(prev => ({ ...prev, content: '' }));
       setReplyingToId(null);
@@ -313,13 +348,13 @@ export default function BlogPost() {
 
       setTimeout(() => {
         setCommentStatus('idle');
-      }, 4000);
-    } catch (err) {
+  }, 4000);
+  } catch (err) {
       console.error('Comment submission error:', err);
       setCommentError(err.message || 'Failed to submit comment. Please check your connection and try again.');
       setCommentStatus('error');
       playSound('error');
-    }
+  }
   };
 
   const startReply = (commentId, authorName) => {
@@ -329,7 +364,7 @@ export default function BlogPost() {
     const formSection = document.getElementById('comment-form-section');
     if (formSection) {
       formSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
+  }
   };
 
   const scrollToComments = () => {
@@ -337,7 +372,7 @@ export default function BlogPost() {
     const commentsEl = document.getElementById('comments-section') || document.getElementById('comment-form-section');
     if (commentsEl) {
       commentsEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+  }
   };
 
   // Safe Category & Tags String Resolution
@@ -387,45 +422,191 @@ export default function BlogPost() {
     );
   }
 
+  // Resolve single top image: either preview or graph
+  const topImage = post.coverImageUrl || post.ogImageUrl || null;
+  const ogImageUrl = topImage
+    ? (topImage.startsWith('http') ? topImage : `https://webliix.com${topImage.startsWith('/') ? '' : '/'}${topImage}`)
+    : 'https://webliix.com/og-image.jpg';
+  const canonicalUrl = post.canonicalUrl || `https://webliix.com/blog/${post.slug || post.id}`;
+
+  // Clean duplicate top image from content body if present (preserving all other body images)
+  const cleanContent = stripDuplicateCoverImages(post.content, topImage);
+
+  // Auto-generate Table of Contents from h2 and h3 headings
+  const toc = [];
+  if (cleanContent) {
+    const regex = /<h([23])[^>]*>(.*?)<\/h\1>/gi;
+    let match;
+    let idx = 0;
+    while ((match = regex.exec(cleanContent)) !== null) {
+      const level = parseInt(match[1], 10);
+      const text = match[2].replace(/<[^>]*>/g, '').trim();
+      if (text && text.length > 2) {
+        const anchorId = `heading-${idx++}-${text.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 35)}`;
+        toc.push({ id: anchorId, text, level });
+  }
+  }
+  }
+
+  // Inject anchor IDs into headings so TOC links jump smoothly
+  let renderedContent = cleanContent;
+  if (toc.length > 0) {
+    let headingIdx = 0;
+    renderedContent = cleanContent.replace(/<h([23])([^>]*)>(.*?)<\/h\1>/gi, (full, tag, attrs, text) => {
+      const item = toc[headingIdx++];
+      if (item) {
+        return `<h${tag} id="${item.id}" class="scroll-mt-28" ${attrs}>${text}</h${tag}>`;
+  }
+      return full;
+  });
+  }
+
+  // Format all article backlinks: external links open in new tab safely, cta-buttons link to /contact
+  if (renderedContent) {
+    // 1. Give cta-button without href a direct /contact target
+    renderedContent = renderedContent.replace(/<a([^>]*class=["'][^"']*cta-button[^"']*["'][^>]*)>/gi, (match) => {
+      if (!/href=/i.test(match)) {
+        return match.replace('<a', '<a href="/contact"');
+  }
+      return match;
+  });
+
+    // 2. Format external backlinks to open in a new tab safely
+    renderedContent = renderedContent.replace(/<a\s+([^>]*href=["']([^"']+)["'][^>]*)>/gi, (match, attrs, href) => {
+      const isInternal =
+        href.startsWith('/') ||
+        href.startsWith('#') ||
+        href.startsWith('https://webliix.com') ||
+        href.startsWith('http://webliix.com');
+
+      if (!isInternal) {
+        let updatedAttrs = attrs;
+        if (!/target=/i.test(updatedAttrs)) {
+          updatedAttrs += ' target="_blank"';
+        }
+        if (!/rel=/i.test(updatedAttrs)) {
+          updatedAttrs += ' rel="noopener noreferrer"';
+        }
+        return `<a ${updatedAttrs}>`;
+      }
+      return match;
+    });
+
+    // 3. Optimize in-body images: lazy loading, async decoding, and layout containment to prevent scroll flicker
+    renderedContent = renderedContent.replace(/<img\s+([^>]*?)>/gi, (match, attrs) => {
+      let updatedAttrs = attrs;
+      if (!/loading=/i.test(updatedAttrs)) {
+        updatedAttrs += ' loading="lazy"';
+      }
+      if (!/decoding=/i.test(updatedAttrs)) {
+        updatedAttrs += ' decoding="async"';
+      }
+      return `<img ${updatedAttrs}>`;
+    });
+  }
+
+  // Intercept in-article backlink clicks for instant client navigation & external safety
+  const handleArticleClick = (e) => {
+    const link = e.target.closest('a');
+    if (!link) return;
+    const href = link.getAttribute('href');
+    if (!href) {
+      if (link.classList.contains('cta-button')) {
+        e.preventDefault();
+        navigate('/contact');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+      return;
+  }
+
+    // External link: allow native browser click (already formatted with target="_blank")
+    const isInternal =
+      href.startsWith('/') ||
+      href.startsWith('https://webliix.com') ||
+      href.startsWith('http://webliix.com') ||
+      href.startsWith('http://localhost') ||
+      href.startsWith('https://localhost');
+
+    if (isInternal) {
+      const cleanPath = href.replace(/^https?:\/\/(www\.)?(webliix\.com|localhost:\d+)/, '') || '/';
+      if (!cleanPath.startsWith('#') && !cleanPath.includes('.pdf') && !cleanPath.includes('.png') && !cleanPath.includes('.jpg')) {
+        e.preventDefault();
+        navigate(cleanPath);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  }
+  };
+
   // Structured Data JSON-LD for Google Rich Snippets
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'BlogPosting',
     headline: post.seoTitle || post.title,
     description: post.seoDescription || post.summary,
-    image: post.ogImageUrl || post.coverImageUrl || 'https://webliix.com/og-image.jpg',
+    image: ogImageUrl,
     author: {
       '@type': 'Organization',
       name: postAuthor
-    },
+  },
     publisher: {
       '@type': 'Organization',
       name: siteConfig.brand.name,
       logo: {
         '@type': 'ImageObject',
         url: 'https://webliix.com/logo.png'
-      }
-    },
+  }
+  },
     datePublished: post.publishedAt || post.createdAt,
     dateModified: post.updatedAt || post.publishedAt || post.createdAt,
-    mainEntityOfPage: post.canonicalUrl || `https://webliix.com/blog/${post.slug || post.id}`
+    mainEntityOfPage: canonicalUrl
   };
 
   return (
     <div className="relative min-h-screen pt-28 pb-20 px-6 max-w-7xl mx-auto space-y-8">
+      {/* Reading Progress Indicator */}
+      <ReadingProgressBar />
       <Helmet>
-        <title>{post.seoTitle || `${post.title} | ${siteConfig.brand.name} Knowledge Hub`}</title>
+        {/* Core Document Metadata */}
+        <title>{post.seoTitle || `${post.title} | ${siteConfig.brand?.name || 'Webliix'} Knowledge Hub`}</title>
+        <meta name="title" content={post.seoTitle || post.title} />
         <meta name="description" content={post.seoDescription || post.summary} />
-        <link rel="canonical" href={post.canonicalUrl || `https://webliix.com/blog/${post.slug || post.id}`} />
+        <link rel="canonical" href={canonicalUrl} />
+
+        {/* Open Graph Meta Tags (Facebook, WhatsApp, LinkedIn) */}
+        <meta property="og:type" content="article" />
+        <meta property="og:site_name" content={siteConfig.brand?.name || "Webliix"} />
+        <meta property="og:locale" content="en_US" />
+        <meta property="og:url" content={canonicalUrl} />
         <meta property="og:title" content={post.seoTitle || post.title} />
         <meta property="og:description" content={post.seoDescription || post.summary} />
-        <meta property="og:type" content="article" />
-        <meta property="og:url" content={`https://webliix.com/blog/${post.slug || post.id}`} />
-        <meta property="og:image" content={post.ogImageUrl || post.coverImageUrl || 'https://webliix.com/og-image.jpg'} />
+        <meta property="og:image" content={ogImageUrl} />
+        <meta property="og:image:secure_url" content={ogImageUrl} />
+        <meta property="og:image:alt" content={post.coverImageAlt || post.title} />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+
+        {/* Article-specific Open Graph Metadata */}
+        {(post.publishedAt || post.createdAt) && (
+          <meta property="article:published_time" content={post.publishedAt || post.createdAt} />
+        )}
+        {(post.updatedAt || post.publishedAt || post.createdAt) && (
+          <meta property="article:modified_time" content={post.updatedAt || post.publishedAt || post.createdAt} />
+        )}
+        <meta property="article:author" content={postAuthor} />
+        <meta property="article:section" content={postCategory} />
+        {tagsList.map((tag, tIdx) => (
+          <meta key={`og-tag-${tIdx}`} property="article:tag" content={tag} />
+        ))}
+
+        {/* Twitter Card Meta Tags */}
         <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:url" content={canonicalUrl} />
         <meta name="twitter:title" content={post.seoTitle || post.title} />
         <meta name="twitter:description" content={post.seoDescription || post.summary} />
-        <meta name="twitter:image" content={post.ogImageUrl || post.coverImageUrl || 'https://webliix.com/og-image.jpg'} />
+        <meta name="twitter:image" content={ogImageUrl} />
+        <meta name="twitter:image:alt" content={post.coverImageAlt || post.title} />
+
+        {/* Structured Data JSON-LD for Search Engines */}
         <script type="application/ld+json">
           {JSON.stringify(jsonLd)}
         </script>
@@ -440,7 +621,7 @@ export default function BlogPost() {
                 { label: post.title }
               ]
             : undefined
-        }
+  }
       />
 
       <div className="max-w-4xl mx-auto space-y-12 !mt-4 sm:!mt-6">
@@ -517,7 +698,7 @@ export default function BlogPost() {
                 hasLiked
                   ? 'bg-rose-500/20 text-rose-400 border-rose-500/40 shadow-sm'
                   : 'glass-spatial text-theme-muted hover:text-rose-400 border-theme-border/60 hover:border-rose-500/40'
-              }`}
+  }`}
               title="Like this article"
             >
               <Heart className={`w-4 h-4 ${hasLiked ? 'fill-current text-rose-400' : ''}`} />
@@ -573,18 +754,18 @@ export default function BlogPost() {
         </div>
       )}
 
-      {/* COVER IMAGE */}
-      {post.coverImageUrl && (
+      {/* ARTICLE TOP IMAGE: Exactly ONE image (preview or graph) */}
+      {topImage && (
         <div className="space-y-2">
           <div
             className="theme-rounded-card overflow-hidden border border-theme-border/80 bg-theme-bg/60"
             style={{
               aspectRatio: post.coverImageAspectRatio === "21:9" ? "21/9" : post.coverImageAspectRatio === "4:3" ? "4/3" : post.coverImageAspectRatio === "1:1" ? "1/1" : "16/9"
-            }}
+  }}
           >
             <img
-              src={optimizeCloudinaryUrl(post.coverImageUrl)}
-              srcSet={getCloudinarySrcSet(post.coverImageUrl, [480, 768, 1024, 1440])}
+              src={optimizeCloudinaryUrl(topImage)}
+              srcSet={getCloudinarySrcSet(topImage, [480, 768, 1024, 1440])}
               sizes="(max-width: 1024px) 100vw, 900px"
               alt={post.coverImageAlt || post.title}
               width="1200"
@@ -602,13 +783,52 @@ export default function BlogPost() {
         </div>
       )}
 
+      {/* TABLE OF CONTENTS */}
+      {toc.length >= 2 && (
+        <WebliixCard variant="panel" className="p-6 sm:p-7 border border-theme-border/80 space-y-4">
+          <div className="flex items-center justify-between cursor-pointer select-none" onClick={() => setShowMobileToc(prev => !prev)}>
+            <div className="flex items-center gap-2.5 text-sm sm:text-base font-display font-bold text-theme-text">
+              <span className="w-2 h-2 rounded-full bg-theme-primary animate-pulse" />
+              <span>Table of Contents ({toc.length} sections)</span>
+            </div>
+            <button
+              type="button"
+              className="text-xs font-mono text-theme-primary sm:hidden hover:underline"
+            >
+              {showMobileToc ? 'Hide' : 'Show'}
+            </button>
+          </div>
+          <div className={`space-y-2 pt-2 border-t border-theme-border/60 ${showMobileToc ? 'block' : 'hidden sm:block'}`}>
+            {toc.map((item, idx) => (
+              <a
+                key={item.id || idx}
+                href={`#${item.id}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  document.getElementById(item.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }}
+                className={`block text-xs font-mono transition-colors hover:text-theme-primary line-clamp-1 ${
+                  item.level === 3
+                    ? 'pl-5 text-theme-muted/80 hover:text-theme-primary'
+                    : 'text-theme-muted hover:text-theme-text font-semibold'
+  }`}
+              >
+                <span className="text-theme-primary mr-1.5 opacity-70">#</span>
+                {item.text}
+              </a>
+            ))}
+          </div>
+        </WebliixCard>
+      )}
+
       {/* ARTICLE BODY */}
       <article className="space-y-8 text-theme-text text-sm sm:text-base leading-relaxed">
         {/* Render Rich HTML Content */}
-        {post.content ? (
+        {renderedContent ? (
           <div
-            className="webliix-article-content prose prose-invert max-w-none space-y-6 text-theme-text/90 leading-relaxed [&>h2]:text-2xl [&>h2]:font-display [&>h2]:font-bold [&>h2]:text-theme-text [&>h2]:mt-8 [&>h2]:mb-4 [&>h3]:text-xl [&>h3]:font-display [&>h3]:font-bold [&>h3]:text-theme-text [&>h3]:mt-6 [&>h3]:mb-3 [&>p]:leading-relaxed [&>p]:text-theme-muted [&>ul]:space-y-2 [&>ul]:list-disc [&>ul]:pl-5 [&>ol]:space-y-2 [&>ol]:list-decimal [&>ol]:pl-5 [&>pre]:p-4 [&>pre]:theme-rounded-card [&>pre]:bg-black/50 [&>pre]:border [&>pre]:border-theme-border [&>code]:text-theme-primary [&>code]:font-mono [&>a]:text-theme-primary [&>a]:underline [&>blockquote]:border-l-2 [&>blockquote]:border-theme-primary [&>blockquote]:pl-4 [&>blockquote]:italic [&>blockquote]:text-theme-muted"
-            dangerouslySetInnerHTML={{ __html: post.content }}
+            onClick={handleArticleClick}
+            className="webliix-article-content prose prose-invert max-w-none space-y-6 text-theme-text/90 leading-relaxed sm:leading-[1.85] text-base sm:text-lg [&_a]:text-theme-primary [&_a]:font-semibold [&_a]:underline [&_a]:underline-offset-4 hover:[&_a]:text-theme-primary-hover hover:[&_a]:opacity-90 [&_a]:cursor-pointer [&_p]:text-theme-muted [&_p]:leading-relaxed sm:[&_p]:leading-[1.85] [&_li]:text-theme-muted [&_blockquote]:border-l-4 [&_blockquote]:border-theme-primary [&_blockquote]:pl-4 [&_blockquote]:italic [&_pre]:theme-rounded-card [&_pre]:bg-black/60 [&_pre]:border [&_pre]:border-theme-border [&_code]:text-theme-primary [&_code]:font-mono"
+            dangerouslySetInnerHTML={{ __html: renderedContent }}
           />
         ) : (
           <p className="text-theme-muted leading-relaxed">
@@ -650,6 +870,40 @@ export default function BlogPost() {
           </div>
         )}
       </article>
+
+      {/* AUTHOR EDITORIAL PROFILE BOX */}
+      <WebliixCard variant="featured" className="p-6 sm:p-8 border border-theme-border/80 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-4">
+            <div className="w-14 h-14 rounded-2xl bg-theme-primary/20 border border-theme-primary/40 flex items-center justify-center font-bold font-mono text-theme-primary text-xl shadow-md shrink-0">
+              {(postAuthor || 'W').charAt(0)}
+            </div>
+            <div className="space-y-1">
+              <span className="text-base font-display font-bold text-theme-text block">{postAuthor}</span>
+              <span className="text-xs text-theme-primary font-mono block">Digital Strategy &amp; Core Architecture</span>
+              <p className="text-xs text-theme-muted leading-relaxed max-w-xl">
+                Engineering high-performance web systems, custom digital architectures, and revenue-driven SEO at Webliix.
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              onClick={handleShare}
+              className="px-3.5 py-2 theme-rounded-btn glass-spatial border border-theme-border/60 hover:border-theme-primary text-theme-muted hover:text-theme-primary transition flex items-center gap-1.5 text-xs font-mono"
+            >
+              <Share2 className="w-3.5 h-3.5" />
+              <span>Share</span>
+            </button>
+            <button
+              onClick={handleCopyLink}
+              className="p-2 theme-rounded-btn glass-spatial border border-theme-border/60 hover:border-theme-primary text-theme-muted hover:text-theme-primary transition"
+              title="Copy URL"
+            >
+              {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+            </button>
+          </div>
+        </div>
+      </WebliixCard>
 
       {/* LAUNCHKIT CALL-TO-ACTION BANNER */}
       <WebliixCard
@@ -701,7 +955,7 @@ export default function BlogPost() {
                   onClick={() => {
                     setReplyingToId(null);
                     setReplyingToAuthor('');
-                  }}
+  }}
                   className="text-xs font-mono text-rose-400 hover:underline"
                 >
                   Cancel Reply
@@ -827,7 +1081,7 @@ export default function BlogPost() {
                   </WebliixCard>
                 </Link>
               );
-            })}
+  })}
           </div>
         </section>
       )}

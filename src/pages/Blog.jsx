@@ -192,9 +192,7 @@ export default function Blog() {
 
       {/* HERO HEADER */}
       <div className="!mt-4 sm:!mt-6 text-center max-w-3xl mx-auto space-y-4">
-        <span className="px-4 py-1.5 theme-rounded-badge glass-spatial border border-theme-primary/40 text-xs font-mono text-theme-primary font-bold uppercase tracking-widest inline-flex items-center gap-1.5 shadow-sm">
-          <Sparkles className="w-3.5 h-3.5" /> Webliix Knowledge Hub
-        </span>
+
         <h1 className="text-4xl sm:text-6xl font-display font-extrabold text-theme-text leading-tight">
           Web Development, SEO &amp; Digital Growth <span className="text-shimmer">Insights Blog</span>
         </h1>
@@ -354,31 +352,6 @@ export default function Blog() {
           })}
         </div>
 
-        {/* Tag Cloud & Active Filter Indicator */}
-        {tags && tags.length > 0 && (
-          <div className="flex items-center justify-center flex-wrap gap-1.5 pt-1">
-            <span className="text-[11px] font-mono text-theme-muted mr-1 flex items-center gap-1">
-              <Tag className="w-3 h-3 text-theme-primary" /> Popular Tags:
-            </span>
-            {tags.map((tag, idx) => {
-              const tagName = typeof tag === 'string' ? tag : (tag.name || tag.slug || tag.tag || String(tag.id || idx));
-              const isTagActive = selectedTag === tagName;
-              return (
-                <button
-                  key={`${tagName}-${idx}`}
-                  onClick={() => handleTagClick(tagName)}
-                  className={`px-2.5 py-0.5 theme-rounded-badge text-[11px] font-mono transition-colors ${
-                    isTagActive
-                      ? 'bg-theme-primary text-white border-theme-primary'
-                      : 'glass-spatial border border-theme-border/50 text-theme-muted hover:text-theme-primary'
-                  }`}
-                >
-                  #{tagName}
-                </button>
-              );
-            })}
-          </div>
-        )}
 
         {/* Active Filter Notification Bar */}
         {(selectedCategory !== 'All' || selectedTag || searchQuery) && (

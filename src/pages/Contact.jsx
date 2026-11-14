@@ -135,9 +135,7 @@ export default function Contact() {
 
       {/* Header */}
       <div className="!mt-4 sm:!mt-6 text-center max-w-3xl mx-auto space-y-4">
-        <span className="px-4 py-1.5 theme-rounded-badge glass-spatial border border-theme-primary/40 text-xs font-mono text-theme-primary font-semibold uppercase tracking-widest inline-flex items-center gap-1.5">
-          <Sparkles className="w-3.5 h-3.5" /> Let's Connect
-        </span>
+
         <h1 className="text-4xl sm:text-6xl font-display font-extrabold text-theme-text">
           Contact Webliix: <span className="text-shimmer">Book Your Free Project Consultation</span>
         </h1>
@@ -243,7 +241,7 @@ export default function Contact() {
         <GlassCard className="p-8 sm:p-10 border border-theme-border shadow-spatial-lg">
           {submitted ? (
             <div className="text-center py-12 space-y-4">
-              <div className="w-16 h-16 rounded-full bg-emerald-500/20 border border-emerald-500 text-emerald-400 mx-auto flex items-center justify-center">
+              <div className="w-16 h-16 rounded-full bg-theme-primary/15 border border-theme-primary/40 text-theme-primary shadow-spatial mx-auto flex items-center justify-center">
                 <CheckCircle className="w-8 h-8" />
               </div>
               <h3 className="text-2xl font-display font-bold text-theme-text">Inquiry Received!</h3>
@@ -277,8 +275,8 @@ export default function Contact() {
                   <WebliixInput id="ct-mobile" required type="tel" name="mobile" maxLength={20} value={formData.mobile} onChange={handleChange} placeholder="+91 93101 81569" autoComplete="tel" />
                 </WebliixFieldGroup>
 
-                <WebliixFieldGroup label="Email Address" htmlFor="ct-email" optional>
-                  <WebliixInput id="ct-email" type="email" name="email" maxLength={100} value={formData.email} onChange={handleChange} placeholder="contact@webliix.com" autoComplete="email" />
+                <WebliixFieldGroup label="Email Address" htmlFor="ct-email" required>
+                  <WebliixInput id="ct-email" required type="email" name="email" maxLength={100} value={formData.email} onChange={handleChange} placeholder="contact@webliix.com" autoComplete="email" />
                 </WebliixFieldGroup>
 
 

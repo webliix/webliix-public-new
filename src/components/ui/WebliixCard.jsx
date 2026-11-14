@@ -246,28 +246,13 @@ export default function WebliixCard({
 
       {/* Interactive border edge stroke removed per user request */}
 
-      {/* MOUSE-FOLLOWING SPOTLIGHT GLARE */}
-      {hoverGlare && !isMobileView && (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-0 transition-opacity duration-300"
-          style={{
-            opacity: 'var(--glare-opacity, 0)',
-            background: `radial-gradient(400px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), var(--color-glow, rgba(56, 189, 248, 0.16)), transparent 65%)`,
-          }}
-        />
-      )}
-
       {/* SPATIAL GRID */}
       {isSpatial && (
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 opacity-[0.035]"
           style={{
-            backgroundImage: `
-              linear-gradient(to right, var(--color-primary) 1px, transparent 1px),
-              linear-gradient(to bottom, var(--color-primary) 1px, transparent 1px)
-            `,
+            /* Clean subtle grid */
             backgroundSize: '32px 32px',
           }}
         />
@@ -279,20 +264,6 @@ export default function WebliixCard({
           aria-hidden="true"
           className="pointer-events-none absolute -top-24 -right-24 h-56 w-56 rounded-full bg-theme-primary/10 blur-3xl"
         />
-      )}
-
-      {/* FEATURED TOP ACCENT + GPU-composited light sweep on hover */}
-      {isFeatured && (
-        <>
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute top-0 left-8 right-8 h-px bg-gradient-to-r from-transparent via-theme-primary/70 to-transparent"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute top-0 -left-24 h-px w-24 bg-gradient-to-r from-transparent via-white/70 to-transparent blur-[1px] opacity-0 group-hover:opacity-100 group-hover:translate-x-[500px] transition-[transform,opacity] duration-1000 ease-out"
-          />
-        </>
       )}
 
       {/* FEATURE CARD CORNER DETAIL */}
