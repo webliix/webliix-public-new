@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
 import {
   Menu,
   X,
@@ -465,17 +464,12 @@ export default function SpatialNavbar() {
             </div>
 
             {/* Desktop Full Mega Dropdown Menu - Viewport-centered & theme-glass reactive */}
-            <AnimatePresence>
-              {servicesDropdownOpen && (
-                <motion.div
-                  initial={{ opacity: 0, y: 12, scale: 0.985 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: 8, scale: 0.985 }}
-                  transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-                  onMouseEnter={handleMouseEnterServices}
-                  onMouseLeave={handleMouseLeaveServices}
-                  className={`fixed ${isDocked ? "top-14 sm:top-16" : "top-[76px] sm:top-[90px] md:top-[98px]"} left-1/2 -translate-x-1/2 w-[95vw] max-w-[1140px] xl:max-w-[1200px] pt-2 z-50 pointer-events-auto`}
-                >
+            {servicesDropdownOpen && (
+              <div
+                onMouseEnter={handleMouseEnterServices}
+                onMouseLeave={handleMouseLeaveServices}
+                className={`fixed ${isDocked ? "top-14 sm:top-16" : "top-[76px] sm:top-[90px] md:top-[98px]"} left-1/2 -translate-x-1/2 w-[95vw] max-w-[1140px] xl:max-w-[1200px] pt-2 z-50 pointer-events-auto animate-fade-fast`}
+              >
                   <WebliixCard
                     variant="panel"
                     tilt={false}
@@ -817,9 +811,8 @@ export default function SpatialNavbar() {
                       </Link>
                     </div>
                   </WebliixCard>
-                </motion.div>
-              )}
-            </AnimatePresence>
+              </div>
+            )}
           </div>
 
           {/* Mega Company Trigger */}
@@ -848,17 +841,12 @@ export default function SpatialNavbar() {
             </div>
 
             {/* Desktop Full Mega Dropdown Menu for Company */}
-            <AnimatePresence>
-              {companyDropdownOpen && (
-                <motion.div
-                  initial={{ opacity: 0, y: 12, scale: 0.985 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: 8, scale: 0.985 }}
-                  transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-                  onMouseEnter={handleMouseEnterCompany}
-                  onMouseLeave={handleMouseLeaveCompany}
-                  className={`fixed ${isDocked ? "top-14 sm:top-16" : "top-[76px] sm:top-[90px] md:top-[98px]"} left-1/2 -translate-x-1/2 w-[95vw] max-w-[1060px] xl:max-w-[1120px] pt-2 z-50 pointer-events-auto`}
-                >
+            {companyDropdownOpen && (
+              <div
+                onMouseEnter={handleMouseEnterCompany}
+                onMouseLeave={handleMouseLeaveCompany}
+                className={`fixed ${isDocked ? "top-14 sm:top-16" : "top-[76px] sm:top-[90px] md:top-[98px]"} left-1/2 -translate-x-1/2 w-[95vw] max-w-[1060px] xl:max-w-[1120px] pt-2 z-50 pointer-events-auto animate-fade-fast`}
+              >
                   <WebliixCard
                     variant="panel"
                     tilt={false}
@@ -1083,9 +1071,8 @@ export default function SpatialNavbar() {
                       </Link>
                     </div>
                   </WebliixCard>
-                </motion.div>
-              )}
-            </AnimatePresence>
+              </div>
+            )}
           </div>
 
 
@@ -1190,15 +1177,8 @@ export default function SpatialNavbar() {
       </div>
 
       {/* Mobile Drawer inheriting WebliixCard */}
-      <AnimatePresence>
-        {mobileOpen && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-            className="lg:hidden pointer-events-auto w-full max-w-7xl mx-auto pt-2 overflow-hidden"
-          >
+      {mobileOpen && (
+        <div className="lg:hidden pointer-events-auto w-full max-w-7xl mx-auto pt-2 overflow-hidden animate-fade-fast">
             <WebliixCard
               variant="spatial"
               tilt={false}
@@ -1477,9 +1457,8 @@ export default function SpatialNavbar() {
                 </Link>
               </div>
             </WebliixCard>
-          </motion.div>
-        )}
-      </AnimatePresence>
+        </div>
+      )}
 
     </header>
   );

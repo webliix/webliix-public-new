@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import WebliixButton from '../components/ui/WebliixButton';
 import Breadcrumbs from '../components/ui/Breadcrumbs';
+import { optimizeCloudinaryUrl } from '../utils/cloudinary';
 
 export default function Products() {
   const veytableUrl = 'https://veytable.webliix.com';
@@ -276,12 +277,13 @@ export default function Products() {
                       title={product.name}
                     >
                       <img
-                        src={product.logoUrl}
+                        src={optimizeCloudinaryUrl(product.logoUrl, { width: 400 })}
                         alt={product.name}
-                        width="1536"
-                        height="1024"
+                        width="400"
+                        height="267"
                         className="h-8 sm:h-10 md:h-11 w-auto max-w-full object-contain object-left drop-shadow-sm"
                         loading="eager"
+                        decoding="async"
                       />
                     </a>
                   </div>

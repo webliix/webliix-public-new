@@ -17,17 +17,17 @@ export default function HeroBackgroundIllustration() {
       className="absolute inset-0 pointer-events-none overflow-hidden select-none z-0"
       aria-hidden="true"
     >
-      {/* ── Soft Ambient Spatial Glow Orbs ───────────────────────────── */}
+      {/* ── Soft Ambient Spatial Glow Orbs (Desktop only to prevent mobile GPU overdraw) ─── */}
       <div
-        className="absolute -top-24 left-1/4 w-[500px] h-[500px] rounded-full opacity-20 blur-[120px] pointer-events-none"
+        className="hidden md:block absolute -top-24 left-1/4 w-[500px] h-[500px] rounded-full opacity-20 blur-[120px] pointer-events-none"
         style={{ background: 'radial-gradient(circle, var(--color-primary, #6366F1) 0%, transparent 70%)' }}
       />
       <div
-        className="absolute top-1/3 -right-20 w-[450px] h-[450px] rounded-full opacity-15 blur-[100px] pointer-events-none"
+        className="hidden md:block absolute top-1/3 -right-20 w-[450px] h-[450px] rounded-full opacity-15 blur-[100px] pointer-events-none"
         style={{ background: 'radial-gradient(circle, #06B6D4 0%, transparent 70%)' }}
       />
       <div
-        className="absolute -bottom-10 left-10 w-[400px] h-[400px] rounded-full opacity-15 blur-[100px] pointer-events-none"
+        className="hidden md:block absolute -bottom-10 left-10 w-[400px] h-[400px] rounded-full opacity-15 blur-[100px] pointer-events-none"
         style={{ background: 'radial-gradient(circle, #10B981 0%, transparent 70%)' }}
       />
 

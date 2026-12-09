@@ -222,7 +222,7 @@ export default function SpatialFooter() {
                   size="sm"
                   loading={subscribing}
                   disabled={subscribing}
-                  className="shrink-0"
+                  className="shrink-0 min-h-[44px]"
                 >
                   Subscribe
                 </WebliixButton>

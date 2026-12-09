@@ -1,48 +1,29 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
 import { Helmet } from 'react-helmet-async';
 import {
   ArrowRight,
   CheckCircle2,
   ShieldCheck,
-  Zap,
   Globe,
   ArrowUpRight,
-  ExternalLink,
   HelpCircle,
   ChevronDown,
   Check,
-  Star,
-  Award,
   Clock,
   Code,
   Target,
   Sparkles,
-  Layers,
   Rocket,
-  Search,
-  MapPin,
-  TrendingUp,
-  Cpu,
-  Smartphone,
-  Gauge,
-  Activity,
-  Terminal,
-  RefreshCw,
-  Server,
-  Lock,
-  ShoppingBag
+  Search
 } from 'lucide-react';
 import { siteConfig } from '../config/siteConfig';
-import { businessConfig } from '../config/businessConfig';
-import SpatialHeroCanvas from '../components/spatial/SpatialHeroCanvas';
-import WebliixIsometricShowcase from '../components/spatial/WebliixIsometricShowcase';
-import ServiceCardIllustration from '../components/spatial/ServiceCardIllustrations';
+import { resolveUrl } from '../config/apiConfig';
 import WebliixCard from '../components/ui/WebliixCard';
 import WebliixIcon from '../components/ui/WebliixIcon';
 import WebliixButton from '../components/ui/WebliixButton';
 import WebliixSpotlight from '../components/WebliixSpotlight';
+import ServiceCardIllustration from '../components/spatial/ServiceCardIllustrations';
 import HeroBackgroundIllustration from '../components/spatial/HeroBackgroundIllustration';
 import {
   WhyUsBackgroundIllustration,
@@ -54,61 +35,150 @@ import {
 import { useModal } from '../context/ModalContext';
 import { optimizeCloudinaryUrl, getCloudinarySrcSet } from '../utils/cloudinary';
 
+const HERO_CACHE_KEY = 'webliix_hero_cfg_v1';
 
-const CHANGING_SERVICES = [
-  'Business Websites',
-  'Shopify Stores',
-  'Custom Web Apps',
-  'Mobile Apps'
-];
-
-
-const SOLUTIONS = {
-  product: {
-    label: "New product",
-    kicker: "Web & mobile products",
-    title: "Bring a new digital product to life.",
-    stack: ["Product strategy", "UX design", "Development"],
-    progress: 84,
-    stat: "24h",
-    statLabel: "to hear from our team",
-  },
-  commerce: {
-    label: "Online store",
-    kicker: "E-commerce experiences",
-    title: "Create a store customers enjoy using.",
-    stack: ["Store design", "Shopify", "Payments"],
-    progress: 92,
-    stat: "100%",
-    statLabel: "focused on your goals",
-  },
-  scale: {
-    label: "Improve existing",
-    kicker: "Website & software upgrades",
-    title: "Make your current platform work better.",
-    stack: ["UX audit", "Performance", "Conversion"],
-    progress: 78,
-    stat: "3x",
-    statLabel: "faster page loads",
-  },
+const DEFAULT_HERO_CONFIG = {
+  eyebrowText: 'Your technology partner, from idea to launch',
+  headlinePrimary: 'Your idea. Expertly built.',
+  headlineHighlight: 'Ready to grow.',
+  enableRotatingPhrases: false,
+  rotatingPhrases: [
+    'Business Websites',
+    'Shopify Stores',
+    'Custom Web Apps',
+    'Mobile Apps'
+  ],
+  subheadline:
+    'We design and build websites, apps, and digital experiences with care. From the first sketch to continuous support, we make the process clear, dependable, and enjoyable.',
+  proofItems: [
+    'Free discovery call',
+    'Clear scope and pricing',
+    'Friendly expert support'
+  ],
+  primaryCtaText: 'Discuss your project',
+  primaryCtaUrl: '/contact',
+  primaryCtaVisible: true,
+  secondaryCtaText: 'See what we build',
+  secondaryCtaUrl: '/portfolio',
+  secondaryCtaVisible: true,
+  showSolutionStudio: true,
+  solutionCardEyebrow: 'Solution Studio',
+  solutionCardTitle: 'How can we help you?',
+  solutionCardStatusLabel: 'Online',
+  teamBadgeTitle: 'One expert team',
+  teamBadgeSubtitle: 'With you from start to finish',
+  solutionTabs: [
+    {
+      key: 'product',
+      label: 'New product',
+      kicker: 'Web & mobile products',
+      title: 'Bring a new digital product to life.',
+      stack: ['Product strategy', 'UX design', 'Development'],
+      progress: 84,
+      stat: '24h',
+      statLabel: 'to hear from our team'
+    },
+    {
+      key: 'commerce',
+      label: 'Online store',
+      kicker: 'E-commerce experiences',
+      title: 'Create a store customers enjoy using.',
+      stack: ['Store design', 'Shopify', 'Payments'],
+      progress: 92,
+      stat: '100%',
+      statLabel: 'focused on your goals'
+    },
+    {
+      key: 'scale',
+      label: 'Improve existing',
+      kicker: 'Website & software upgrades',
+      title: 'Make your current platform work better.',
+      stack: ['UX audit', 'Performance', 'Conversion'],
+      progress: 78,
+      stat: '3x',
+      statLabel: 'faster page loads'
+    }
+  ],
+  showBottomTicker: true,
+  bottomBarLabel: 'Digital experiences for:',
+  bottomBarTags: ['STARTUPS', 'COMMERCE', 'SERVICE BRANDS', 'OPERATIONS'],
+  ownershipText: '100% Code & Domain Ownership',
+  layout: 'split',
+  textAlign: 'left',
+  headlineSize: 'standard',
+  minHeight: 'screen',
+  backgroundType: 'theme',
+  backgroundColor: '',
+  accentColor: '',
+  textColor: '',
+  mutedTextColor: '',
+  backgroundImageUrl: '',
+  backgroundImageAlt: 'Webliix homepage hero backdrop',
+  backgroundPosition: 'center',
+  backgroundOverlayColor: '#07111F',
+  backgroundOverlayOpacity: 65,
+  showGridPattern: true
 };
 
 export default function Home() {
+  const [heroConfig, setHeroConfig] = useState(() => {
+    try {
+      const cached = sessionStorage.getItem(HERO_CACHE_KEY);
+      if (cached) {
+        return { ...DEFAULT_HERO_CONFIG, ...JSON.parse(cached) };
+      }
+    } catch {}
+    return DEFAULT_HERO_CONFIG;
+  });
   const [currentServiceIndex, setCurrentServiceIndex] = useState(0);
 
-  // Smooth rotating text timer
+  // Hydrate CRM-managed hero config in background without blocking initial paint
   useEffect(() => {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 4500);
+
+    fetch(resolveUrl('/api/v1/public/hero'), { signal: controller.signal })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((payload) => {
+        const data = payload?.data;
+        if (data && typeof data === 'object') {
+          const merged = { ...DEFAULT_HERO_CONFIG, ...data };
+          setHeroConfig(merged);
+          try {
+            sessionStorage.setItem(HERO_CACHE_KEY, JSON.stringify(merged));
+          } catch {}
+        }
+      })
+      .catch(() => {})
+      .finally(() => clearTimeout(timeoutId));
+
+    return () => {
+      clearTimeout(timeoutId);
+      controller.abort();
+    };
+  }, []);
+
+  const rotatingPhrases = heroConfig.rotatingPhrases?.length
+    ? heroConfig.rotatingPhrases
+    : DEFAULT_HERO_CONFIG.rotatingPhrases;
+
+  useEffect(() => {
+    if (!heroConfig.enableRotatingPhrases || rotatingPhrases.length <= 1) return;
     const timer = setInterval(() => {
-      setCurrentServiceIndex((prev) => (prev + 1) % CHANGING_SERVICES.length);
+      setCurrentServiceIndex((prev) => (prev + 1) % rotatingPhrases.length);
     }, 2800);
     return () => clearInterval(timer);
-  }, []);
+  }, [heroConfig.enableRotatingPhrases, rotatingPhrases.length]);
+
+  const solutionTabs = heroConfig.solutionTabs?.length
+    ? heroConfig.solutionTabs
+    : DEFAULT_HERO_CONFIG.solutionTabs;
+
   const [activeProcessStep, setActiveProcessStep] = useState(0);
   const [expandedFaq, setExpandedFaq] = useState(null);
-  const [selectedSolution, setSelectedSolution] = useState("product");
-  const activeSolution = SOLUTIONS[selectedSolution] || SOLUTIONS.product;
+  const [selectedSolutionIndex, setSelectedSolutionIndex] = useState(0);
+  const activeSolution = solutionTabs[selectedSolutionIndex] || solutionTabs[0] || DEFAULT_HERO_CONFIG.solutionTabs[0];
   const { openModal } = useModal();
-  const [activeHeroTab, setActiveHeroTab] = useState('ecommerce'); // 'ecommerce' | 'seo'
 
 
   
@@ -401,240 +471,323 @@ export default function Home() {
       </Helmet>
 
       {/* ═══════════════════════════════════════════════════════════════
-          REDESIGNED MODERN SPATIAL HERO SECTION (FULL SCREEN VIEWPORT)
+          CRM-MANAGED MODERN SPATIAL HERO SECTION
           ═══════════════════════════════════════════════════════════════ */}
-      <section className="relative min-h-[100dvh] flex flex-col justify-between pt-20 sm:pt-28 md:pt-32 pb-8 sm:pb-12 px-4 sm:px-6 lg:px-8 overflow-hidden bg-theme-bg">
-        {/* Rich Vector Illustration Backdrop Preserved */}
-        <HeroBackgroundIllustration />
+      {(() => {
+        const isCentered = heroConfig.layout === 'centered' || !heroConfig.showSolutionStudio;
+        const alignCenter = heroConfig.layout === 'centered' || heroConfig.textAlign === 'center';
+        const minHeightClass =
+          heroConfig.minHeight === 'compact'
+            ? 'min-h-[60vh]'
+            : heroConfig.minHeight === 'relaxed'
+              ? 'min-h-[75vh]'
+              : 'min-h-[100dvh]';
+        const headlineSizeClass =
+          heroConfig.headlineSize === 'display'
+            ? 'text-[34px] sm:text-5xl md:text-6xl lg:text-[58px]'
+            : heroConfig.headlineSize === 'compact'
+              ? 'text-[26px] sm:text-3xl md:text-4xl lg:text-[42px]'
+              : 'text-[30px] sm:text-4xl md:text-5xl lg:text-[52px]';
+        const heroBgStyle =
+          heroConfig.backgroundType === 'solid' && heroConfig.backgroundColor
+            ? { backgroundColor: heroConfig.backgroundColor }
+            : undefined;
+        const primaryUrl = heroConfig.primaryCtaUrl || '/contact';
+        const secondaryUrl = heroConfig.secondaryCtaUrl || '/portfolio';
+        const isPrimaryExternal = primaryUrl.startsWith('http');
+        const isSecondaryExternal = secondaryUrl.startsWith('http');
+        const highlightPhrase = heroConfig.enableRotatingPhrases
+          ? rotatingPhrases[currentServiceIndex % rotatingPhrases.length]
+          : heroConfig.headlineHighlight;
+        const accentStyle = heroConfig.accentColor ? { color: heroConfig.accentColor } : undefined;
+        const textStyle = heroConfig.textColor ? { color: heroConfig.textColor } : undefined;
+        const mutedStyle = heroConfig.mutedTextColor ? { color: heroConfig.mutedTextColor } : undefined;
 
-        {/* Ambient Subtle Theme Glows (Theme Colors Only, No Raw Hardcoded Gradients) */}
-        <div className="absolute top-1/4 left-1/4 -translate-x-1/2 -translate-y-1/2 w-96 h-96 rounded-full bg-theme-primary/10 blur-3xl pointer-events-none -z-10" />
-        <div className="absolute bottom-1/4 right-1/4 translate-x-1/3 translate-y-1/3 w-80 h-80 rounded-full bg-theme-secondary/10 blur-3xl pointer-events-none -z-10" />
+        return (
+          <section
+            style={heroBgStyle}
+            className={`relative ${minHeightClass} flex flex-col justify-between pt-20 sm:pt-28 md:pt-32 pb-8 sm:pb-12 px-4 sm:px-6 lg:px-8 overflow-hidden bg-theme-bg`}
+          >
+            {/* Background Image Mode */}
+            {heroConfig.backgroundType === 'image' && heroConfig.backgroundImageUrl && (
+              <>
+                <img
+                  src={optimizeCloudinaryUrl(heroConfig.backgroundImageUrl, { width: 1600 })}
+                  srcSet={getCloudinarySrcSet(heroConfig.backgroundImageUrl, [640, 1024, 1440])}
+                  sizes="100vw"
+                  alt={heroConfig.backgroundImageAlt || 'Homepage hero backdrop'}
+                  fetchPriority="high"
+                  loading="eager"
+                  decoding="async"
+                  className="absolute inset-0 w-full h-full object-cover pointer-events-none select-none z-0"
+                  style={{ objectPosition: heroConfig.backgroundPosition || 'center' }}
+                />
+                <div
+                  className="absolute inset-0 pointer-events-none z-0"
+                  style={{
+                    backgroundColor: heroConfig.backgroundOverlayColor || '#07111F',
+                    opacity: Math.max(0, Math.min(95, Number(heroConfig.backgroundOverlayOpacity ?? 65))) / 100
+                  }}
+                />
+              </>
+            )}
 
-        {/* Subtle Perspective Grid Plane using theme lines */}
-        <div className="hero-grid-plane hidden md:block" aria-hidden="true" />
+            {/* Vector Grid Backdrop */}
+            {heroConfig.showGridPattern !== false && <HeroBackgroundIllustration />}
 
-        <div className="max-w-7xl w-full mx-auto my-auto relative z-10 py-6 sm:py-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 xl:gap-14 items-center">
-            
-            {/* LEFT COLUMN: Eyebrow, H1, Lead Text, Actions, Proof Checks */}
-            <div className="lg:col-span-6 xl:col-span-6 space-y-6 text-left">
-              
-              {/* Eyebrow Tag */}
-              <div className="inline-flex items-center gap-2 px-3 sm:px-3.5 py-1.5 rounded-full border border-theme-border/80 bg-theme-card/60 backdrop-blur-md text-xs font-mono text-theme-muted max-w-full">
-                <Sparkles className="w-3.5 h-3.5 text-theme-primary shrink-0" />
-                <span className="truncate">Your technology partner, from idea to launch</span>
-              </div>
+            {/* Desktop Ambient Theme Glows (Hidden on mobile for fast paint) */}
+            {heroConfig.showGridPattern !== false && (
+              <>
+                <div className="hidden md:block absolute top-1/4 left-1/4 -translate-x-1/2 -translate-y-1/2 w-96 h-96 rounded-full bg-theme-primary/10 blur-3xl pointer-events-none -z-10" />
+                <div className="hidden md:block absolute bottom-1/4 right-1/4 translate-x-1/3 translate-y-1/3 w-80 h-80 rounded-full bg-theme-secondary/10 blur-3xl pointer-events-none -z-10" />
+                <div className="hero-grid-plane hidden md:block" aria-hidden="true" />
+              </>
+            )}
 
-              {/* Headline */}
-              <h1 className="text-[30px] sm:text-4xl md:text-5xl lg:text-[52px] font-display font-extrabold text-theme-text leading-[1.12] tracking-tight">
-                Your idea. Expertly built.{" "}
-                <span className="text-theme-primary block sm:inline">Ready to grow.</span>
-              </h1>
-
-              {/* Lead Paragraph */}
-              <p className="text-theme-muted text-[15px] sm:text-base md:text-lg leading-relaxed max-w-xl">
-                We design and build websites, apps, and digital experiences with care. From the first sketch to continuous support, we make the process clear, dependable, and enjoyable.
-              </p>
-
-              {/* Hero Action Buttons */}
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-3.5 pt-1">
-                <Link to="/contact" className="w-full sm:w-auto">
-                  <button
-                    type="button"
-                    className="btn-polygon-clipped w-full sm:w-auto min-h-[46px] inline-flex items-center justify-center gap-2.5 px-6 sm:px-7 py-3 sm:py-3.5 text-sm font-display font-bold text-white bg-theme-primary shadow-sm hover:shadow-spatial cursor-pointer"
-                  >
-                    <span>Discuss your project</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </button>
-                </Link>
-                <Link to="/portfolio" className="w-full sm:w-auto">
-                  <button
-                    type="button"
-                    className="btn-slide-fill w-full sm:w-auto min-h-[46px] inline-flex items-center justify-center gap-2 px-6 sm:px-7 py-3 sm:py-3.5 text-sm font-display font-semibold text-theme-text border border-theme-border/80 hover:border-theme-primary bg-theme-card/40 backdrop-blur-sm cursor-pointer"
-                  >
-                    <span>See what we build</span>
-                  </button>
-                </Link>
-              </div>
-
-              {/* Proof Row Checks */}
-              <div className="pt-2 flex flex-wrap items-center gap-y-2 gap-x-6 text-xs sm:text-sm font-mono text-theme-muted">
-                <div className="flex items-center gap-2">
-                  <Check className="w-4 h-4 text-theme-primary shrink-0 stroke-[2.5]" />
-                  <span>Free discovery call</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Check className="w-4 h-4 text-theme-primary shrink-0 stroke-[2.5]" />
-                  <span>Clear scope and pricing</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Check className="w-4 h-4 text-theme-primary shrink-0 stroke-[2.5]" />
-                  <span>Friendly expert support</span>
-                </div>
-              </div>
-
-            </div>
-
-            {/* RIGHT COLUMN: Interactive Solution Studio Workspace Card + Floating Metric Badges */}
-            <div className="lg:col-span-6 xl:col-span-6 relative flex flex-col items-center lg:items-end w-full">
-              
-              {/* Outer Wrapper for Workspace and Badges */}
-              <div className="relative w-full max-w-[500px]">
-
-                {/* Floating Metric Badge: Top Right */}
-                <div className="hidden sm:flex absolute -top-5 -right-3 z-20 items-center gap-3 px-4 py-2.5 rounded-xl border border-theme-border/80 bg-theme-card/90 backdrop-blur-md shadow-spatial">
-                  <div>
-                    <span className="text-[10px] font-mono text-theme-muted uppercase tracking-wider block">A simple first step</span>
-                    <div className="flex items-baseline gap-1.5">
-                      <span className="text-xl font-display font-extrabold text-theme-primary">{activeSolution.stat}</span>
-                      <span className="text-[11px] font-mono text-theme-muted">{activeSolution.statLabel}</span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Interactive Workspace Studio Card with Corner Brackets */}
-                <div className="relative w-full rounded-2xl border border-theme-border/80 bg-theme-card/85 backdrop-blur-xl p-5 sm:p-7 shadow-2xl overflow-hidden text-left space-y-5">
-                  {/* Four Corner Accents */}
-                  <div className="absolute top-0 left-0 w-3 h-3 border-t-2 border-l-2 border-theme-primary" />
-                  <div className="absolute top-0 right-0 w-3 h-3 border-t-2 border-r-2 border-theme-primary" />
-                  <div className="absolute bottom-0 left-0 w-3 h-3 border-b-2 border-l-2 border-theme-primary" />
-                  <div className="absolute bottom-0 right-0 w-3 h-3 border-b-2 border-r-2 border-theme-primary" />
-
-                  {/* Studio Header: Overline + Live Online Badge */}
-                  <div className="flex items-center justify-between pb-3 border-b border-theme-border/50">
-                    <div>
-                      <span className="text-[10px] font-mono text-theme-primary uppercase tracking-widest block font-bold">Solution Studio</span>
-                      <h2 className="text-sm sm:text-base font-display font-bold text-theme-text">How can we help you?</h2>
-                    </div>
-                    <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-[11px] font-mono text-emerald-400">
-                      <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                      <span>Online</span>
-                    </div>
+            <div className="max-w-7xl w-full mx-auto my-auto relative z-10 py-6 sm:py-10">
+              <div className={isCentered ? 'max-w-3xl mx-auto' : 'grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 xl:gap-14 items-center'}>
+                {/* HERO COPY COLUMN */}
+                <div className={`${isCentered ? '' : 'lg:col-span-6 xl:col-span-6'} space-y-6 ${alignCenter ? 'text-center flex flex-col items-center' : 'text-left'}`}>
+                  {/* Eyebrow Tag */}
+                  <div className="inline-flex items-center gap-2 px-3 sm:px-3.5 py-1.5 rounded-full border border-theme-border/80 bg-theme-card/80 text-xs font-mono text-theme-muted max-w-full" style={mutedStyle}>
+                    <Sparkles className="w-3.5 h-3.5 text-theme-primary shrink-0" style={accentStyle} />
+                    <span className="truncate">{heroConfig.eyebrowText}</span>
                   </div>
 
-                  {/* 3 Interactive Solution Tabs */}
-                  <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
-                    {Object.entries(SOLUTIONS).map(([key, sol]) => {
-                      const isActive = selectedSolution === key;
-                      return (
-                        <button
-                          key={key}
-                          type="button"
-                          onClick={() => setSelectedSolution(key)}
-                          className={`min-h-[44px] py-2 px-1.5 sm:px-2.5 text-[11px] sm:text-xs leading-tight font-mono font-medium rounded-lg transition-all duration-200 border cursor-pointer flex items-center justify-center text-center ${
-                            isActive
-                              ? 'bg-theme-primary text-white border-theme-primary shadow-xs'
-                              : 'bg-theme-bg/50 border-theme-border/60 text-theme-muted hover:text-theme-text hover:border-theme-primary/50'
-                          }`}
-                        >
-                          {sol.label}
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  {/* Active Solution Content Pane */}
-                  <div className="space-y-4 pt-1">
-                    <div>
-                      <span className="text-[11px] font-mono text-theme-primary font-semibold tracking-wide uppercase">
-                        {activeSolution.kicker}
+                  {/* Headline */}
+                  <h1 className={`${headlineSizeClass} font-display font-extrabold text-theme-text leading-[1.12] tracking-tight`} style={textStyle}>
+                    {heroConfig.headlinePrimary}{' '}
+                    {highlightPhrase && (
+                      <span className="text-theme-primary block sm:inline" style={accentStyle}>
+                        {highlightPhrase}
                       </span>
-                      <h3 className="text-base sm:text-lg font-display font-bold text-theme-text mt-1 leading-snug">
-                        {activeSolution.title}
-                      </h3>
-                    </div>
+                    )}
+                  </h1>
 
-                    {/* Stack / Deliverable Tags */}
-                    <div className="flex flex-wrap gap-1.5">
-                      {activeSolution.stack.map((item, idx) => (
-                        <span
-                          key={idx}
-                          className="px-2.5 py-1 rounded-md text-[11px] font-mono bg-theme-primary/10 border border-theme-primary/25 text-theme-text font-medium"
-                        >
-                          {item}
-                        </span>
-                      ))}
-                    </div>
+                  {/* Subheadline */}
+                  <p className="text-theme-muted text-[15px] sm:text-base md:text-lg leading-relaxed max-w-xl" style={mutedStyle}>
+                    {heroConfig.subheadline}
+                  </p>
 
-                    {/* Progress / Solution Readiness Indicator */}
-                    <div className="space-y-1.5 pt-2">
-                      <div className="flex items-center justify-between text-xs font-mono text-theme-muted">
-                        <span>Project match &amp; delivery speed</span>
-                        <span className="text-theme-primary font-bold">{activeSolution.progress}%</span>
-                      </div>
-                      <div className="w-full h-2 rounded-full bg-theme-bg border border-theme-border/40 overflow-hidden">
-                        <div
-                          className="h-full bg-theme-primary transition-all duration-500 ease-out"
-                          style={{ width: `${activeSolution.progress}%` }}
-                        />
-                      </div>
-                    </div>
+                  {/* Hero Action Buttons */}
+                  <div className={`flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-3.5 pt-1 ${alignCenter ? 'justify-center w-full sm:w-auto' : ''}`}>
+                    {heroConfig.primaryCtaVisible !== false && (
+                      isPrimaryExternal ? (
+                        <a href={primaryUrl} target="_blank" rel="noopener noreferrer" className="w-full sm:w-auto">
+                          <button
+                            type="button"
+                            style={heroConfig.accentColor ? { backgroundColor: heroConfig.accentColor } : undefined}
+                            className="btn-polygon-clipped w-full sm:w-auto min-h-[46px] inline-flex items-center justify-center gap-2.5 px-6 sm:px-7 py-3 sm:py-3.5 text-sm font-display font-bold text-white bg-theme-primary shadow-sm hover:shadow-spatial cursor-pointer"
+                          >
+                            <span>{heroConfig.primaryCtaText}</span>
+                            <ArrowRight className="w-4 h-4" />
+                          </button>
+                        </a>
+                      ) : (
+                        <Link to={primaryUrl} className="w-full sm:w-auto">
+                          <button
+                            type="button"
+                            style={heroConfig.accentColor ? { backgroundColor: heroConfig.accentColor } : undefined}
+                            className="btn-polygon-clipped w-full sm:w-auto min-h-[46px] inline-flex items-center justify-center gap-2.5 px-6 sm:px-7 py-3 sm:py-3.5 text-sm font-display font-bold text-white bg-theme-primary shadow-sm hover:shadow-spatial cursor-pointer"
+                          >
+                            <span>{heroConfig.primaryCtaText}</span>
+                            <ArrowRight className="w-4 h-4" />
+                          </button>
+                        </Link>
+                      )
+                    )}
+
+                    {heroConfig.secondaryCtaVisible !== false && (
+                      isSecondaryExternal ? (
+                        <a href={secondaryUrl} target="_blank" rel="noopener noreferrer" className="w-full sm:w-auto">
+                          <button
+                            type="button"
+                            style={textStyle}
+                            className="btn-slide-fill w-full sm:w-auto min-h-[46px] inline-flex items-center justify-center gap-2 px-6 sm:px-7 py-3 sm:py-3.5 text-sm font-display font-semibold text-theme-text border border-theme-border/80 hover:border-theme-primary bg-theme-card/60 cursor-pointer"
+                          >
+                            <span>{heroConfig.secondaryCtaText}</span>
+                          </button>
+                        </a>
+                      ) : (
+                        <Link to={secondaryUrl} className="w-full sm:w-auto">
+                          <button
+                            type="button"
+                            style={textStyle}
+                            className="btn-slide-fill w-full sm:w-auto min-h-[46px] inline-flex items-center justify-center gap-2 px-6 sm:px-7 py-3 sm:py-3.5 text-sm font-display font-semibold text-theme-text border border-theme-border/80 hover:border-theme-primary bg-theme-card/60 cursor-pointer"
+                          >
+                            <span>{heroConfig.secondaryCtaText}</span>
+                          </button>
+                        </Link>
+                      )
+                    )}
                   </div>
 
-                  {/* Mobile-Only Stat Row */}
-                  <div className="sm:hidden pt-3 border-t border-theme-border/40 flex items-center justify-between text-xs font-mono">
-                    <span className="text-theme-muted">First response time:</span>
-                    <span className="text-theme-primary font-bold">{activeSolution.stat} {activeSolution.statLabel}</span>
+                  {/* Proof Row Checks */}
+                  <div className={`pt-2 flex flex-wrap items-center gap-y-2 gap-x-6 text-xs sm:text-sm font-mono text-theme-muted ${alignCenter ? 'justify-center' : ''}`} style={mutedStyle}>
+                    {(heroConfig.proofItems || DEFAULT_HERO_CONFIG.proofItems).map((proof, idx) => (
+                      <div key={idx} className="flex items-center gap-2">
+                        <Check className="w-4 h-4 text-theme-primary shrink-0 stroke-[2.5]" style={accentStyle} />
+                        <span>{proof}</span>
+                      </div>
+                    ))}
                   </div>
-
                 </div>
 
-                {/* Floating Metric Badge: Bottom Left */}
-                <div className="hidden sm:flex absolute -bottom-5 -left-4 z-20 items-center gap-3 px-4 py-2.5 rounded-xl border border-theme-border/80 bg-theme-card/90 backdrop-blur-md shadow-spatial">
-                  <div className="flex -space-x-2">
-                    <div className="w-7 h-7 rounded-full bg-theme-primary/20 border-2 border-theme-card flex items-center justify-center text-[10px] font-mono font-bold text-theme-primary">UX</div>
-                    <div className="w-7 h-7 rounded-full bg-theme-secondary/20 border-2 border-theme-card flex items-center justify-center text-[10px] font-mono font-bold text-theme-secondary">FE</div>
-                    <div className="w-7 h-7 rounded-full bg-emerald-500/20 border-2 border-theme-card flex items-center justify-center text-[10px] font-mono font-bold text-emerald-400">BE</div>
-                  </div>
-                  <div>
-                    <span className="text-xs font-display font-bold text-theme-text block leading-none">One expert team</span>
-                    <span className="text-[10px] font-mono text-theme-muted">With you from start to finish</span>
-                  </div>
-                </div>
+                {/* INTERACTIVE SOLUTION STUDIO COLUMN */}
+                {!isCentered && heroConfig.showSolutionStudio !== false && (
+                  <div className="lg:col-span-6 xl:col-span-6 relative flex flex-col items-center lg:items-end w-full">
+                    <div className="relative w-full max-w-[500px]">
+                      {/* Floating Metric Badge: Top Right */}
+                      <div className="hidden sm:flex absolute -top-5 -right-3 z-20 items-center gap-3 px-4 py-2.5 rounded-xl border border-theme-border/80 bg-theme-card shadow-spatial">
+                        <div>
+                          <span className="text-[10px] font-mono text-theme-muted uppercase tracking-wider block">A simple first step</span>
+                          <div className="flex items-baseline gap-1.5">
+                            <span className="text-xl font-display font-extrabold text-theme-primary" style={accentStyle}>{activeSolution.stat}</span>
+                            <span className="text-[11px] font-mono text-theme-muted">{activeSolution.statLabel}</span>
+                          </div>
+                        </div>
+                      </div>
 
+                      {/* Interactive Workspace Studio Card */}
+                      <div className="relative w-full rounded-2xl border border-theme-border/80 bg-theme-card p-5 sm:p-7 shadow-2xl overflow-hidden text-left space-y-5">
+                        <div className="absolute top-0 left-0 w-3 h-3 border-t-2 border-l-2 border-theme-primary" />
+                        <div className="absolute top-0 right-0 w-3 h-3 border-t-2 border-r-2 border-theme-primary" />
+                        <div className="absolute bottom-0 left-0 w-3 h-3 border-b-2 border-l-2 border-theme-primary" />
+                        <div className="absolute bottom-0 right-0 w-3 h-3 border-b-2 border-r-2 border-theme-primary" />
+
+                        <div className="flex items-center justify-between pb-3 border-b border-theme-border/50">
+                          <div>
+                            <span className="text-[10px] font-mono text-theme-primary uppercase tracking-widest block font-bold" style={accentStyle}>
+                              {heroConfig.solutionCardEyebrow}
+                            </span>
+                            <h2 className="text-sm sm:text-base font-display font-bold text-theme-text">
+                              {heroConfig.solutionCardTitle}
+                            </h2>
+                          </div>
+                          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-[11px] font-mono text-emerald-400">
+                            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                            <span>{heroConfig.solutionCardStatusLabel || 'Online'}</span>
+                          </div>
+                        </div>
+
+                        <div role="tablist" aria-label="Solution Studio categories" className="grid grid-cols-3 gap-1.5 sm:gap-2">
+                          {solutionTabs.slice(0, 3).map((sol, idx) => {
+                            const isActive = selectedSolutionIndex === idx;
+                            return (
+                              <button
+                                key={sol.key || idx}
+                                type="button"
+                                role="tab"
+                                aria-selected={isActive}
+                                onClick={() => setSelectedSolutionIndex(idx)}
+                                style={isActive && heroConfig.accentColor ? { backgroundColor: heroConfig.accentColor, borderColor: heroConfig.accentColor } : undefined}
+                                className={`min-h-[44px] py-2 px-1.5 sm:px-2.5 text-[11px] sm:text-xs leading-tight font-mono font-medium rounded-lg transition-colors duration-200 border cursor-pointer flex items-center justify-center text-center ${
+                                  isActive
+                                    ? 'bg-theme-primary text-white border-theme-primary shadow-xs'
+                                    : 'bg-theme-bg/50 border-theme-border/60 text-theme-muted hover:text-theme-text hover:border-theme-primary/50'
+                                }`}
+                              >
+                                {sol.label}
+                              </button>
+                            );
+                          })}
+                        </div>
+
+                        <div className="space-y-4 pt-1">
+                          <div>
+                            <span className="text-[11px] font-mono text-theme-primary font-semibold tracking-wide uppercase" style={accentStyle}>
+                              {activeSolution.kicker}
+                            </span>
+                            <h3 className="text-base sm:text-lg font-display font-bold text-theme-text mt-1 leading-snug">
+                              {activeSolution.title}
+                            </h3>
+                          </div>
+
+                          <div className="flex flex-wrap gap-1.5">
+                            {(activeSolution.stack || []).map((item, idx) => (
+                              <span
+                                key={idx}
+                                className="px-2.5 py-1 rounded-md text-[11px] font-mono bg-theme-primary/10 border border-theme-primary/25 text-theme-text font-medium"
+                              >
+                                {item}
+                              </span>
+                            ))}
+                          </div>
+
+                          <div className="space-y-1.5 pt-2">
+                            <div className="flex items-center justify-between text-xs font-mono text-theme-muted">
+                              <span>Project match &amp; delivery speed</span>
+                              <span className="text-theme-primary font-bold" style={accentStyle}>{activeSolution.progress}%</span>
+                            </div>
+                            <div className="w-full h-2 rounded-full bg-theme-bg border border-theme-border/40 overflow-hidden">
+                              <div
+                                className="h-full bg-theme-primary transition-all duration-500 ease-out"
+                                style={{
+                                  width: `${activeSolution.progress}%`,
+                                  ...(heroConfig.accentColor ? { backgroundColor: heroConfig.accentColor } : {})
+                                }}
+                              />
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="sm:hidden pt-3 border-t border-theme-border/40 flex items-center justify-between text-xs font-mono">
+                          <span className="text-theme-muted">First response time:</span>
+                          <span className="text-theme-primary font-bold" style={accentStyle}>{activeSolution.stat} {activeSolution.statLabel}</span>
+                        </div>
+                      </div>
+
+                      {/* Floating Metric Badge: Bottom Left */}
+                      <div className="hidden sm:flex absolute -bottom-5 -left-4 z-20 items-center gap-3 px-4 py-2.5 rounded-xl border border-theme-border/80 bg-theme-card shadow-spatial">
+                        <div className="flex -space-x-2">
+                          <div className="w-7 h-7 rounded-full bg-theme-primary/20 border-2 border-theme-card flex items-center justify-center text-[10px] font-mono font-bold text-theme-primary">UX</div>
+                          <div className="w-7 h-7 rounded-full bg-theme-secondary/20 border-2 border-theme-card flex items-center justify-center text-[10px] font-mono font-bold text-theme-secondary">FE</div>
+                          <div className="w-7 h-7 rounded-full bg-emerald-500/20 border-2 border-theme-card flex items-center justify-center text-[10px] font-mono font-bold text-emerald-400">BE</div>
+                        </div>
+                        <div>
+                          <span className="text-xs font-display font-bold text-theme-text block leading-none">{heroConfig.teamBadgeTitle}</span>
+                          <span className="text-[10px] font-mono text-theme-muted">{heroConfig.teamBadgeSubtitle}</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
               </div>
-
             </div>
 
-          </div>
-        </div>
-
-        {/* BOTTOM INDUSTRY TICKER */}
-        <div className="w-full max-w-7xl mx-auto pt-8 border-t border-theme-border/40 relative z-10">
-          <div className="flex flex-wrap items-center justify-between gap-4 text-xs font-mono text-theme-muted">
-            <span className="font-semibold text-theme-text/80 uppercase tracking-wider">Digital experiences for:</span>
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 font-bold tracking-widest text-theme-muted/90">
-              <span className="hover:text-theme-primary transition-colors">STARTUPS</span>
-              <span className="text-theme-primary">•</span>
-              <span className="hover:text-theme-primary transition-colors">COMMERCE</span>
-              <span className="text-theme-primary">•</span>
-              <span className="hover:text-theme-primary transition-colors">SERVICE BRANDS</span>
-              <span className="text-theme-primary">•</span>
-              <span className="hover:text-theme-primary transition-colors">OPERATIONS</span>
-            </div>
-            <div className="hidden md:flex items-center gap-2 text-theme-primary font-semibold">
-              <ShieldCheck className="w-3.5 h-3.5" />
-              <span>100% Code &amp; Domain Ownership</span>
-            </div>
-          </div>
-        </div>
-
-      </section>
+            {/* BOTTOM INDUSTRY TICKER */}
+            {heroConfig.showBottomTicker !== false && (
+              <div className="w-full max-w-7xl mx-auto pt-8 border-t border-theme-border/40 relative z-10">
+                <div className="flex flex-wrap items-center justify-between gap-4 text-xs font-mono text-theme-muted" style={mutedStyle}>
+                  <span className="font-semibold text-theme-text/80 uppercase tracking-wider" style={textStyle}>
+                    {heroConfig.bottomBarLabel}
+                  </span>
+                  <div className="flex flex-wrap items-center gap-x-6 gap-y-2 font-bold tracking-widest text-theme-muted/90">
+                    {(heroConfig.bottomBarTags || DEFAULT_HERO_CONFIG.bottomBarTags).map((tag, idx, arr) => (
+                      <React.Fragment key={idx}>
+                        <span className="hover:text-theme-primary transition-colors">{tag}</span>
+                        {idx < arr.length - 1 && <span className="text-theme-primary" style={accentStyle}>•</span>}
+                      </React.Fragment>
+                    ))}
+                  </div>
+                  <div className="hidden md:flex items-center gap-2 text-theme-primary font-semibold" style={accentStyle}>
+                    <ShieldCheck className="w-3.5 h-3.5" />
+                    <span>{heroConfig.ownershipText}</span>
+                  </div>
+                </div>
+              </div>
+            )}
+          </section>
+        );
+      })()}
 
       {/* FULL-WIDTH WEBLIIX SPOTLIGHT BANNER */}
       <WebliixSpotlight />
 
-      {/* WRAPPER FOR SECTIONS BELOW HERO: CONTROLLED BY THEME BLUR EFFECTS */}
-      <div
-        className="relative z-10 bg-theme-bg/90 transition-[backdrop-filter,background-color] duration-300"
-        style={{
-          backdropFilter: 'blur(var(--glass-blur, 12px))',
-          WebkitBackdropFilter: 'blur(var(--glass-blur, 12px))'
-        }}
-      >
+      {/* WRAPPER FOR SECTIONS BELOW HERO (Solid theme bg without multi-thousand-px backdrop-filter blur to prevent mobile blank tiles) */}
+      <div className="relative z-10 bg-theme-bg">
       {/* CLIENT LOGOS SHOWCASE TICKER */}
-      <section className="deferred-section relative z-10 py-10 border-y border-theme-border/40 bg-theme-bg/40 backdrop-blur-md overflow-hidden">
+      <section className="relative z-10 py-10 border-y border-theme-border/40 bg-theme-card/30 overflow-hidden">
         <div className="text-center mb-6 text-[11px] font-mono text-theme-muted uppercase tracking-widest font-semibold">
           120+ Projects Delivered Across Business &amp; Digital Sectors
         </div>
@@ -891,28 +1044,19 @@ export default function Home() {
               })}
             </div>
 
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={activeProcessStep}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
-                transition={{ duration: 0.25 }}
-                className="space-y-4"
-              >
-                <div className="flex items-center gap-3">
-                  <span className="text-2xl font-mono font-extrabold text-theme-primary">
-                    {siteConfig.about.process[activeProcessStep].step}
-                  </span>
-                  <h3 className="text-xl font-display font-bold text-theme-text">
-                    {siteConfig.about.process[activeProcessStep].title} Phase
-                  </h3>
-                </div>
-                <p className="text-theme-muted text-sm leading-relaxed max-w-2xl">
-                  {siteConfig.about.process[activeProcessStep].desc}
-                </p>
-              </motion.div>
-            </AnimatePresence>
+            <div key={activeProcessStep} className="space-y-4 animate-fade-fast">
+              <div className="flex items-center gap-3">
+                <span className="text-2xl font-mono font-extrabold text-theme-primary">
+                  {siteConfig.about.process[activeProcessStep].step}
+                </span>
+                <h3 className="text-xl font-display font-bold text-theme-text">
+                  {siteConfig.about.process[activeProcessStep].title} Phase
+                </h3>
+              </div>
+              <p className="text-theme-muted text-sm leading-relaxed max-w-2xl">
+                {siteConfig.about.process[activeProcessStep].desc}
+              </p>
+            </div>
           </WebliixCard>
         </div>
       </section>
@@ -1015,25 +1159,19 @@ export default function Home() {
             return (
               <WebliixCard key={idx} variant="panel" className="p-4 sm:p-5 border border-theme-border">
                 <button
+                  type="button"
+                  aria-expanded={isOpen}
                   onClick={() => setExpandedFaq(isOpen ? null : idx)}
-                  className="w-full flex items-center justify-between text-left gap-4 py-1"
+                  className="w-full min-h-[44px] flex items-center justify-between text-left gap-4 py-1 cursor-pointer"
                 >
                   <h3 className="text-sm sm:text-base font-display font-bold text-theme-text">{faq.q}</h3>
                   <ChevronDown className={`w-4 h-4 text-theme-primary shrink-0 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
                 </button>
-                <AnimatePresence>
-                  {isOpen && (
-                    <motion.div
-                      initial={{ opacity: 0, height: 0 }}
-                      animate={{ opacity: 1, height: 'auto' }}
-                      exit={{ opacity: 0, height: 0 }}
-                      transition={{ duration: 0.2 }}
-                      className="pt-3 border-t border-theme-border/60 mt-3 text-[13px] sm:text-sm text-theme-muted leading-relaxed"
-                    >
-                      {faq.a}
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+                {isOpen && (
+                  <div className="pt-3 border-t border-theme-border/60 mt-3 text-[13px] sm:text-sm text-theme-muted leading-relaxed animate-fade-fast">
+                    {faq.a}
+                  </div>
+                )}
               </WebliixCard>
             );
           })}

@@ -47,6 +47,29 @@ const Disclaimer = React.lazy(() => import('./pages/Disclaimer'));
 const Products = React.lazy(() => import('./pages/Products'));
 
 export default function App() {
+  const [overlaysReady, setOverlaysReady] = React.useState(false);
+
+  React.useEffect(() => {
+    let idleId;
+    let timeoutId;
+    const enable = () => setOverlaysReady(true);
+
+    if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
+      idleId = window.requestIdleCallback(enable, { timeout: 1800 });
+    } else {
+      timeoutId = window.setTimeout(enable, 1400);
+    }
+
+    return () => {
+      if (idleId && typeof window !== 'undefined' && 'cancelIdleCallback' in window) {
+        window.cancelIdleCallback(idleId);
+      }
+      if (timeoutId) {
+        window.clearTimeout(timeoutId);
+      }
+    };
+  }, []);
+
   return (
     <HelmetProvider>
       <ThemeProvider>
@@ -140,11 +163,13 @@ export default function App() {
 
                 <SpatialFooter />
                 <SpatialModal />
-                <React.Suspense fallback={null}>
-                  <SpatialThemeControl />
-                  <FloatingWhatsApp />
-                  <FirstVisitEnquiry />
-                </React.Suspense>
+                {overlaysReady && (
+                  <React.Suspense fallback={null}>
+                    <SpatialThemeControl />
+                    <FloatingWhatsApp />
+                    <FirstVisitEnquiry />
+                  </React.Suspense>
+                )}
               </div>
             </Router>
           </ModalProvider>

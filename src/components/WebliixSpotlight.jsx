@@ -10,6 +10,7 @@ import {
   ExternalLink
 } from 'lucide-react';
 import { currentSpotlight } from '../config/spotlightConfig';
+import { optimizeCloudinaryUrl } from '../utils/cloudinary';
 
 export default function WebliixSpotlight({ spotlight = currentSpotlight }) {
   if (!spotlight || spotlight.active === false) {
@@ -61,12 +62,13 @@ export default function WebliixSpotlight({ spotlight = currentSpotlight }) {
                   title={spotlight.logoAlt || 'Veytable'}
                 >
                   <img
-                    src={spotlight.logoUrl}
+                    src={optimizeCloudinaryUrl(spotlight.logoUrl, { width: 400 })}
                     alt={spotlight.logoAlt || 'Veytable'}
-                    width="1536"
-                    height="1024"
+                    width="400"
+                    height="267"
                     className="h-8 sm:h-10 md:h-11 w-auto max-w-[200px] object-contain object-left drop-shadow-md"
-                    loading="eager"
+                    loading="lazy"
+                    decoding="async"
                   />
                 </a>
               </div>
