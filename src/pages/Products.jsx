@@ -247,11 +247,11 @@ export default function Products() {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
         {/* Compact Page Header */}
-        <section className="text-center max-w-3xl mx-auto space-y-1.5">
-          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-display font-extrabold tracking-tight text-theme-text leading-tight">
+        <section className="text-center max-w-3xl mx-auto space-y-2">
+          <h1 className="text-[26px] sm:text-3xl lg:text-4xl font-display font-extrabold tracking-tight text-theme-text leading-tight">
             Proprietary Products &amp; Platforms
           </h1>
-          <p className="text-xs sm:text-sm text-theme-muted leading-relaxed">
+          <p className="text-sm sm:text-base text-theme-muted leading-relaxed">
             Purpose-built software engineered by Webliix to solve operational bottlenecks, streamline customer touchpoints, and power modern digital experiences.
           </p>
         </section>
@@ -340,40 +340,40 @@ export default function Products() {
                   return (
                     <div
                       key={feat.id}
-                      className="flex flex-row items-center gap-3 p-2.5 rounded-2xl bg-theme-bg/40 hover:bg-theme-bg/65 transition-all duration-200 group"
+                      className="flex flex-col xs:flex-row sm:flex-row items-start sm:items-center gap-3 p-3 sm:p-2.5 rounded-2xl bg-theme-bg/40 hover:bg-theme-bg/65 transition-all duration-200 group"
                     >
                       {/* 100% Visible Illustration Container (Clean, Borderless) */}
-                      <div className="w-24 sm:w-28 md:w-32 shrink-0 aspect-[4/3] bg-theme-card/60 rounded-xl flex items-center justify-center p-1.5 overflow-hidden relative">
+                      <div className="w-full sm:w-28 md:w-32 shrink-0 aspect-[16/9] sm:aspect-[4/3] bg-theme-card/60 rounded-xl flex items-center justify-center p-2 sm:p-1.5 overflow-hidden relative">
                         <img
                           src={feat.illustration}
                           alt={feat.title}
                           className="max-w-full max-h-full w-auto h-auto object-contain transition-transform duration-300 group-hover:scale-105"
                           loading="lazy"
                         />
-                        <div className="absolute top-1 left-1 px-1 py-0.2 rounded bg-black/80 text-[7px] font-mono font-bold text-white uppercase tracking-wider">
+                        <div className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-black/80 text-[9px] font-mono font-bold text-white uppercase tracking-wider">
                           {feat.stage}
                         </div>
                       </div>
 
                       {/* Description & Details in front of the image — Borderless & Clean */}
-                      <div className="flex-1 min-w-0 space-y-1">
+                      <div className="flex-1 min-w-0 space-y-1.5">
                         <div className="flex items-center gap-1.5">
-                          <span className="text-[9px] font-mono font-bold text-theme-primary">
+                          <span className="text-[11px] font-mono font-bold text-theme-primary shrink-0">
                             F-{feat.number}
                           </span>
-                          <h3 className="text-xs sm:text-[13px] font-display font-bold text-theme-text leading-tight truncate" title={feat.title}>
+                          <h3 className="text-sm font-display font-bold text-theme-text leading-tight truncate" title={feat.title}>
                             {feat.title}
                           </h3>
                         </div>
 
-                        <p className="text-[11px] text-theme-muted leading-tight line-clamp-2" title={feat.description}>
+                        <p className="text-xs sm:text-[13px] text-theme-muted leading-snug line-clamp-2" title={feat.description}>
                           {feat.description}
                         </p>
 
-                        <div className="pt-0.5 flex flex-wrap gap-x-2.5 gap-y-0.5 text-[10px]">
+                        <div className="pt-0.5 flex flex-wrap gap-x-2.5 gap-y-1 text-[11px]">
                           {feat.bullets.slice(0, 2).map((bullet, bIdx) => (
                             <span key={bIdx} className="flex items-center gap-1 text-theme-muted">
-                              <CheckCircle2 className="w-2.5 h-2.5 text-theme-primary shrink-0" />
+                              <CheckCircle2 className="w-3 h-3 text-theme-primary shrink-0" />
                               <span className="truncate">{bullet}</span>
                             </span>
                           ))}

@@ -244,7 +244,7 @@ export default function EcommerceStore() {
   ];
 
   return (
-    <div className="relative min-h-screen pt-28 pb-20 px-6 max-w-7xl mx-auto space-y-20">
+    <div className="relative min-h-screen pt-24 sm:pt-28 pb-14 sm:pb-20 px-4 sm:px-6 max-w-7xl mx-auto space-y-12 sm:space-y-20">
       <Helmet>
         <title>Shopify Store Development & E-Commerce Web Design | Webliix</title>
         <meta name="description" content="Launch or scale your online store with Webliix. Expert Shopify development, custom theme design, payment gateway setup, and product SEO built to maximize checkout conversions." />
@@ -255,12 +255,12 @@ export default function EcommerceStore() {
         <meta property="og:description" content="Custom Shopify store setup, eCommerce design, payments, shipping and SEO for growing businesses." />
         <meta property="og:url" content="https://webliix.com/ecommerce-store" />
         <meta property="og:type" content="website" />
-        <meta property="og:image" content="https://webliix.com/meta-gen/og_image.jpg" />
+        <meta property="og:image" content="https://webliix.com/og-image.jpg" />
         <meta property="og:image:alt" content="Webliix Shopify store development and eCommerce services" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="Shopify Store Development & Setup | Webliix" />
         <meta name="twitter:description" content="Custom Shopify store setup, eCommerce design, payments, shipping and SEO for growing businesses." />
-        <meta name="twitter:image" content="https://webliix.com/meta-gen/og_image.jpg" />
+        <meta name="twitter:image" content="https://webliix.com/og-image.jpg" />
         <script type="application/ld+json">
           {JSON.stringify({
             "@context": "https://schema.org",
@@ -291,10 +291,10 @@ export default function EcommerceStore() {
       {/* Hero Section */}
       <div className="!mt-4 sm:!mt-6 text-center max-w-3xl mx-auto space-y-4">
 
-        <h1 className="text-4xl sm:text-6xl font-display font-extrabold text-theme-text leading-tight">
+        <h1 className="text-[28px] sm:text-5xl lg:text-6xl font-display font-extrabold text-theme-text leading-tight">
           <span className="text-shimmer">Shopify Store Development</span> &amp; E-Commerce Web Design
         </h1>
-        <p className="text-theme-muted text-base sm:text-lg leading-relaxed">
+        <p className="text-theme-muted text-[15px] sm:text-lg leading-relaxed">
           Launch a professional Shopify store built around your products, brand and customers. Webliix handles Shopify setup, custom theme design, product catalog, payment gateways, shipping, analytics and SEO-ready storefront configuration for eCommerce businesses worldwide.
         </p>
 

@@ -666,6 +666,55 @@ h1, h2, h3, h4, h5, h6, .font-display {
   transform: translateY(-2px);
 }
 
+@media (max-width: 639px) {
+  .webliix-article-content {
+    font-size: 1rem;
+    line-height: 1.75;
+  }
+  .webliix-article-content h2 {
+    font-size: 1.4rem;
+    margin-top: 2rem;
+    margin-bottom: 0.85rem;
+  }
+  .webliix-article-content h3 {
+    font-size: 1.2rem;
+    margin-top: 1.5rem;
+    margin-bottom: 0.65rem;
+  }
+  .webliix-article-content p {
+    margin-bottom: 1.15rem;
+    line-height: 1.75;
+  }
+  .webliix-article-content blockquote,
+  .webliix-article-content .blog-quote,
+  .webliix-article-content .info-box,
+  .webliix-article-content .warning-box {
+    padding: 0.9rem 1rem;
+    margin: 1.35rem 0;
+  }
+  .webliix-article-content pre {
+    padding: 0.9rem 1rem;
+    margin: 1.35rem 0;
+    font-size: 0.8125rem;
+  }
+  .webliix-article-content table,
+  .webliix-article-content .blog-table {
+    display: block;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin: 1.35rem 0;
+  }
+  .webliix-article-content table th,
+  .webliix-article-content table td {
+    padding: 0.65rem 0.85rem;
+    font-size: 0.875rem;
+  }
+  .webliix-article-content img,
+  .webliix-article-content .blog-img {
+    margin: 1.35rem auto;
+  }
+}
+
 /* ─── Hero Cinematic Text & Element Reveal Animations ────────────────────── */
 @keyframes heroTextRevealUp {
   0% {

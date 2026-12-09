@@ -476,6 +476,13 @@ export default function LaunchKit() {
         <meta property="og:description" content="Complete turnkey packages combining professional website development, brand identity, and Google SEO foundations." />
         <meta property="og:url" content={canonicalUrl} />
         <meta property="og:type" content="service" />
+        <meta property="og:image" content="https://webliix.com/og-launchkit.jpg" />
+        <meta property="og:image:alt" content="Webliix LaunchKit Turnkey Business Website & Branding Packages" />
+        <meta property="og:site_name" content="Webliix" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="Webliix LaunchKit | Turnkey Website, Branding & Local SEO Packages" />
+        <meta name="twitter:description" content="Complete turnkey packages combining professional website development, brand identity, and Google SEO foundations." />
+        <meta name="twitter:image" content="https://webliix.com/og-launchkit.jpg" />
         <script type="application/ld+json">
           {JSON.stringify(serviceSchema)}
         </script>
@@ -488,11 +495,11 @@ export default function LaunchKit() {
           REDESIGNED HERO SECTION (Theme Cohesive, Zero Text Gradients)
           ═══════════════════════════════════════════════════════════════ */}
       <section className="relative text-center max-w-3xl mx-auto space-y-5 pt-2">
-        <h1 className="text-3xl sm:text-5xl lg:text-6xl font-display font-extrabold text-theme-text leading-[1.14] tracking-tight">
+        <h1 className="text-[28px] sm:text-5xl lg:text-6xl font-display font-extrabold text-theme-text leading-[1.14] tracking-tight">
           Everything Your Business Needs to <span className="text-theme-primary">Launch &amp; Grow Online</span>
         </h1>
 
-        <p className="text-theme-muted text-sm sm:text-base md:text-lg leading-relaxed max-w-2xl mx-auto">
+        <p className="text-theme-muted text-[15px] sm:text-base md:text-lg leading-relaxed max-w-2xl mx-auto">
           From custom brand identity and domain setup to high-converting responsive web development and Google Business Profile optimization — delivered fast with 100% code ownership.
         </p>
 
@@ -545,7 +552,7 @@ export default function LaunchKit() {
           </p>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+        <div className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
           {whatEveryLaunchIncludes.map((item, idx) => {
             const Icon = item.icon;
             return (
@@ -557,10 +564,10 @@ export default function LaunchKit() {
                 <div className="w-9 h-9 rounded-xl bg-theme-primary/10 text-theme-primary flex items-center justify-center group-hover:bg-theme-primary group-hover:text-white transition-colors duration-200">
                   <Icon className="w-4 h-4" />
                 </div>
-                <h3 className="text-sm font-display font-bold text-theme-text group-hover:text-theme-primary transition-colors">
+                <h3 className="text-sm sm:text-base font-display font-bold text-theme-text group-hover:text-theme-primary transition-colors">
                   {item.title}
                 </h3>
-                <p className="text-[11px] font-mono text-theme-muted leading-relaxed">
+                <p className="text-xs sm:text-[13px] font-mono text-theme-muted leading-relaxed">
                   {item.items}
                 </p>
               </WebliixCard>

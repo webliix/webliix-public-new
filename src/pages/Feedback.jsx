@@ -1,6 +1,17 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Helmet } from 'react-helmet-async';
-import { Star, MessageSquare, Sparkles, CheckCircle2, Send, Lock, TrendingUp } from 'lucide-react';
+import {
+  Star,
+  MessageSquare,
+  Sparkles,
+  CheckCircle2,
+  Send,
+  Lock,
+  TrendingUp,
+  Award,
+  ExternalLink,
+  Quote
+} from 'lucide-react';
 import { siteConfig } from '../config/siteConfig';
 import Breadcrumbs from '../components/ui/Breadcrumbs';
 import WebliixButton from '../components/ui/WebliixButton';
@@ -16,7 +27,7 @@ import {
   netlifyEncode,
 } from '../components/ui/WebliixInput';
 import { submitPublicLead } from '../services/leadService';
-import { submitPublicReview } from '../services/reviewService';
+import { getPublicReviews, submitPublicReview } from '../services/reviewService';
 import { useModal } from '../context/ModalContext';
 
 const FORM_NAME = 'client-feedback';
@@ -88,7 +99,49 @@ export default function Feedback() {
   const [step, setStep]         = useState('form'); // 'form' | 'success'
   const [submitting, setSubmitting] = useState(false);
   const [errors, setErrors]     = useState({});
+  const [reviews, setReviews]   = useState([]);
+  const [reviewsLoading, setReviewsLoading] = useState(true);
+  const [platformFilter, setPlatformFilter] = useState('ALL');
   const { showToast }           = useModal();
+
+  useEffect(() => {
+    let cancelled = false;
+    async function loadReviews() {
+      setReviewsLoading(true);
+      try {
+        const list = await getPublicReviews();
+        if (!cancelled) {
+          setReviews(Array.isArray(list) ? list : []);
+        }
+      } finally {
+        if (!cancelled) setReviewsLoading(false);
+      }
+    }
+    loadReviews();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const reviewStats = useMemo(() => {
+    if (!reviews.length) return { count: 0, average: '5.0' };
+    const total = reviews.reduce((acc, item) => acc + (Number(item.rating) || 5), 0);
+    return {
+      count: reviews.length,
+      average: (total / reviews.length).toFixed(1),
+    };
+  }, [reviews]);
+
+  const availablePlatforms = useMemo(() => {
+    const unique = Array.from(new Set(reviews.map((r) => r.platform).filter(Boolean)));
+    return unique.length > 1 ? ['ALL', ...unique] : [];
+  }, [reviews]);
+
+  const displayedReviews = useMemo(() => {
+    const sorted = [...reviews].sort((a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)));
+    if (platformFilter === 'ALL') return sorted;
+    return sorted.filter((r) => r.platform === platformFilter);
+  }, [reviews, platformFilter]);
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
@@ -154,7 +207,7 @@ export default function Feedback() {
   };
 
   return (
-    <div className="relative min-h-screen pt-28 pb-20 px-6 max-w-7xl mx-auto space-y-12">
+    <div className="relative min-h-screen pt-24 sm:pt-28 pb-14 sm:pb-20 px-4 sm:px-6 max-w-7xl mx-auto space-y-10 sm:space-y-12">
       <Helmet>
         <title>Client Reviews &amp; Verified Testimonials | {siteConfig.brand.name}</title>
         <meta
@@ -167,6 +220,12 @@ export default function Feedback() {
         <meta property="og:description" content="Share your experience working with Webliix. Verified client reviews and feedback." />
         <meta property="og:url" content="https://webliix.com/feedback" />
         <meta property="og:type" content="website" />
+        <meta property="og:image" content="https://webliix.com/og-image.jpg" />
+        <meta property="og:site_name" content="Webliix" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content={`Client Feedback & Reviews | ${siteConfig.brand.name}`} />
+        <meta name="twitter:description" content="Share your experience working with Webliix. Verified client reviews and feedback." />
+        <meta name="twitter:image" content="https://webliix.com/og-image.jpg" />
         <script type="application/ld+json">
           {JSON.stringify({
             "@context": "https://schema.org",
@@ -175,6 +234,18 @@ export default function Feedback() {
             "url": "https://webliix.com/feedback",
             "name": "Webliix Client Feedback & Reviews",
             "description": "Client review submission portal and verified testimonials for Webliix.",
+            ...(reviewStats.count > 0 ? {
+              "mainEntity": {
+                "@type": "Organization",
+                "name": siteConfig.brand.name,
+                "url": "https://webliix.com",
+                "aggregateRating": {
+                  "@type": "AggregateRating",
+                  "ratingValue": reviewStats.average,
+                  "reviewCount": reviewStats.count
+                }
+              }
+            } : {}),
             "isPartOf": {
               "@type": "WebSite",
               "@id": "https://webliix.com/#website",
@@ -212,7 +283,7 @@ export default function Feedback() {
             {form.publishConsent && (
               <p className="text-xs text-theme-primary font-mono border border-theme-primary/30 rounded-xl px-4 py-2 inline-flex items-center gap-1.5 bg-theme-primary/10">
                 <CheckCircle2 className="w-3.5 h-3.5" />
-                <span>We may feature your testimonial on our website</span>
+                <span>Your testimonial is queued for review and may appear on this page once approved</span>
               </p>
             )}
           </div>
@@ -226,10 +297,10 @@ export default function Feedback() {
           {/* Page Header */}
           <div className="text-center max-w-xl mx-auto mb-10 space-y-3 !mt-4 sm:!mt-6">
 
-        <h1 className="text-4xl sm:text-5xl font-display font-extrabold text-theme-text">
+        <h1 className="text-[28px] sm:text-4xl lg:text-5xl font-display font-extrabold text-theme-text leading-tight">
               Client Reviews &amp; <span className="text-shimmer">Verified Project Testimonials</span>
             </h1>
-            <p className="text-theme-muted text-base">
+            <p className="text-theme-muted text-[15px] sm:text-base">
               Worked with Webliix? We'd love to hear how it went. Your honest
               feedback helps us grow and helps others choose the right digital partner.
             </p>
@@ -416,6 +487,156 @@ export default function Feedback() {
 
         </>
       )}
+
+      {/* ── Approved Client Reviews Loaded From Database ──────────────────── */}
+      <section aria-labelledby="verified-reviews-heading" className="pt-4 sm:pt-8 space-y-6 border-t border-theme-border/60">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div className="space-y-1.5">
+            <span className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider text-theme-primary font-semibold">
+              <MessageSquare className="w-3.5 h-3.5" />
+              Verified Client Reviews
+            </span>
+            <h2 id="verified-reviews-heading" className="text-2xl sm:text-3xl font-display font-extrabold text-theme-text">
+              What Clients Say About Working With Webliix
+            </h2>
+          </div>
+
+          {reviewStats.count > 0 && (
+            <div className="inline-flex items-center gap-3 px-4 py-2.5 theme-rounded-card glass-spatial border border-theme-border/80 self-start sm:self-auto">
+              <div className="flex items-center gap-1 text-theme-primary">
+                <Star className="w-4 h-4 fill-theme-primary text-theme-primary" />
+                <span className="font-mono font-bold text-base text-theme-text">{reviewStats.average}</span>
+              </div>
+              <span className="text-xs text-theme-muted font-mono">
+                / 5.0 ({reviewStats.count} {reviewStats.count === 1 ? 'review' : 'reviews'})
+              </span>
+            </div>
+          )}
+        </div>
+
+        {availablePlatforms.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2">
+            {availablePlatforms.map((plat) => (
+              <button
+                key={plat}
+                type="button"
+                onClick={() => setPlatformFilter(plat)}
+                className={`px-3.5 py-1.5 rounded-full text-xs font-mono font-semibold border transition-colors ${
+                  platformFilter === plat
+                    ? 'bg-theme-primary text-white border-theme-primary'
+                    : 'glass-spatial border-theme-border/70 text-theme-muted hover:text-theme-text hover:border-theme-primary/50'
+                }`}
+              >
+                {plat === 'ALL' ? 'All Platforms' : plat}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {reviewsLoading ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {[1, 2, 3].map((n) => (
+              <WebliixCard key={n} variant="spatial" className="p-6 space-y-4 animate-pulse">
+                <div className="h-4 w-24 bg-theme-border/60 rounded" />
+                <div className="h-16 w-full bg-theme-border/40 rounded" />
+                <div className="h-4 w-36 bg-theme-border/60 rounded" />
+              </WebliixCard>
+            ))}
+          </div>
+        ) : displayedReviews.length === 0 ? (
+          <WebliixCard variant="panel" className="p-8 text-center space-y-2">
+            <p className="text-base font-semibold text-theme-text">
+              Verified client testimonials will appear here once published.
+            </p>
+            <p className="text-xs sm:text-sm text-theme-muted max-w-md mx-auto">
+              Be the first to share your experience above — consented feedback is reviewed and featured by our team.
+            </p>
+          </WebliixCard>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {displayedReviews.map((review) => {
+              const ratingValue = Math.min(5, Math.max(1, Number(review.rating) || 5));
+              return (
+                <WebliixCard
+                  key={review.id}
+                  variant="spatial"
+                  className="p-5 sm:p-6 flex flex-col justify-between gap-4 border border-theme-border/80"
+                >
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-0.5" aria-label={`${ratingValue} out of 5 stars`}>
+                        {[1, 2, 3, 4, 5].map((starIdx) => (
+                          <Star
+                            key={starIdx}
+                            className={`w-4 h-4 ${
+                              starIdx <= ratingValue
+                                ? 'fill-theme-primary text-theme-primary'
+                                : 'fill-transparent text-theme-border'
+                            }`}
+                          />
+                        ))}
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        {review.featured && (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase bg-amber-500/15 text-amber-500 border border-amber-500/30">
+                            <Award className="w-3 h-3" /> Featured
+                          </span>
+                        )}
+                        {review.platform && (
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-mono uppercase bg-theme-primary/10 text-theme-primary border border-theme-primary/25">
+                            {review.platform}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="relative">
+                      <Quote className="w-4 h-4 text-theme-primary/40 mb-1" />
+                      <p className="text-sm text-theme-text/90 leading-relaxed whitespace-pre-line break-words">
+                        {review.reviewText}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="pt-3 border-t border-theme-border/50 space-y-2">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="text-sm font-bold text-theme-text truncate">{review.authorName}</p>
+                        {review.companyName && (
+                          <p className="text-xs text-theme-muted truncate">{review.companyName}</p>
+                        )}
+                      </div>
+                      {review.createdAt && (
+                        <span className="text-[11px] font-mono text-theme-muted shrink-0">
+                          {new Date(review.createdAt).toLocaleDateString()}
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      {review.serviceUsed && (
+                        <span className="text-[11px] font-mono text-theme-muted bg-theme-bg/60 px-2.5 py-0.5 rounded-md border border-theme-border/60">
+                          {review.serviceUsed}
+                        </span>
+                      )}
+                      {review.platformUrl && /^https?:\/\//i.test(review.platformUrl) && (
+                        <a
+                          href={review.platformUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 text-[11px] font-mono text-theme-primary hover:underline ml-auto"
+                        >
+                          Verify Source <ExternalLink className="w-3 h-3" />
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                </WebliixCard>
+              );
+            })}
+          </div>
+        )}
+      </section>
     </div>
   );
 }

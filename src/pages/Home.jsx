@@ -403,7 +403,7 @@ export default function Home() {
       {/* ═══════════════════════════════════════════════════════════════
           REDESIGNED MODERN SPATIAL HERO SECTION (FULL SCREEN VIEWPORT)
           ═══════════════════════════════════════════════════════════════ */}
-      <section className="relative min-h-[100dvh] flex flex-col justify-between pt-24 sm:pt-28 md:pt-32 pb-8 sm:pb-12 px-4 sm:px-6 lg:px-8 overflow-hidden bg-theme-bg">
+      <section className="relative min-h-[100dvh] flex flex-col justify-between pt-20 sm:pt-28 md:pt-32 pb-8 sm:pb-12 px-4 sm:px-6 lg:px-8 overflow-hidden bg-theme-bg">
         {/* Rich Vector Illustration Backdrop Preserved */}
         <HeroBackgroundIllustration />
 
@@ -421,37 +421,37 @@ export default function Home() {
             <div className="lg:col-span-6 xl:col-span-6 space-y-6 text-left">
               
               {/* Eyebrow Tag */}
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-theme-border/80 bg-theme-card/60 backdrop-blur-md text-xs font-mono text-theme-muted">
-                <Sparkles className="w-3.5 h-3.5 text-theme-primary" />
-                <span>Your technology partner, from idea to launch</span>
+              <div className="inline-flex items-center gap-2 px-3 sm:px-3.5 py-1.5 rounded-full border border-theme-border/80 bg-theme-card/60 backdrop-blur-md text-xs font-mono text-theme-muted max-w-full">
+                <Sparkles className="w-3.5 h-3.5 text-theme-primary shrink-0" />
+                <span className="truncate">Your technology partner, from idea to launch</span>
               </div>
 
               {/* Headline */}
-              <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-[52px] font-display font-extrabold text-theme-text leading-[1.12] tracking-tight">
+              <h1 className="text-[30px] sm:text-4xl md:text-5xl lg:text-[52px] font-display font-extrabold text-theme-text leading-[1.12] tracking-tight">
                 Your idea. Expertly built.{" "}
                 <span className="text-theme-primary block sm:inline">Ready to grow.</span>
               </h1>
 
               {/* Lead Paragraph */}
-              <p className="text-theme-muted text-sm sm:text-base md:text-lg leading-relaxed max-w-xl">
+              <p className="text-theme-muted text-[15px] sm:text-base md:text-lg leading-relaxed max-w-xl">
                 We design and build websites, apps, and digital experiences with care. From the first sketch to continuous support, we make the process clear, dependable, and enjoyable.
               </p>
 
               {/* Hero Action Buttons */}
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 pt-1">
-                <Link to="/contact">
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-3.5 pt-1">
+                <Link to="/contact" className="w-full sm:w-auto">
                   <button
                     type="button"
-                    className="btn-polygon-clipped w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 sm:px-7 py-3 sm:py-3.5 text-sm font-display font-bold text-white bg-theme-primary shadow-sm hover:shadow-spatial cursor-pointer"
+                    className="btn-polygon-clipped w-full sm:w-auto min-h-[46px] inline-flex items-center justify-center gap-2.5 px-6 sm:px-7 py-3 sm:py-3.5 text-sm font-display font-bold text-white bg-theme-primary shadow-sm hover:shadow-spatial cursor-pointer"
                   >
                     <span>Discuss your project</span>
                     <ArrowRight className="w-4 h-4" />
                   </button>
                 </Link>
-                <Link to="/portfolio">
+                <Link to="/portfolio" className="w-full sm:w-auto">
                   <button
                     type="button"
-                    className="btn-slide-fill w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 sm:px-7 py-3 sm:py-3.5 text-sm font-display font-semibold text-theme-text border border-theme-border/80 hover:border-theme-primary bg-theme-card/40 backdrop-blur-sm cursor-pointer"
+                    className="btn-slide-fill w-full sm:w-auto min-h-[46px] inline-flex items-center justify-center gap-2 px-6 sm:px-7 py-3 sm:py-3.5 text-sm font-display font-semibold text-theme-text border border-theme-border/80 hover:border-theme-primary bg-theme-card/40 backdrop-blur-sm cursor-pointer"
                   >
                     <span>See what we build</span>
                   </button>
@@ -514,7 +514,7 @@ export default function Home() {
                   </div>
 
                   {/* 3 Interactive Solution Tabs */}
-                  <div className="grid grid-cols-3 gap-2">
+                  <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
                     {Object.entries(SOLUTIONS).map(([key, sol]) => {
                       const isActive = selectedSolution === key;
                       return (
@@ -522,7 +522,7 @@ export default function Home() {
                           key={key}
                           type="button"
                           onClick={() => setSelectedSolution(key)}
-                          className={`py-2 px-2.5 text-xs font-mono font-medium rounded-lg transition-all duration-200 border cursor-pointer ${
+                          className={`min-h-[44px] py-2 px-1.5 sm:px-2.5 text-[11px] sm:text-xs leading-tight font-mono font-medium rounded-lg transition-all duration-200 border cursor-pointer flex items-center justify-center text-center ${
                             isActive
                               ? 'bg-theme-primary text-white border-theme-primary shadow-xs'
                               : 'bg-theme-bg/50 border-theme-border/60 text-theme-muted hover:text-theme-text hover:border-theme-primary/50'
@@ -639,7 +639,7 @@ export default function Home() {
           120+ Projects Delivered Across Business &amp; Digital Sectors
         </div>
         
-        <div className="max-w-6xl mx-auto px-6">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6">
           <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3 sm:gap-4 items-center">
             {siteConfig.clients.map((client, idx) => (
               <WebliixCard
@@ -665,14 +665,14 @@ export default function Home() {
       </section>
 
       {/* STATS METRICS SECTION */}
-      <section className="deferred-section relative z-10 max-w-6xl mx-auto px-6 py-12">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <section className="deferred-section relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-12">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
           {siteConfig.stats.map((stat, i) => (
-            <WebliixCard key={i} variant="stat" className="p-5 group">
+            <WebliixCard key={i} variant="stat" className="p-4 sm:p-5 group">
               <div className="text-2xl sm:text-4xl font-display font-extrabold text-theme-primary mb-1 group-hover:scale-105 transition-transform">
                 {stat.value}{stat.suffix}
               </div>
-              <div className="text-[11px] uppercase tracking-wider font-semibold text-theme-muted">
+              <div className="text-[11px] sm:text-xs uppercase tracking-wider font-semibold text-theme-muted">
                 {stat.label}
               </div>
             </WebliixCard>
@@ -682,28 +682,28 @@ export default function Home() {
       </section>
 
       {/* INFORMATIVE SECTION: WHY CHOOSE WEBLIIX */}
-      <section className="deferred-section relative z-10 max-w-6xl mx-auto px-6 py-14 overflow-hidden rounded-3xl my-6">
+      <section className="deferred-section relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-14 overflow-hidden rounded-3xl my-4 sm:my-6">
         <WhyUsBackgroundIllustration />
         <div className="relative z-10">
-          <div className="text-center max-w-xl mx-auto mb-10 space-y-2">
+          <div className="text-center max-w-xl mx-auto mb-8 sm:mb-10 space-y-2">
             <span className="text-xs font-mono uppercase tracking-widest text-theme-primary font-semibold">
               Competitive Advantage
             </span>
             <h2 className="text-2xl sm:text-4xl font-display font-bold text-theme-text">
               Why Businesses Work With Webliix
             </h2>
-            <p className="text-theme-muted text-xs sm:text-sm">
+            <p className="text-theme-muted text-sm sm:text-base">
               We combine website development, search-friendly foundations and practical digital services around the needs of your business and customers.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
             {whyChooseUs.map((item, idx) => (
-              <WebliixCard key={idx} variant="feature" className="p-6 flex gap-4 items-start group">
+              <WebliixCard key={idx} variant="feature" className="p-5 sm:p-6 flex gap-4 items-start group">
                 <WebliixIcon icon={item.iconComponent} variant="badge" size="lg" className="group-hover:scale-110" />
                 <div className="space-y-1.5">
                   <h3 className="text-base font-display font-bold text-theme-text group-hover:text-theme-primary transition-colors">{item.title}</h3>
-                  <p className="text-xs text-theme-muted leading-relaxed">{item.desc}</p>
+                  <p className="text-[13px] sm:text-sm text-theme-muted leading-relaxed">{item.desc}</p>
                 </div>
               </WebliixCard>
             ))}
@@ -712,17 +712,17 @@ export default function Home() {
       </section>
 
       {/* CORE SERVICES */}
-      <section className="deferred-section relative z-10 max-w-6xl mx-auto px-6 py-14 overflow-hidden rounded-3xl my-6">
+      <section className="deferred-section relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-14 overflow-hidden rounded-3xl my-4 sm:my-6">
         <ServicesBackgroundIllustration />
         <div className="relative z-10">
-          <div className="text-center max-w-xl mx-auto mb-10 space-y-2">
+          <div className="text-center max-w-xl mx-auto mb-8 sm:mb-10 space-y-2">
             <span className="text-xs font-mono uppercase tracking-widest text-theme-primary font-semibold">
               Services &amp; Solutions
             </span>
             <h2 className="text-2xl sm:text-4xl font-display font-bold text-theme-text">
               Website Development, SEO &amp; Digital Services
             </h2>
-            <p className="text-theme-muted text-xs sm:text-sm">
+            <p className="text-theme-muted text-sm sm:text-base">
               Explore websites, e-commerce, SEO, advertising, branding and custom software solutions built around your business requirements.
             </p>
           </div>
@@ -739,7 +739,7 @@ export default function Home() {
                   <div className="p-2 rounded-xl bg-theme-primary/10 text-theme-primary group-hover:bg-theme-primary group-hover:text-white transition-colors duration-200">
                     <WebliixIcon icon={service.icon} size="md" />
                   </div>
-                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-theme-primary/15 text-theme-primary border border-theme-primary/30">
+                  <span className="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-theme-primary/15 text-theme-primary border border-theme-primary/30">
                     {service.tag}
                   </span>
                 </div>
@@ -748,7 +748,7 @@ export default function Home() {
                     {service.title}
                   </Link>
                 </h3>
-                <p className="text-theme-muted text-xs leading-relaxed">
+                <p className="text-theme-muted text-[13px] sm:text-sm leading-relaxed">
                   {service.shortDesc}
                 </p>
                 <ServiceCardIllustration serviceId={service.id} />
@@ -790,10 +790,10 @@ export default function Home() {
       </section>
 
       {/* WEBLIIX LAUNCHKIT SHOWCASE BANNER */}
-      <section className="deferred-section relative z-10 max-w-6xl mx-auto px-6 py-8 overflow-hidden rounded-3xl my-6">
+      <section className="deferred-section relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 overflow-hidden rounded-3xl my-4 sm:my-6">
         <LaunchKitBackgroundIllustration />
         <div className="relative z-10">
-          <WebliixCard variant="accent" accentColor="primary" className="p-8 sm:p-10 flex flex-col md:flex-row items-center justify-between gap-6 border border-theme-primary/50 shadow-spatial">
+          <WebliixCard variant="accent" accentColor="primary" className="p-5 sm:p-10 flex flex-col md:flex-row items-center justify-between gap-6 border border-theme-primary/50 shadow-spatial">
             <div className="space-y-3 max-w-2xl text-center md:text-left">
               <span className="px-3 py-1 rounded-full bg-theme-primary/15 text-theme-primary text-xs font-mono font-bold border border-theme-primary/30 inline-flex items-center gap-1.5">
                 <WebliixIcon icon={Rocket} variant="inline" size="xs" color="primary" /> Turnkey Business Launch Kit
@@ -801,13 +801,13 @@ export default function Home() {
               <h3 className="text-2xl sm:text-3xl font-display font-bold text-theme-text">
                 Webliix LaunchKit: Complete Business Launch Package
               </h3>
-              <p className="text-theme-muted text-xs sm:text-sm leading-relaxed">
+              <p className="text-theme-muted text-[13px] sm:text-sm leading-relaxed">
                 A practical business launch package combining website development, branding, Google Business Profile support, WhatsApp integration and SEO foundations, starting from ₹9,999.
               </p>
             </div>
-            <div className="shrink-0">
-              <Link to="/launch-kit">
-                <WebliixButton variant="primary" icon={ArrowRight} size="md">
+            <div className="shrink-0 w-full md:w-auto">
+              <Link to="/launch-kit" className="block w-full md:w-auto">
+                <WebliixButton variant="primary" icon={ArrowRight} size="md" className="w-full md:w-auto">
                   Explore LaunchKit
                 </WebliixButton>
               </Link>
@@ -817,17 +817,17 @@ export default function Home() {
       </section>
 
       {/* INDUSTRY CAPABILITIES & SEO KEYWORD COVERAGE */}
-      <section className="deferred-section relative z-10 max-w-6xl mx-auto px-6 py-14 overflow-hidden rounded-3xl my-6">
+      <section className="deferred-section relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-14 overflow-hidden rounded-3xl my-4 sm:my-6">
         <IndustryBackgroundIllustration />
         <div className="relative z-10">
-          <div className="text-center max-w-2xl mx-auto mb-10 space-y-2">
+          <div className="text-center max-w-2xl mx-auto mb-8 sm:mb-10 space-y-2">
             <span className="text-xs font-mono uppercase tracking-widest text-theme-primary font-semibold">
               Industry Solutions
             </span>
             <h2 className="text-2xl sm:text-4xl font-display font-bold text-theme-text">
               Website & Digital Solutions for Different Business Sectors
             </h2>
-            <p className="text-theme-muted text-xs sm:text-sm">
+            <p className="text-theme-muted text-sm sm:text-base">
               Website, search and digital solutions can be adapted to the needs of different business types and customer journeys.
             </p>
           </div>
@@ -838,14 +838,14 @@ export default function Home() {
                 <div className="space-y-2">
                   <div className="flex items-center gap-2">
                     <span className="w-2 h-2 rounded-full bg-theme-primary" />
-                    <h3 className="text-sm font-display font-bold text-theme-text group-hover:text-theme-primary transition-colors">{ind.name}</h3>
+                    <h3 className="text-base font-display font-bold text-theme-text group-hover:text-theme-primary transition-colors">{ind.name}</h3>
                   </div>
-                  <p className="text-xs text-theme-muted leading-relaxed pl-4">
+                  <p className="text-[13px] sm:text-sm text-theme-muted leading-relaxed pl-4">
                     {ind.desc}
                   </p>
                 </div>
                 <div className="pt-2 pl-4 border-t border-theme-border/40">
-                  <Link to={ind.link} className="text-xs font-mono font-medium text-theme-primary inline-flex items-center gap-1 hover:underline">
+                  <Link to={ind.link} className="text-xs font-mono font-medium text-theme-primary inline-flex items-center gap-1 hover:underline py-1">
                     <span>{ind.linkText}</span>
                     <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition-transform" />
                   </Link>
@@ -857,22 +857,22 @@ export default function Home() {
       </section>
 
       {/* INTERACTIVE 4-STEP BLUEPRINT WORKFLOW */}
-      <section className="deferred-section relative z-10 max-w-6xl mx-auto px-6 py-14 overflow-hidden rounded-3xl my-6">
+      <section className="deferred-section relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-14 overflow-hidden rounded-3xl my-4 sm:my-6">
         <ProcessBackgroundIllustration />
         <div className="relative z-10">
-          <div className="text-center max-w-xl mx-auto mb-10 space-y-2">
+          <div className="text-center max-w-xl mx-auto mb-8 sm:mb-10 space-y-2">
             <span className="text-xs font-mono uppercase tracking-widest text-theme-primary font-semibold">
               Execution Blueprint
             </span>
             <h2 className="text-2xl sm:text-4xl font-display font-bold text-theme-text">
               Our 4-Step Website Development Process
             </h2>
-            <p className="text-theme-muted text-xs sm:text-sm">
+            <p className="text-theme-muted text-sm sm:text-base">
               Explore how we take a project from discovery and planning through development, testing and launch.
             </p>
           </div>
 
-          <WebliixCard variant="panel" className="p-6 sm:p-8 border border-theme-border space-y-6">
+          <WebliixCard variant="panel" className="p-5 sm:p-8 border border-theme-border space-y-6">
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 border-b border-theme-border/60 pb-4">
               {siteConfig.about.process.map((proc, index) => {
                 const isActive = activeProcessStep === index;
@@ -918,8 +918,8 @@ export default function Home() {
       </section>
 
       {/* FEATURED CLIENT PROJECTS */}
-      <section className="deferred-section relative z-10 max-w-6xl mx-auto px-6 py-12">
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
+      <section className="deferred-section relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-12">
+        <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 sm:mb-10 gap-4">
           <div>
             <span className="text-xs font-mono uppercase tracking-widest text-theme-primary font-semibold">
               Selected Work
@@ -944,7 +944,7 @@ export default function Home() {
               rel="noopener noreferrer"
               className="block group h-full"
             >
-              <WebliixCard variant="featured" className="p-4 space-y-3 h-full flex flex-col justify-between border border-theme-border/80 hover:border-theme-primary/60 transition-all duration-300 hover:shadow-spatial">
+              <WebliixCard variant="featured" className="p-4 sm:p-5 space-y-3 h-full flex flex-col justify-between border border-theme-border/80 hover:border-theme-primary/60 transition-all duration-300 hover:shadow-spatial">
                 <div className="space-y-3">
                   <div className="theme-rounded-card overflow-hidden border border-theme-border/60 bg-white p-2 shadow-sm flex items-center justify-center">
                     <div className="aspect-[16/9] sm:aspect-video w-full flex items-center justify-center relative">
@@ -964,10 +964,10 @@ export default function Home() {
 
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-theme-primary px-2 py-0.5 rounded-full bg-theme-primary/10 border border-theme-primary/20">
+                      <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-theme-primary px-2 py-0.5 rounded-full bg-theme-primary/10 border border-theme-primary/20">
                         {item.category}
                       </span>
-                      <span className="text-[10px] font-mono text-theme-success font-bold">
+                      <span className="text-[11px] font-mono text-theme-success font-bold">
                         {item.metrics}
                       </span>
                     </div>
@@ -976,17 +976,17 @@ export default function Home() {
                       {item.title}
                     </h3>
 
-                    <p className="text-theme-muted text-xs line-clamp-2 leading-relaxed">
+                    <p className="text-theme-muted text-[13px] sm:text-sm line-clamp-2 leading-relaxed">
                       {item.description}
                     </p>
                   </div>
                 </div>
 
-                <div className="pt-2 border-t border-theme-border/40 flex flex-wrap gap-1">
+                <div className="pt-2 border-t border-theme-border/40 flex flex-wrap gap-1.5">
                   {item.deliveredServices?.slice(0, 3).map((srv, sIdx) => (
                     <span
                       key={sIdx}
-                      className="text-[9px] font-mono text-theme-muted px-1.5 py-0.5 rounded bg-theme-card/60 border border-theme-border/40"
+                      className="text-[11px] font-mono text-theme-muted px-2 py-0.5 rounded bg-theme-card/60 border border-theme-border/40"
                     >
                       {srv}
                     </span>
@@ -999,7 +999,7 @@ export default function Home() {
       </section>
 
       {/* INTERACTIVE FAQ ACCORDION SECTION */}
-      <section className="deferred-section relative z-10 max-w-4xl mx-auto px-6 py-12 space-y-8">
+      <section className="deferred-section relative z-10 max-w-4xl mx-auto px-4 sm:px-6 py-10 sm:py-12 space-y-8">
         <div className="text-center space-y-2">
           <span className="text-xs font-mono uppercase tracking-widest text-theme-primary font-semibold flex items-center justify-center gap-1">
             <HelpCircle className="w-3.5 h-3.5" /> Frequently Asked Questions
@@ -1013,12 +1013,12 @@ export default function Home() {
           {faqs.map((faq, idx) => {
             const isOpen = expandedFaq === idx;
             return (
-              <WebliixCard key={idx} variant="panel" className="p-5 border border-theme-border">
+              <WebliixCard key={idx} variant="panel" className="p-4 sm:p-5 border border-theme-border">
                 <button
                   onClick={() => setExpandedFaq(isOpen ? null : idx)}
-                  className="w-full flex items-center justify-between text-left gap-4"
+                  className="w-full flex items-center justify-between text-left gap-4 py-1"
                 >
-                  <h3 className="text-sm font-display font-bold text-theme-text">{faq.q}</h3>
+                  <h3 className="text-sm sm:text-base font-display font-bold text-theme-text">{faq.q}</h3>
                   <ChevronDown className={`w-4 h-4 text-theme-primary shrink-0 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
                 </button>
                 <AnimatePresence>
@@ -1028,7 +1028,7 @@ export default function Home() {
                       animate={{ opacity: 1, height: 'auto' }}
                       exit={{ opacity: 0, height: 0 }}
                       transition={{ duration: 0.2 }}
-                      className="pt-3 border-t border-theme-border/60 mt-3 text-xs text-theme-muted leading-relaxed"
+                      className="pt-3 border-t border-theme-border/60 mt-3 text-[13px] sm:text-sm text-theme-muted leading-relaxed"
                     >
                       {faq.a}
                     </motion.div>
@@ -1041,7 +1041,7 @@ export default function Home() {
       </section>
 
       {/* ECOSYSTEM INTERNAL LINKING DIRECTORY (SEO & DISCOVERY) */}
-      <section className="deferred-section relative z-10 max-w-6xl mx-auto px-6 py-10">
+      <section className="deferred-section relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
         <div className="text-center max-w-xl mx-auto mb-8 space-y-2">
           <span className="text-xs font-mono uppercase tracking-widest text-theme-primary font-semibold">
             Digital Ecosystem
@@ -1049,17 +1049,17 @@ export default function Home() {
           <h2 className="text-2xl sm:text-3xl font-display font-bold text-theme-text">
             Explore All Webliix Solutions &amp; Platforms
           </h2>
-          <p className="text-theme-muted text-xs sm:text-sm">
+          <p className="text-theme-muted text-sm sm:text-base">
             Quickly navigate our core development services, marketing channels, portfolio showcases, and business resources.
           </p>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <WebliixCard variant="panel" className="p-4 space-y-2.5 border border-theme-border/70 hover:border-theme-primary/50 transition-colors">
+          <WebliixCard variant="panel" className="p-4 sm:p-5 space-y-2.5 border border-theme-border/70 hover:border-theme-primary/50 transition-colors">
             <h3 className="text-xs font-mono font-bold text-theme-primary uppercase tracking-wider flex items-center gap-1.5">
               <Code className="w-3.5 h-3.5" /> Web &amp; Applications
             </h3>
-            <ul className="space-y-1.5 text-xs text-theme-muted">
+            <ul className="space-y-1.5 text-[13px] sm:text-xs text-theme-muted">
               <li><Link to="/website-development" className="min-h-[44px] py-2 px-2 -mx-2 rounded-md hover:text-theme-primary hover:bg-theme-primary/10 transition-colors flex items-center justify-between">Website Development <ArrowRight className="w-3 h-3" /></Link></li>
               <li><Link to="/ecommerce-store" className="min-h-[44px] py-2 px-2 -mx-2 rounded-md hover:text-theme-primary hover:bg-theme-primary/10 transition-colors flex items-center justify-between">E-Commerce Stores <ArrowRight className="w-3 h-3" /></Link></li>
               <li><Link to="/web-app-development" className="min-h-[44px] py-2 px-2 -mx-2 rounded-md hover:text-theme-primary hover:bg-theme-primary/10 transition-colors flex items-center justify-between">Custom Web Apps <ArrowRight className="w-3 h-3" /></Link></li>
@@ -1067,11 +1067,11 @@ export default function Home() {
             </ul>
           </WebliixCard>
 
-          <WebliixCard variant="panel" className="p-4 space-y-2.5 border border-theme-border/70 hover:border-theme-primary/50 transition-colors">
+          <WebliixCard variant="panel" className="p-4 sm:p-5 space-y-2.5 border border-theme-border/70 hover:border-theme-primary/50 transition-colors">
             <h3 className="text-xs font-mono font-bold text-theme-primary uppercase tracking-wider flex items-center gap-1.5">
               <Search className="w-3.5 h-3.5" /> Search &amp; Growth
             </h3>
-            <ul className="space-y-1.5 text-xs text-theme-muted">
+            <ul className="space-y-1.5 text-[13px] sm:text-xs text-theme-muted">
               <li><Link to="/seo" className="min-h-[44px] py-2 px-2 -mx-2 rounded-md hover:text-theme-primary hover:bg-theme-primary/10 transition-colors flex items-center justify-between">Local SEO &amp; GMB <ArrowRight className="w-3 h-3" /></Link></li>
               <li><Link to="/paid-advertising" className="min-h-[44px] py-2 px-2 -mx-2 rounded-md hover:text-theme-primary hover:bg-theme-primary/10 transition-colors flex items-center justify-between">Paid Advertising <ArrowRight className="w-3 h-3" /></Link></li>
               <li><Link to="/google-ads" className="min-h-[44px] py-2 px-2 -mx-2 rounded-md hover:text-theme-primary hover:bg-theme-primary/10 transition-colors flex items-center justify-between">Google Ads PPC <ArrowRight className="w-3 h-3" /></Link></li>
@@ -1079,11 +1079,11 @@ export default function Home() {
             </ul>
           </WebliixCard>
 
-          <WebliixCard variant="panel" className="p-4 space-y-2.5 border border-theme-border/70 hover:border-theme-primary/50 transition-colors">
+          <WebliixCard variant="panel" className="p-4 sm:p-5 space-y-2.5 border border-theme-border/70 hover:border-theme-primary/50 transition-colors">
             <h3 className="text-xs font-mono font-bold text-theme-primary uppercase tracking-wider flex items-center gap-1.5">
               <Sparkles className="w-3.5 h-3.5" /> Turnkey &amp; Design
             </h3>
-            <ul className="space-y-1.5 text-xs text-theme-muted">
+            <ul className="space-y-1.5 text-[13px] sm:text-xs text-theme-muted">
               <li><Link to="/launch-kit" className="min-h-[44px] py-2 px-2 -mx-2 rounded-md hover:text-theme-primary hover:bg-theme-primary/10 transition-colors flex items-center justify-between">Webliix LaunchKit <ArrowRight className="w-3 h-3" /></Link></li>
               <li><Link to="/branding-design" className="min-h-[44px] py-2 px-2 -mx-2 rounded-md hover:text-theme-primary hover:bg-theme-primary/10 transition-colors flex items-center justify-between">Branding &amp; UI/UX <ArrowRight className="w-3 h-3" /></Link></li>
               <li><Link to="/website-maintenance" className="min-h-[44px] py-2 px-2 -mx-2 rounded-md hover:text-theme-primary hover:bg-theme-primary/10 transition-colors flex items-center justify-between">Website Maintenance <ArrowRight className="w-3 h-3" /></Link></li>
@@ -1091,11 +1091,11 @@ export default function Home() {
             </ul>
           </WebliixCard>
 
-          <WebliixCard variant="panel" className="p-4 space-y-2.5 border border-theme-border/70 hover:border-theme-primary/50 transition-colors">
+          <WebliixCard variant="panel" className="p-4 sm:p-5 space-y-2.5 border border-theme-border/70 hover:border-theme-primary/50 transition-colors">
             <h3 className="text-xs font-mono font-bold text-theme-primary uppercase tracking-wider flex items-center gap-1.5">
               <Globe className="w-3.5 h-3.5" /> Proof &amp; Company
             </h3>
-            <ul className="space-y-1.5 text-xs text-theme-muted">
+            <ul className="space-y-1.5 text-[13px] sm:text-xs text-theme-muted">
               <li><Link to="/portfolio" className="min-h-[44px] py-2 px-2 -mx-2 rounded-md hover:text-theme-primary hover:bg-theme-primary/10 transition-colors flex items-center justify-between">Portfolio Showcase <ArrowRight className="w-3 h-3" /></Link></li>
               <li><Link to="/feedback" className="min-h-[44px] py-2 px-2 -mx-2 rounded-md hover:text-theme-primary hover:bg-theme-primary/10 transition-colors flex items-center justify-between">Client Feedback &amp; Reviews <ArrowRight className="w-3 h-3" /></Link></li>
               <li><Link to="/blog" className="min-h-[44px] py-2 px-2 -mx-2 rounded-md hover:text-theme-primary hover:bg-theme-primary/10 transition-colors flex items-center justify-between">SEO Knowledge Hub <ArrowRight className="w-3 h-3" /></Link></li>
@@ -1106,8 +1106,8 @@ export default function Home() {
       </section>
 
       {/* FINAL CTA BANNER */}
-      <section className="deferred-section relative z-10 max-w-6xl mx-auto px-6 py-12">
-        <WebliixCard variant="accent" accentColor="primary" className="p-8 sm:p-12 text-center space-y-5 border border-theme-primary/50 shadow-spatial-lg">
+      <section className="deferred-section relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+        <WebliixCard variant="accent" accentColor="primary" className="p-6 sm:p-12 text-center space-y-5 border border-theme-primary/50 shadow-spatial-lg">
           <h2 className="text-2xl sm:text-5xl font-display font-bold text-theme-text max-w-2xl mx-auto leading-tight">
             Ready to Build Your <span className="text-theme-primary font-extrabold">Digital Presence?</span>
           </h2>

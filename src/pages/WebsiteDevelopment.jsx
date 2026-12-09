@@ -233,7 +233,7 @@ export default function WebsiteDevelopment() {
   ];
 
   return (
-    <div className="relative min-h-screen pt-28 pb-20 px-6 max-w-7xl mx-auto space-y-20">
+    <div className="relative min-h-screen pt-24 sm:pt-28 pb-14 sm:pb-20 px-4 sm:px-6 max-w-7xl mx-auto space-y-12 sm:space-y-20">
       <Helmet>
         <title>Custom Website Development Services | Modern Web Design | Webliix</title>
         <meta
@@ -252,12 +252,12 @@ export default function WebsiteDevelopment() {
         <meta property="og:description" content="Responsive business websites, landing pages and custom web platforms built around usability, search visibility and customer enquiries." />
         <meta property="og:url" content="https://webliix.com/website-development" />
         <meta property="og:type" content="website" />
-        <meta property="og:image" content="https://webliix.com/meta-gen/og_image.jpg" />
+        <meta property="og:image" content="https://webliix.com/og-image.jpg" />
         <meta property="og:image:alt" content="Webliix website development services" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="Website Development Services for Businesses | Webliix" />
         <meta name="twitter:description" content="Custom, responsive and SEO-ready website development for businesses in India and international markets." />
-        <meta name="twitter:image" content="https://webliix.com/meta-gen/og_image.jpg" />
+        <meta name="twitter:image" content="https://webliix.com/og-image.jpg" />
 
         {/* JSON-LD Schema */}
         <script type="application/ld+json">
@@ -308,10 +308,10 @@ export default function WebsiteDevelopment() {
       {/* Hero Section */}
       <div className="!mt-4 sm:!mt-6 text-center max-w-3xl mx-auto space-y-4">
 
-        <h1 className="text-4xl sm:text-6xl font-display font-extrabold text-theme-text leading-tight">
+        <h1 className="text-[28px] sm:text-5xl lg:text-6xl font-display font-extrabold text-theme-text leading-tight">
           Custom <span className="text-shimmer">Website Development &amp; Modern Web Design</span> Services
         </h1>
-        <p className="text-theme-muted text-base sm:text-lg leading-relaxed">
+        <p className="text-theme-muted text-[15px] sm:text-lg leading-relaxed">
           Webliix builds custom, responsive websites for businesses, startups and professionals, ranging from business websites and landing pages to React, Next.js and web application development. Each project is structured around usability, mobile experience, search visibility and customer enquiries.
         </p>
 

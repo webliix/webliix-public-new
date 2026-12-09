@@ -5,7 +5,8 @@
 // Connects to Spring Boot backend: /api/v1/public/blogs
 // ─────────────────────────────────────────────────────────────────────────────
 
-import { resolveUrl } from '../config/apiConfig';
+import { resolveUrl, getApiBaseUrl } from '../config/apiConfig';
+import { resolveBlogImageUrl } from '../utils/blogOgMeta';
 export { resolveUrl };
 
 /**
@@ -117,30 +118,31 @@ export function normalizeArticle(article) {
   normalized.commentsCount = typeof normalized.commentsCount === 'number' ? normalized.commentsCount : (Array.isArray(normalized.comments) ? normalized.comments.length : 0);
 
   // URL rewrite to ensure all images and inline links point to Render deployed backend
+  const apiOrigin = getApiBaseUrl();
   if (typeof normalized.featuredImage === 'string') {
-    normalized.featuredImage = normalized.featuredImage.replace(/http:\/\/localhost:(8082|8080|5173)/g, 'https://webliix-crm-backend.onrender.com');
+    normalized.featuredImage = resolveBlogImageUrl(normalized.featuredImage, apiOrigin);
   }
   if (typeof normalized.coverImage === 'string') {
-    normalized.coverImage = normalized.coverImage.replace(/http:\/\/localhost:(8082|8080|5173)/g, 'https://webliix-crm-backend.onrender.com');
+    normalized.coverImage = resolveBlogImageUrl(normalized.coverImage, apiOrigin);
   }
   if (typeof normalized.coverImageUrl === 'string') {
-    normalized.coverImageUrl = normalized.coverImageUrl.replace(/http:\/\/localhost:(8082|8080|5173)/g, 'https://webliix-crm-backend.onrender.com');
+    normalized.coverImageUrl = resolveBlogImageUrl(normalized.coverImageUrl, apiOrigin);
   }
   if (typeof normalized.ogImageUrl === 'string') {
-    normalized.ogImageUrl = normalized.ogImageUrl.replace(/http:\/\/localhost:(8082|8080|5173)/g, 'https://webliix-crm-backend.onrender.com');
+    normalized.ogImageUrl = resolveBlogImageUrl(normalized.ogImageUrl, apiOrigin);
   }
   if (typeof normalized.content === 'string') {
     normalized.content = normalized.content.replace(/http:\/\/localhost:(8082|8080|5173)/g, 'https://webliix-crm-backend.onrender.com');
   }
 
-  // Top image: either preview or graph
-  const previewImage = normalized.coverImageUrl || normalized.coverImage || '';
+  // Top image: prioritize stored cover image from the server
+  const previewImage = normalized.coverImageUrl || normalized.coverImage || normalized.featuredImage || '';
   const graphImage = normalized.ogImageUrl || '';
-  const topImage = previewImage || graphImage || normalized.featuredImage || '';
+  const topImage = previewImage || graphImage || '';
 
   normalized.coverImageUrl = previewImage || topImage;
   normalized.coverImage = previewImage || topImage;
-  normalized.ogImageUrl = graphImage || topImage;
+  normalized.ogImageUrl = previewImage || graphImage || '';
   normalized.featuredImage = normalized.featuredImage || topImage;
 
   // Clean duplicate top image from content body if present (preserving all other body images)

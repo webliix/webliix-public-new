@@ -91,7 +91,7 @@ export default function SpatialThemeControl() {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.96, y: 15 }}
               transition={{ type: 'spring', stiffness: 350, damping: 30 }}
-              className="relative z-10 w-full max-w-4xl max-h-[96vh] sm:max-h-[90vh] overflow-hidden theme-rounded-card glass-spatial border border-theme-primary/50 shadow-[0_25px_90px_rgba(0,0,0,0.7)] p-3.5 sm:p-5 lg:p-6 flex flex-col justify-between space-y-2.5 sm:space-y-3.5 transition-[backdrop-filter,background-color,border-color] duration-300"
+              className="relative z-10 w-full max-w-4xl max-h-[92dvh] sm:max-h-[90vh] overflow-hidden theme-rounded-card glass-spatial border border-theme-primary/50 shadow-[0_25px_90px_rgba(0,0,0,0.7)] p-3.5 sm:p-5 lg:p-6 flex flex-col justify-between space-y-2.5 sm:space-y-3.5 transition-[backdrop-filter,background-color,border-color] duration-300"
               style={{
                 backdropFilter: `blur(var(--glass-blur, ${glassBlur || '12px'}))`,
                 WebkitBackdropFilter: `blur(var(--glass-blur, ${glassBlur || '12px'}))`,
@@ -138,7 +138,7 @@ export default function SpatialThemeControl() {
               </div>
 
               {/* Main Dashboard Grid (2 columns on md+) */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-3.5 flex-1 overflow-hidden">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-3.5 flex-1 overflow-y-auto md:overflow-hidden pr-0.5 md:pr-0">
                 
                 {/* Left Column: Color Themes + Typography */}
                 <div className="space-y-2.5 sm:space-y-3 flex flex-col justify-between">
@@ -368,7 +368,7 @@ export default function SpatialThemeControl() {
       <button
         onClick={() => setIsOpen(!isOpen)}
         onMouseEnter={() => preloadAllFonts && preloadAllFonts()}
-        className="fixed bottom-6 right-6 z-50 floating-action-btn w-12 h-12 theme-rounded-btn glass-spatial border border-theme-primary shadow-spatial text-theme-primary hover:scale-105 active:scale-95 transition-all duration-300 flex items-center justify-center group"
+        className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 floating-action-btn w-11 h-11 sm:w-12 sm:h-12 theme-rounded-btn glass-spatial border border-theme-primary shadow-spatial text-theme-primary hover:scale-105 active:scale-95 transition-all duration-300 flex items-center justify-center group"
         style={{
           backdropFilter: `blur(var(--glass-blur, ${glassBlur || '12px'}))`,
           WebkitBackdropFilter: `blur(var(--glass-blur, ${glassBlur || '12px'}))`

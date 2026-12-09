@@ -280,7 +280,7 @@ export default function PaidAdvertising() {
   };
 
   return (
-    <div className="relative min-h-screen pt-28 pb-20 px-6 max-w-7xl mx-auto space-y-16">
+    <div className="relative min-h-screen pt-24 sm:pt-28 pb-14 sm:pb-20 px-4 sm:px-6 max-w-7xl mx-auto space-y-12 sm:space-y-16">
       <Helmet>
         <title>Paid Advertising &amp; Performance Marketing Agency | Webliix</title>
         <meta
@@ -300,6 +300,12 @@ export default function PaidAdvertising() {
         />
         <meta property="og:type" content="website" />
         <meta property="og:url" content={canonicalUrl} />
+        <meta property="og:image" content="https://webliix.com/og-image.jpg" />
+        <meta property="og:site_name" content="Webliix" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="Paid Advertising Services for Small Businesses | Webliix" />
+        <meta name="twitter:description" content="Transparent Google Ads and Meta Ads management. Separate ad budgets, clear reporting, and no marketing jargon." />
+        <meta name="twitter:image" content="https://webliix.com/og-image.jpg" />
         <script type="application/ld+json">{JSON.stringify(serviceSchema)}</script>
         <script type="application/ld+json">{JSON.stringify(faqSchema)}</script>
       </Helmet>
@@ -310,11 +316,11 @@ export default function PaidAdvertising() {
       {/* Hero Section */}
       <section className="!mt-4 sm:!mt-6 text-center max-w-3xl mx-auto space-y-6">
 
-        <h1 className="text-4xl sm:text-5xl lg:text-6xl font-display font-extrabold text-theme-text leading-[1.15]">
+        <h1 className="text-[28px] sm:text-5xl lg:text-6xl font-display font-extrabold text-theme-text leading-[1.15]">
           Paid Advertising &amp; Performance Marketing: <span className="text-shimmer">Google, Meta &amp; Social Ads</span>
         </h1>
 
-        <p className="text-base sm:text-lg text-theme-muted leading-relaxed max-w-2xl mx-auto">
+        <p className="text-[15px] sm:text-lg text-theme-muted leading-relaxed max-w-2xl mx-auto">
           Webliix helps small businesses plan, launch and manage Google, Facebook and Instagram advertising campaigns with transparent pricing, controlled budgets and clear reporting.
         </p>
 

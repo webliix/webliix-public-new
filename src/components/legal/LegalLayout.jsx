@@ -59,11 +59,21 @@ export default function LegalLayout({
   };
 
   return (
-    <div className="relative min-h-screen pt-28 pb-20 px-6 max-w-7xl mx-auto space-y-10">
+    <div className="relative min-h-screen pt-24 sm:pt-28 pb-14 sm:pb-20 px-4 sm:px-6 max-w-7xl mx-auto space-y-8 sm:space-y-10">
       <Helmet>
         <title>{seoTitle || `${title} | ${siteConfig.brand.name}`}</title>
         <meta name="description" content={seoDescription || subtitle} />
         <link rel="canonical" href={`https://webliix.com${canonicalPath}`} />
+        <meta property="og:title" content={seoTitle || `${title} | ${siteConfig.brand.name}`} />
+        <meta property="og:description" content={seoDescription || subtitle} />
+        <meta property="og:url" content={`https://webliix.com${canonicalPath}`} />
+        <meta property="og:type" content="website" />
+        <meta property="og:image" content="https://webliix.com/og-image.jpg" />
+        <meta property="og:site_name" content="Webliix" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content={seoTitle || `${title} | ${siteConfig.brand.name}`} />
+        <meta name="twitter:description" content={seoDescription || subtitle} />
+        <meta name="twitter:image" content="https://webliix.com/og-image.jpg" />
         <script type="application/ld+json">
           {JSON.stringify({
             "@context": "https://schema.org",
@@ -89,7 +99,7 @@ export default function LegalLayout({
           <WebliixIcon icon={ShieldCheck} variant="inline" size="xs" color="primary" />
           {categoryTag} • Last Updated: {lastUpdated}
         </span>
-        <h1 className="text-3xl sm:text-5xl font-display font-extrabold text-theme-text leading-tight">
+        <h1 className="text-[28px] sm:text-4xl lg:text-5xl font-display font-extrabold text-theme-text leading-tight">
           {title}
         </h1>
         {subtitle && (

@@ -202,12 +202,19 @@ export default function Breadcrumbs({ customCrumbs, className = '' }) {
                 itemProp="itemListElement"
                 itemScope
                 itemType="https://schema.org/ListItem"
-                className="inline-flex items-center gap-1.5 sm:gap-2 shrink-0"
+                className={
+                  isLast
+                    ? 'inline-flex items-start gap-1.5 sm:gap-2 min-w-0 max-w-full'
+                    : 'inline-flex items-center gap-1.5 sm:gap-2 shrink-0'
+                }
               >
                 <meta itemProp="position" content={String(index + 1)} />
 
                 {index > 0 && (
-                  <span aria-hidden="true" className="opacity-45 text-theme-muted font-mono select-none px-0.5">
+                  <span
+                    aria-hidden="true"
+                    className="opacity-45 text-theme-muted font-mono select-none px-0.5 shrink-0"
+                  >
                     &gt;
                   </span>
                 )}
@@ -218,10 +225,10 @@ export default function Breadcrumbs({ customCrumbs, className = '' }) {
                     <span
                       itemProp="name"
                       aria-current="page"
-                      className="text-theme-text font-semibold flex items-center gap-1.5 tracking-tight"
+                      className="text-theme-text font-semibold inline-flex items-start gap-1.5 tracking-tight min-w-0 max-w-full whitespace-normal break-words"
                     >
-                      <span className="w-1.5 h-1.5 rounded-full bg-theme-primary shrink-0 animate-pulse" />
-                      <span>{crumb.label}</span>
+                      <span className="w-1.5 h-1.5 rounded-full bg-theme-primary shrink-0 animate-pulse mt-1.5" />
+                      <span className="min-w-0 break-words leading-snug">{crumb.label}</span>
                     </span>
                   </>
                 ) : (

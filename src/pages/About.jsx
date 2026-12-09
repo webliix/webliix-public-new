@@ -114,13 +114,23 @@ export default function About() {
   ];
 
   return (
-    <div className="relative min-h-screen pt-28 pb-20 px-6 max-w-7xl mx-auto space-y-16">
+    <div className="relative min-h-screen pt-24 sm:pt-28 pb-14 sm:pb-20 px-4 sm:px-6 max-w-7xl mx-auto space-y-12 sm:space-y-16">
       <Helmet>
         <title>About Webliix | Digital Agency, Engineering Team &amp; Company Vision</title>
         <meta name="description" content="Discover Webliix, an MSME-registered digital agency founded by Himanshu Sharma and Abdul Latif. Learn about our engineering principles, enterprise tech stack, and client-first mission." />
         <meta name="keywords" content="about Webliix, Webliix founders, Himanshu Sharma, Abdul Latif, digital agency India, website development agency, web development company Bihar NCR" />
         <meta name="robots" content="index, follow, max-image-preview:large" />
         <link rel="canonical" href="https://webliix.com/about" />
+        <meta property="og:title" content="About Webliix | Digital Agency, Engineering Team &amp; Company Vision" />
+        <meta property="og:description" content="Discover Webliix, an MSME-registered digital agency founded by Himanshu Sharma and Abdul Latif. Learn about our engineering principles, enterprise tech stack, and client-first mission." />
+        <meta property="og:url" content="https://webliix.com/about" />
+        <meta property="og:type" content="website" />
+        <meta property="og:image" content="https://webliix.com/og-image.jpg" />
+        <meta property="og:site_name" content="Webliix" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="About Webliix | Digital Agency, Engineering Team &amp; Company Vision" />
+        <meta name="twitter:description" content="Discover Webliix, an MSME-registered digital agency founded by Himanshu Sharma and Abdul Latif." />
+        <meta name="twitter:image" content="https://webliix.com/og-image.jpg" />
         <script type="application/ld+json">
           {JSON.stringify({
             "@context": "https://schema.org",
@@ -164,10 +174,10 @@ export default function About() {
       {/* Header */}
       <div className="!mt-4 sm:!mt-6 text-center max-w-3xl mx-auto space-y-4">
 
-        <h1 className="text-4xl sm:text-6xl font-display font-extrabold text-theme-text leading-tight">
+        <h1 className="text-[28px] sm:text-5xl lg:text-6xl font-display font-extrabold text-theme-text leading-tight">
           About Webliix: <span className="text-shimmer">Digital Agency &amp; Software Engineering Team</span>
         </h1>
-        <p className="text-theme-muted text-base sm:text-lg leading-relaxed">
+        <p className="text-theme-muted text-[15px] sm:text-lg leading-relaxed">
           A modern digital growth agency built by founders who believe every business, regardless of size, deserves fast web engineering, memorable branding, and high search rankings.
         </p>
       </div>

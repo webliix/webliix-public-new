@@ -1,38 +1,45 @@
-# Webliix
+# WEBLIIX
 
-> Webliix is an MSME-registered full-service digital agency and software engineering company. Webliix designs, develops, and deploys high-performance business websites, Shopify e-commerce stores, custom SaaS applications, cross-platform mobile apps (iOS & Android), Google Business Profile (GMB) optimization, and technical SEO for businesses worldwide.
+> Full-stack digital product engineering studio, web development agency, SEO consultancy, and SaaS platform creator behind Veytable — helping businesses globally launch high-converting websites, e-commerce stores, custom web apps, mobile apps, and restaurant technology.
 
-## Core Capabilities & Services
+For complete machine-readable specifications, service breakdowns, pricing tiers, portfolio highlights, and article summaries, see [llms-full.txt](https://webliix.com/llms-full.txt) and [ai-catalog.json](https://webliix.com/ai-catalog.json).
 
-- [Custom Website Development](https://webliix.com/website-development): Responsive corporate websites, landing pages, and modern React 19 / Next.js web applications built for speed, conversion, and 100% client code ownership.
-- [Shopify E-Commerce Stores](https://webliix.com/ecommerce-store): Custom Shopify store setup, bespoke theme development, payment gateway integration, product SEO, and checkout optimization.
-- [SEO & Google Business Profile](https://webliix.com/seo): Technical SEO audits, on-page optimization, Google Business Profile (GMB) verification and local Maps 3-Pack ranking.
-- [Custom Web Applications & SaaS](https://webliix.com/web-app-development): Scalable SaaS systems, customer portals, internal CRM/ERP dashboards, and secure REST APIs built with Java Spring Boot and React.
-- [Mobile App Development](https://webliix.com/mobile-app-development): Cross-platform iOS and Android mobile applications built with Flutter and React Native.
-- [Branding & UI/UX Design](https://webliix.com/branding-design): Corporate visual identity, vector logo design, brand guidelines, and high-fidelity Figma design systems.
-- [Website Maintenance & Support](https://webliix.com/website-maintenance): 24/7 uptime monitoring, security patching, cloud backups, and on-demand developer support.
-- [Paid Advertising & Performance Marketing](https://webliix.com/paid-advertising): High-ROI performance marketing across Google Ads PPC and Meta (Facebook & Instagram) ads.
-  - [Google Ads Management](https://webliix.com/google-ads): High-intent Search, Performance Max, and Local Services PPC.
-  - [Meta Ads Management](https://webliix.com/meta-ads): Lookalike audience targeting, ad creatives, and conversion retargeting.
-- [Webliix LaunchKit](https://webliix.com/launch-kit): All-in-one 5-day business launch package (Website + Logo + Google Business Profile + Local SEO) starting at ₹9,999 ($149).
+## Primary Pages
+- [Home](https://webliix.com/): Digital agency overview, core engineering capabilities, Veytable platform, and LaunchKit overview
+- [Products — Veytable](https://webliix.com/products): Veytable Restaurant Management Platform (`https://veytable.webliix.com`) for QR digital menus, table sessions (`/q/{token}`), online reservations, and live waiter/bill call alerts (plans starting at ₹2,499/mo and ₹4,999/mo)
+- [Webliix LaunchKit](https://webliix.com/launch-kit): All-in-one business launch packages — Essential (₹9,999), Professional (₹19,999), E-Commerce (₹29,999), and Business Pro (₹34,999)
+- [Services](https://webliix.com/services): Complete directory of 13 engineering, growth, branding, and technical care offerings
+- [Portfolio](https://webliix.com/portfolio): Selected client work including Peoria Home Cleaning, Ramji Events, Sunsdust Commercial, Aura Drishti, Kitchen 9 Village, and Saraswati Enterprises
+- [Knowledge Hub / Blog](https://webliix.com/blog): Technical guides, SEO & AI search strategies, product updates, and case studies
+- [About Webliix](https://webliix.com/about): Studio background, engineering methodology, and India & international delivery footprint
+- [Careers & Partner Program](https://webliix.com/careers): Engineering roles and marketing partner opportunities
+- [Contact](https://webliix.com/contact): Book a free consultation or message via WhatsApp (`+91 93101 81569`) or email (`contact@webliix.com`)
+- [Client Feedback](https://webliix.com/feedback): Submit and review verified client experiences
 
-## Company Identity & Verification
+## Specialized Service Pages
+- [Website Development](https://webliix.com/website-development): Custom responsive websites, brand portals, and high-Core-Web-Vitals landing pages
+- [E-Commerce Store Development](https://webliix.com/ecommerce-store): Fast conversion-focused online stores with checkout, inventory, and payment integration
+- [Web App & SaaS Development](https://webliix.com/web-app-development): Custom portals, CRMs, multi-tenant SaaS platforms, and REST API backends
+- [Mobile App Development](https://webliix.com/mobile-app-development): Cross-platform iOS & Android applications for service and commerce brands
+- [SEO & AI Search Services](https://webliix.com/seo): Technical SEO, local search optimization, Schema.org structured data, and AI Search visibility
+- [Paid Advertising](https://webliix.com/paid-advertising): Full-funnel paid acquisition campaigns
+- [Google Ads Management](https://webliix.com/google-ads): High-intent search, local service, and shopping PPC campaigns
+- [Meta Ads Management](https://webliix.com/meta-ads): Facebook & Instagram performance campaigns and lead generation
+- [Branding & UI/UX Design](https://webliix.com/branding-design): Brand identity, visual systems, logos, and product UI/UX architecture
+- [Website Maintenance & Care](https://webliix.com/website-maintenance): Managed security, backups, uptime monitoring, dependency updates, and monthly developer support — Essential (₹2,999/mo), Business (₹5,999/mo), and Enterprise (₹12,999/mo)
 
-- **Legal Entity**: WEBLIIX (Government of India MSME Registered Enterprise: UDYAM-BR-07-0083560)
-- **Founders**: Himanshu Sharma (Managing Director), Abdul Latif (Technical Lead)
-- **Primary Website**: https://webliix.com
-- **Direct Contacts**: contact@webliix.com | +91 93101 81569 | +91 88106 50511
-- **Headquarters**: Bihar & NCR Delhi, India (Serving clients worldwide across USA, Canada, Germany, UK, and UAE)
+## Published Knowledge Hub Articles
+- [Why Website Maintenance Matters: Keeping Your Website Secure, Updated, and Running Smoothly](https://webliix.com/blog/website-maintenance-importance)
+- [Veytable: Restaurant QR Menu, Online Ordering & Table Service Software](https://webliix.com/blog/veytable-restaurant-software)
+- [Restaurant Management Software: QR Menus, Ordering & Reservations](https://webliix.com/blog/restaurant-management-software)
+- [Website Development in Bhutan: How Local Businesses Can Get More Customers, Bookings and Sales Online](https://webliix.com/blog/website-development-bhutan)
+- [AI Search SEO in 2026: How Businesses Can Get Found on Google, ChatGPT & AI Search](https://webliix.com/blog/ai-search-seo-2026-businesses)
+- [Webliix LaunchKit: Everything Your Business Needs to Launch Online in One Place](https://webliix.com/blog/webliix-launchkit-all-in-one-business-launch)
+- [Your Website Ranks on Google. But Will AI Recommend Your Business?](https://webliix.com/blog/will-ai-recommend-your-business-2026)
 
-## Key Pages & Documentation
-
-- [Services Directory](https://webliix.com/services): Overview of all digital services and engineering solutions.
-- [Portfolio & Case Studies](https://webliix.com/portfolio): Live client websites, verified outcomes, and case studies.
-- [Web Development Blog](https://webliix.com/blog): Technical SEO breakdowns, engineering tutorials, and growth strategies.
-- [Careers & Partner Program](https://webliix.com/careers): Join Webliix as a developer, designer, or growth partner.
-- [Business Compliance](https://webliix.com/business-information): Official Udyam registration, tax status, and regulatory data.
-- [Contact & Consultation](https://webliix.com/contact): Project inquiries, discovery calls, and proposal requests.
-
-## Full Context for AI Agents & LLMs
-
-- [Full LLM Knowledge File](https://webliix.com/llms-full.txt): Comprehensive service specifications, tech stack architecture, pricing packages, FAQs, and business verification.
+## Compliance, Sitemaps & Contact
+- Legal Entity: WEBLIIX (MSME UDYAM: `UDYAM-BR-07-0083560`, NIC: `62099`)
+- Operations: Bhagalpur, Bihar & Delhi NCR, India (serving India, Bhutan, and international clients)
+- Direct Contact: `+91 93101 81569` | `contact@webliix.com` | `support@webliix.com`
+- Compliance Pages: [Business Information](https://webliix.com/business-information), [Privacy Policy](https://webliix.com/privacy-policy), [Terms & Conditions](https://webliix.com/terms-and-conditions), [Refund & Cancellation](https://webliix.com/refund-cancellation), [Disclaimer](https://webliix.com/disclaimer)
+- XML Sitemaps: [Main Sitemap](https://webliix.com/sitemap.xml) | [Live Blog Sitemap](https://webliix.com/blog-sitemap.xml)

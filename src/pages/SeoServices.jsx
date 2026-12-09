@@ -188,7 +188,7 @@ export default function SeoServices() {
   ];
 
   return (
-    <div className="relative min-h-screen pt-28 pb-20 px-6 max-w-7xl mx-auto space-y-16">
+    <div className="relative min-h-screen pt-24 sm:pt-28 pb-14 sm:pb-20 px-4 sm:px-6 max-w-7xl mx-auto space-y-12 sm:space-y-16">
       <Helmet>
         <title>SEO Services &amp; Google Business Profile Optimization | {siteConfig.brand.name}</title>
         <meta
@@ -205,6 +205,12 @@ export default function SeoServices() {
         <meta property="og:description" content="Rank higher on Google and dominate local Google Maps search with transparent, white-hat SEO modules." />
         <meta property="og:url" content="https://webliix.com/seo" />
         <meta property="og:type" content="website" />
+        <meta property="og:image" content="https://webliix.com/og-image.jpg" />
+        <meta property="og:site_name" content="Webliix" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content={`SEO Services & Google My Business (GMB) Optimization | ${siteConfig.brand.name}`} />
+        <meta name="twitter:description" content="Rank higher on Google and dominate local Google Maps search with transparent, white-hat SEO modules." />
+        <meta name="twitter:image" content="https://webliix.com/og-image.jpg" />
         <script type="application/ld+json">
           {JSON.stringify({
             "@context": "https://schema.org",
@@ -265,11 +271,11 @@ export default function SeoServices() {
       {/* Hero Header */}
       <div className="!mt-4 sm:!mt-6 text-center max-w-3xl mx-auto space-y-4">
 
-        <h1 className="text-4xl sm:text-6xl font-display font-extrabold text-theme-text leading-tight">
+        <h1 className="text-[28px] sm:text-5xl lg:text-6xl font-display font-extrabold text-theme-text leading-tight">
           Search Engine Optimization (SEO) &amp; <span className="text-shimmer">Google Business Profile Growth</span>
         </h1>
 
-        <p className="text-theme-muted text-base sm:text-lg leading-relaxed max-w-2xl mx-auto">
+        <p className="text-theme-muted text-[15px] sm:text-lg leading-relaxed max-w-2xl mx-auto">
           Rank higher on Google, dominate local Google Maps searches, and get more customer calls and website visitors with transparent, white-hat SEO modules.
         </p>
 

@@ -47,9 +47,9 @@ const VARIANTS = {
 VARIANTS.secondary = VARIANTS.ghost;
 
 const SIZES = {
-  sm: 'min-h-[36px] sm:min-h-9 px-3.5 py-1.5 text-xs',
-  md: 'min-h-[42px] sm:min-h-11 px-5 py-2.5 text-xs sm:text-sm',
-  lg: 'min-h-[48px] sm:min-h-[52px] px-6 sm:px-7 py-3 text-sm sm:text-base',
+  sm: 'min-h-[40px] sm:min-h-9 px-3.5 py-2 sm:py-1.5 text-xs',
+  md: 'min-h-[44px] sm:min-h-11 px-4 sm:px-5 py-2.5 text-[13px] sm:text-sm',
+  lg: 'min-h-[48px] sm:min-h-[52px] px-5 sm:px-7 py-3 text-sm sm:text-base',
 };
 
 const GAPS = {
@@ -126,7 +126,8 @@ const WebliixButton = forwardRef(function WebliixButton(
         'font-semibold',
         'tracking-wide',
         'select-none',
-        'whitespace-nowrap',
+        'whitespace-normal sm:whitespace-nowrap text-center',
+        'max-w-full',
         'cursor-pointer',
         'touch-manipulation',
         '-webkit-tap-highlight-color-transparent',

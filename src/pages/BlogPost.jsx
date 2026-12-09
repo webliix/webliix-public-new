@@ -43,6 +43,13 @@ import {
   addComment,
   stripDuplicateCoverImages
 } from '../services/blogService';
+import { getApiBaseUrl } from '../config/apiConfig';
+import {
+  resolveBlogImageUrl,
+  toOgShareImageUrl,
+  detectImageMimeType,
+  DEFAULT_OG_IMAGE
+} from '../utils/blogOgMeta';
 import { useAudio } from '../context/AudioContext';
 
 function CommentNode({ comment, onReply, depth = 0 }) {
@@ -387,7 +394,7 @@ export default function BlogPost() {
 
   if (loading) {
     return (
-      <div className="min-h-screen pt-28 pb-20 px-4 sm:px-6 max-w-4xl mx-auto space-y-8 animate-pulse">
+      <div className="min-h-screen pt-24 sm:pt-28 pb-16 sm:pb-20 px-4 sm:px-6 max-w-4xl mx-auto space-y-6 sm:space-y-8 animate-pulse">
         <div className="h-6 w-36 bg-theme-border/60 rounded-full" />
         <div className="h-12 w-3/4 bg-theme-border/80 rounded-xl" />
         <div className="h-4 w-1/2 bg-theme-border/40 rounded" />
@@ -422,11 +429,14 @@ export default function BlogPost() {
     );
   }
 
-  // Resolve single top image: either preview or graph
-  const topImage = post.coverImageUrl || post.ogImageUrl || null;
-  const ogImageUrl = topImage
-    ? (topImage.startsWith('http') ? topImage : `https://webliix.com${topImage.startsWith('/') ? '' : '/'}${topImage}`)
-    : 'https://webliix.com/og-image.jpg';
+  // Resolve stored cover image from the server for both hero display and OG/Twitter sharing
+  const rawTopImage =
+    post.coverImageUrl || post.coverImage || post.featuredImage || post.ogImageUrl || null;
+  const topImage = rawTopImage
+    ? resolveBlogImageUrl(rawTopImage, getApiBaseUrl())
+    : null;
+  const ogImageUrl = topImage ? toOgShareImageUrl(topImage) : DEFAULT_OG_IMAGE;
+  const ogImageType = detectImageMimeType(ogImageUrl);
   const canonicalUrl = post.canonicalUrl || `https://webliix.com/blog/${post.slug || post.id}`;
 
   // Clean duplicate top image from content body if present (preserving all other body images)
@@ -562,7 +572,7 @@ export default function BlogPost() {
   };
 
   return (
-    <div className="relative min-h-screen pt-28 pb-20 px-6 max-w-7xl mx-auto space-y-8">
+    <div className="relative min-h-screen pt-24 sm:pt-28 pb-14 sm:pb-20 px-4 sm:px-6 max-w-7xl mx-auto space-y-6 sm:space-y-8">
       {/* Reading Progress Indicator */}
       <ReadingProgressBar />
       <Helmet>
@@ -581,6 +591,7 @@ export default function BlogPost() {
         <meta property="og:description" content={post.seoDescription || post.summary} />
         <meta property="og:image" content={ogImageUrl} />
         <meta property="og:image:secure_url" content={ogImageUrl} />
+        <meta property="og:image:type" content={ogImageType} />
         <meta property="og:image:alt" content={post.coverImageAlt || post.title} />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
@@ -666,7 +677,7 @@ export default function BlogPost() {
           </button>
         </div>
 
-        <h1 className="text-3xl sm:text-5xl font-display font-extrabold text-theme-text leading-tight">
+        <h1 className="text-[26px] sm:text-4xl lg:text-5xl font-display font-extrabold text-theme-text leading-tight">
           {post.title}
         </h1>
 

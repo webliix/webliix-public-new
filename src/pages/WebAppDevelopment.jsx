@@ -210,7 +210,7 @@ export default function WebAppDevelopment() {
   ];
 
   return (
-    <div className="relative min-h-screen pt-28 pb-20 px-6 max-w-7xl mx-auto space-y-20">
+    <div className="relative min-h-screen pt-24 sm:pt-28 pb-14 sm:pb-20 px-4 sm:px-6 max-w-7xl mx-auto space-y-12 sm:space-y-20">
       <Helmet>
         <title>Custom Web Application & SaaS Development Company | Webliix</title>
         <meta
@@ -229,6 +229,12 @@ export default function WebAppDevelopment() {
         <meta property="og:description" content="Build custom web applications, SaaS products, CRM/ERP systems, portals, dashboards and business software with Webliix." />
         <meta property="og:url" content="https://webliix.com/web-app-development" />
         <meta property="og:type" content="website" />
+        <meta property="og:image" content="https://webliix.com/og-image.jpg" />
+        <meta property="og:site_name" content="Webliix" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="Custom Web Application & SaaS Development Services | Webliix" />
+        <meta name="twitter:description" content="Build custom web applications, SaaS products, CRM/ERP systems, portals, dashboards and business software with Webliix." />
+        <meta name="twitter:image" content="https://webliix.com/og-image.jpg" />
 
         {/* JSON-LD Schema */}
         <script type="application/ld+json">
@@ -253,10 +259,10 @@ export default function WebAppDevelopment() {
       {/* Hero Section */}
       <div className="!mt-4 sm:!mt-6 text-center max-w-3xl mx-auto space-y-4">
 
-        <h1 className="text-4xl sm:text-6xl font-display font-extrabold text-theme-text leading-tight">
+        <h1 className="text-[28px] sm:text-5xl lg:text-6xl font-display font-extrabold text-theme-text leading-tight">
           Custom <span className="text-shimmer">Web Application &amp; Scalable SaaS</span> Development Services
         </h1>
-        <p className="text-theme-muted text-base sm:text-lg leading-relaxed">
+        <p className="text-theme-muted text-[15px] sm:text-lg leading-relaxed">
           Transform your complex business workflows into scalable, cloud-ready software platforms. We build high-throughput backends, stateful React dashboards, and robust multi-tenant SaaS products.
         </p>
 

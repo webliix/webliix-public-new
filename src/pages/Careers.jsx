@@ -277,7 +277,7 @@ export default function Careers() {
   ];
 
   return (
-    <div className="relative min-h-screen pt-28 pb-20 px-6 max-w-7xl mx-auto space-y-20">
+    <div className="relative min-h-screen pt-24 sm:pt-28 pb-14 sm:pb-20 px-4 sm:px-6 max-w-7xl mx-auto space-y-12 sm:space-y-20">
       <Helmet>
         <title>Careers &amp; Agency Partner Program | Join Webliix</title>
         <meta
@@ -290,6 +290,12 @@ export default function Careers() {
         <meta property="og:description" content="Join our web development, SEO, and strategic partner teams. Remote-first culture and high-impact projects." />
         <meta property="og:url" content="https://webliix.com/careers" />
         <meta property="og:type" content="website" />
+        <meta property="og:image" content="https://webliix.com/og-image.jpg" />
+        <meta property="og:site_name" content="Webliix" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content={`Careers & Growth Partner Program | ${siteConfig.brand.name}`} />
+        <meta name="twitter:description" content="Join our web development, SEO, and strategic partner teams. Remote-first culture and high-impact projects." />
+        <meta name="twitter:image" content="https://webliix.com/og-image.jpg" />
         <script type="application/ld+json">
           {JSON.stringify({
             "@context": "https://schema.org",
@@ -314,10 +320,10 @@ export default function Careers() {
       {/* Hero Header */}
       <div className="!mt-4 sm:!mt-6 text-center max-w-3xl mx-auto space-y-4">
 
-        <h1 className="text-4xl sm:text-6xl font-display font-extrabold text-theme-text leading-tight">
+        <h1 className="text-[28px] sm:text-5xl lg:text-6xl font-display font-extrabold text-theme-text leading-tight">
           Careers &amp; Agency Growth Partner Program at <span className="text-shimmer">Webliix</span>
         </h1>
-        <p className="text-theme-muted text-base sm:text-lg leading-relaxed">
+        <p className="text-theme-muted text-[15px] sm:text-lg leading-relaxed">
           Join an agile engineering and design collective. Whether you want to craft high-performance code, design spatial interfaces, or collaborate as a strategic growth partner, thrive with us.
         </p>
 

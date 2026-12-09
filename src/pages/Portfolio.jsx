@@ -228,6 +228,12 @@ export default function Portfolio() {
         <meta property="og:description" content="Explore custom business websites, Shopify stores, and SEO projects delivering verified growth." />
         <meta property="og:url" content="https://webliix.com/portfolio" />
         <meta property="og:type" content="website" />
+        <meta property="og:image" content="https://webliix.com/og-image.jpg" />
+        <meta property="og:site_name" content="Webliix" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="Our Work | Website, Branding & Marketing Projects | Webliix" />
+        <meta name="twitter:description" content="Explore custom business websites, Shopify stores, and SEO projects delivering verified growth." />
+        <meta name="twitter:image" content="https://webliix.com/og-image.jpg" />
         <script type="application/ld+json">
           {JSON.stringify({
             "@context": "https://schema.org",
@@ -264,10 +270,10 @@ export default function Portfolio() {
           REDESIGNED HERO SECTION (Zero Text Gradients, Theme Cohesive)
           ═══════════════════════════════════════════════════════════════ */}
       <div className="relative text-center max-w-3xl mx-auto space-y-4 pt-2">
-        <h1 className="text-3xl sm:text-5xl lg:text-6xl font-display font-extrabold text-theme-text leading-[1.15] tracking-tight">
+        <h1 className="text-[28px] sm:text-5xl lg:text-6xl font-display font-extrabold text-theme-text leading-[1.15] tracking-tight">
           Selected Client Work &amp; <span className="text-theme-primary">Digital Case Studies</span>
         </h1>
-        <p className="text-theme-muted text-sm sm:text-base md:text-lg leading-relaxed max-w-2xl mx-auto">
+        <p className="text-theme-muted text-[15px] sm:text-base md:text-lg leading-relaxed max-w-2xl mx-auto">
           Explore high-converting business websites, custom software, and Shopify e-commerce platforms engineered by{' '}
           <span className="font-bold text-theme-primary">Webliix</span> to turn visitors into paying customers.
         </p>

@@ -115,7 +115,7 @@ export default function Services() {
   };
 
   return (
-    <div className="relative min-h-screen pt-28 pb-20 px-6 max-w-7xl mx-auto space-y-16">
+    <div className="relative min-h-screen pt-24 sm:pt-28 pb-14 sm:pb-20 px-4 sm:px-6 max-w-7xl mx-auto space-y-12 sm:space-y-16">
 
       <Helmet>
         <title>Web Design, SEO &amp; Custom Software Services | {siteConfig.brand.name}</title>
@@ -136,6 +136,17 @@ export default function Services() {
           rel="canonical"
           href="https://webliix.com/services"
         />
+
+        <meta property="og:title" content={`Web Design, SEO & Custom Software Services | ${siteConfig.brand.name}`} />
+        <meta property="og:description" content="Explore Webliix digital agency services: custom website development, Shopify eCommerce, Google SEO & GMB, paid ads, UI/UX branding, and enterprise software solutions." />
+        <meta property="og:url" content="https://webliix.com/services" />
+        <meta property="og:type" content="website" />
+        <meta property="og:image" content="https://webliix.com/og-image.jpg" />
+        <meta property="og:site_name" content="Webliix" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content={`Web Design, SEO & Custom Software Services | ${siteConfig.brand.name}`} />
+        <meta name="twitter:description" content="Explore Webliix digital agency services: custom website development, Shopify eCommerce, Google SEO & GMB, paid ads, UI/UX branding, and enterprise software solutions." />
+        <meta name="twitter:image" content="https://webliix.com/og-image.jpg" />
 
         <script type="application/ld+json">
           {JSON.stringify({
@@ -160,11 +171,11 @@ export default function Services() {
       {/* Hero */}
       <section className="!mt-4 sm:!mt-6 text-center max-w-4xl mx-auto space-y-5">
 
-        <h1 className="text-4xl sm:text-6xl font-display font-extrabold text-theme-text leading-tight">
+        <h1 className="text-[28px] sm:text-5xl lg:text-6xl font-display font-extrabold text-theme-text leading-tight">
           Web Design, SEO & Custom Software Development Services
         </h1>
 
-        <p className="text-theme-muted text-base sm:text-lg leading-relaxed">
+        <p className="text-theme-muted text-[15px] sm:text-lg leading-relaxed">
           Webliix provides website design and development, e-commerce,
           search engine optimization, Google Business Profile services,
           digital marketing, branding, UI/UX design and custom software

@@ -89,7 +89,7 @@ export default function Contact() {
   };
 
   return (
-    <div className="relative min-h-screen pt-28 pb-20 px-6 max-w-7xl mx-auto space-y-12">
+    <div className="relative min-h-screen pt-24 sm:pt-28 pb-14 sm:pb-20 px-4 sm:px-6 max-w-7xl mx-auto space-y-10 sm:space-y-12">
       <Helmet>
         <title>Contact Webliix | Book a Free Website &amp; SEO Consultation</title>
         <meta name="description" content="Connect with Webliix digital engineers. Request a free quote, discuss project scope, or schedule a strategy call for website development, Shopify stores, or Google SEO." />
@@ -99,6 +99,12 @@ export default function Contact() {
         <meta property="og:description" content="Connect with Webliix engineers to build high-converting websites, local SEO engines, or custom software platforms." />
         <meta property="og:url" content="https://webliix.com/contact" />
         <meta property="og:type" content="website" />
+        <meta property="og:image" content="https://webliix.com/og-image.jpg" />
+        <meta property="og:site_name" content="Webliix" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content={`Contact Us | Free Website & SEO Consultation | ${siteConfig.brand.name}`} />
+        <meta name="twitter:description" content="Connect with Webliix engineers to build high-converting websites, local SEO engines, or custom software platforms." />
+        <meta name="twitter:image" content="https://webliix.com/og-image.jpg" />
         <script type="application/ld+json">
           {JSON.stringify({
             "@context": "https://schema.org",
@@ -136,18 +142,18 @@ export default function Contact() {
       {/* Header */}
       <div className="!mt-4 sm:!mt-6 text-center max-w-3xl mx-auto space-y-4">
 
-        <h1 className="text-4xl sm:text-6xl font-display font-extrabold text-theme-text">
+        <h1 className="text-[28px] sm:text-5xl lg:text-6xl font-display font-extrabold text-theme-text leading-tight">
           Contact Webliix: <span className="text-shimmer">Book Your Free Project Consultation</span>
         </h1>
-        <p className="text-theme-muted text-base sm:text-lg">
+        <p className="text-theme-muted text-[15px] sm:text-lg">
           Connect with Webliix engineers to build high-converting business websites, Shopify stores, local SEO engines, or custom software platforms.
         </p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8 items-start">
         {/* Contact Details & Social Channels */}
         <div className="space-y-6">
-          <GlassCard className="p-8 space-y-6 border border-theme-border">
+          <GlassCard className="p-5 sm:p-8 space-y-6 border border-theme-border">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-theme-border/60 pb-3">
               <div>
                 <h3 className="text-xl font-display font-bold text-theme-text">Direct Channels</h3>
@@ -159,25 +165,25 @@ export default function Contact() {
             </div>
 
             <div className="space-y-4 text-sm text-theme-text">
-              <a href={`tel:${siteConfig.brand.contactPhone.replace(/\s+/g, '')}`} className="flex items-center gap-4 p-4 theme-rounded-card glass-spatial border border-theme-border/60 hover:border-theme-primary transition group">
-                <WebliixIcon icon={Phone} variant="badge" size="md" className="group-hover:scale-110" />
-                <div>
+              <a href={`tel:${siteConfig.brand.contactPhone.replace(/\s+/g, '')}`} className="flex items-center gap-3.5 sm:gap-4 p-3.5 sm:p-4 theme-rounded-card glass-spatial border border-theme-border/60 hover:border-theme-primary transition group">
+                <WebliixIcon icon={Phone} variant="badge" size="md" className="group-hover:scale-110 shrink-0" />
+                <div className="min-w-0">
                   <span className="text-xs text-theme-muted block">Call Direct / WhatsApp</span>
-                  <span className="font-mono font-bold text-base">{siteConfig.brand.contactPhone}</span>
+                  <span className="font-mono font-bold text-sm sm:text-base break-words">{siteConfig.brand.contactPhone}</span>
                 </div>
               </a>
-              <a href={`mailto:${siteConfig.brand.contactEmail}`} className="flex items-center gap-4 p-4 theme-rounded-card glass-spatial border border-theme-border/60 hover:border-theme-primary transition group">
-                <WebliixIcon icon={Mail} variant="badge" size="md" className="group-hover:scale-110" />
-                <div>
+              <a href={`mailto:${siteConfig.brand.contactEmail}`} className="flex items-center gap-3.5 sm:gap-4 p-3.5 sm:p-4 theme-rounded-card glass-spatial border border-theme-border/60 hover:border-theme-primary transition group">
+                <WebliixIcon icon={Mail} variant="badge" size="md" className="group-hover:scale-110 shrink-0" />
+                <div className="min-w-0">
                   <span className="text-xs text-theme-muted block">Email Inquiry</span>
-                  <span className="font-mono font-bold text-base">{siteConfig.brand.contactEmail}</span>
+                  <span className="font-mono font-bold text-sm sm:text-base break-all sm:break-normal">{siteConfig.brand.contactEmail}</span>
                 </div>
               </a>
-              <div className="flex items-center gap-4 p-4 theme-rounded-card glass-spatial border border-theme-border/60">
-                <WebliixIcon icon={MapPin} variant="badge" size="md" />
-                <div>
+              <div className="flex items-center gap-3.5 sm:gap-4 p-3.5 sm:p-4 theme-rounded-card glass-spatial border border-theme-border/60">
+                <WebliixIcon icon={MapPin} variant="badge" size="md" className="shrink-0" />
+                <div className="min-w-0">
                   <span className="text-xs text-theme-muted block">Headquarters</span>
-                  <span className="font-semibold">{siteConfig.brand.address}</span>
+                  <span className="font-semibold text-sm sm:text-base">{siteConfig.brand.address}</span>
                 </div>
               </div>
             </div>

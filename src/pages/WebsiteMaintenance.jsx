@@ -149,7 +149,7 @@ export default function WebsiteMaintenance() {
   ];
 
   return (
-    <div className="relative min-h-screen pt-28 pb-20 px-6 max-w-7xl mx-auto space-y-20">
+    <div className="relative min-h-screen pt-24 sm:pt-28 pb-14 sm:pb-20 px-4 sm:px-6 max-w-7xl mx-auto space-y-12 sm:space-y-20">
       <Helmet>
         <title>Website Maintenance &amp; Technical Support Services | Webliix</title>
         <meta
@@ -168,6 +168,12 @@ export default function WebsiteMaintenance() {
         <meta property="og:description" content="Ongoing website maintenance covering security checks, backups, updates, performance reviews, troubleshooting and developer support." />
         <meta property="og:url" content="https://webliix.com/website-maintenance" />
         <meta property="og:type" content="website" />
+        <meta property="og:image" content="https://webliix.com/og-image.jpg" />
+        <meta property="og:site_name" content="Webliix" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="Website Maintenance & Support Services | Webliix" />
+        <meta name="twitter:description" content="Ongoing website maintenance covering security checks, backups, updates, performance reviews, troubleshooting and developer support." />
+        <meta name="twitter:image" content="https://webliix.com/og-image.jpg" />
 
         {/* JSON-LD Schema */}
         <script type="application/ld+json">
@@ -199,10 +205,10 @@ export default function WebsiteMaintenance() {
       {/* Hero Section */}
       <div className="!mt-4 sm:!mt-6 text-center max-w-3xl mx-auto space-y-4">
 
-        <h1 className="text-4xl sm:text-6xl font-display font-extrabold text-theme-text leading-tight">
+        <h1 className="text-[28px] sm:text-5xl lg:text-6xl font-display font-extrabold text-theme-text leading-tight">
           Website <span className="text-shimmer">Maintenance, Security</span> &amp; Technical Support Services
         </h1>
-        <p className="text-theme-muted text-base sm:text-lg leading-relaxed">
+        <p className="text-theme-muted text-[15px] sm:text-lg leading-relaxed">
           Keep your website maintained with scheduled updates, backup monitoring, security checks, performance reviews, troubleshooting and developer support. Maintenance is planned around your website platform and business requirements.
         </p>
 
