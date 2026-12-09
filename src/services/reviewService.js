@@ -37,6 +37,8 @@ export async function submitPublicReview(reviewData = {}) {
     platformUrl: reviewData.platformUrl || '',
     serviceUsed: reviewData.serviceUsed || reviewData.service || '',
     publishConsent: reviewData.publishConsent !== undefined ? reviewData.publishConsent : true,
+    honeypot: reviewData.honeypot || '',
+    submissionTimestamp: reviewData.submissionTimestamp || undefined,
   };
 
   const res = await fetch(endpoint, {

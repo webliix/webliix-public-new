@@ -13,6 +13,7 @@ import {
   netlifyEncode,
 } from './WebliixInput';
 import { submitPublicLead } from '../../services/leadService';
+import { BotShieldFields, useBotProtection } from './BotShieldFields';
 
 
 /* ─── constants ──────────────────────────────────────────────── */
@@ -59,8 +60,10 @@ export default function FirstVisitEnquiry() {
   const [visible,    setVisible]    = useState(false);
   const [step,       setStep]       = useState(1);   // 1=form  2=success
   const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
   const [form, setForm] = useState({ name: '', phone: '', service: '', message: '' });
   const scrollRef = useRef(null);
+  const botProtection = useBotProtection();
 
   const logoSrc = currentTheme.isDark === false
     ? siteConfig.brand.logoLight
@@ -94,7 +97,11 @@ export default function FirstVisitEnquiry() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!form.name.trim() || !form.phone.trim() || !form.service) return;
+    const check = botProtection.validateHuman();
+    if (!check.valid) return;
+
     setSubmitting(true);
+    setSubmitError('');
     try {
       await submitPublicLead({
         name: form.name,
@@ -104,13 +111,17 @@ export default function FirstVisitEnquiry() {
         requirements: form.message || form.note || 'First Visit Popup Inquiry',
         source: 'FIRST_VISIT_POPUP',
         page: window.location.pathname,
+        ...botProtection.getBotPayload(),
       });
-    } catch {/* local dev — ignore */}
-    setStep(2);
-    safeStorage.setItem(STORAGE_KEY, '1');
-    setSubmitting(false);
-    /* scroll inner container back to top for success view */
-    if (scrollRef.current) scrollRef.current.scrollTop = 0;
+      botProtection.resetProtection();
+      setStep(2);
+      safeStorage.setItem(STORAGE_KEY, '1');
+      if (scrollRef.current) scrollRef.current.scrollTop = 0;
+    } catch (err) {
+      setSubmitError(err?.message || 'Unable to submit inquiry right now. Please try again or reach us on WhatsApp.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -285,13 +296,21 @@ export default function FirstVisitEnquiry() {
                           <WebliixTextarea
                             rows={2}
                             name="message"
-                            maxLength={1000}
+                            maxLength={3000}
                             value={form.message}
                             onChange={handleChange}
                             placeholder="e.g. I need an e-commerce site for my clothing brand…"
                             resize="none"
                           />
                         </div>
+
+                        <BotShieldFields protection={botProtection} idPrefix="fve" compact />
+
+                        {submitError && (
+                          <div className="p-2.5 theme-rounded-input bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs font-mono">
+                            {submitError}
+                          </div>
+                        )}
 
                         {/* Submit CTA */}
                         <WebliixButton

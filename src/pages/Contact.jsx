@@ -17,6 +17,7 @@ import {
   netlifyEncode,
 } from '../components/ui/WebliixInput';
 import { submitPublicLead } from '../services/leadService';
+import { BotShieldFields, useBotProtection } from '../components/ui/BotShieldFields';
 
 const FORM_NAME = 'contact-inquiry';
 
@@ -31,6 +32,7 @@ export default function Contact() {
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const { showToast } = useModal();
+  const botProtection = useBotProtection();
 
   const socialLinks = [
     {
@@ -68,6 +70,8 @@ export default function Contact() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const check = botProtection.validateHuman();
+    if (!check.valid) return;
     setSubmitting(true);
     try {
       await submitPublicLead({
@@ -78,7 +82,9 @@ export default function Contact() {
         requirements: formData.message,
         source: 'CONTACT_PAGE',
         page: '/contact',
+        ...botProtection.getBotPayload(),
       });
+      botProtection.resetProtection();
       setSubmitted(true);
       showToast('Thank you! Your inquiry has been received. Our team will review your project details and reach out within 2 to 4 business hours.', 'success');
     } catch (err) {
@@ -294,9 +300,11 @@ export default function Contact() {
                   </WebliixSelect>
                 </WebliixFieldGroup>
 
-                <WebliixFieldGroup label="Project Details" htmlFor="ct-message" required hint={`${formData.message.length}/1000`}>
-                  <WebliixTextarea id="ct-message" required rows={4} name="message" maxLength={1000} value={formData.message} onChange={handleChange} placeholder="Tell us about your business goals and timeline..." />
+                <WebliixFieldGroup label="Project Details" htmlFor="ct-message" required hint={`${formData.message.length}/3000`}>
+                  <WebliixTextarea id="ct-message" required rows={4} name="message" maxLength={3000} value={formData.message} onChange={handleChange} placeholder="Tell us about your business goals and timeline..." />
                 </WebliixFieldGroup>
+
+                <BotShieldFields protection={botProtection} idPrefix="contact" />
 
                 <SpatialButton type="submit" variant="primary" className="w-full mt-2" icon={Send} disabled={submitting}>
                   {submitting ? 'Sending…' : 'Submit Inquiry Now'}

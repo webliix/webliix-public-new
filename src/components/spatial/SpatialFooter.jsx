@@ -14,6 +14,8 @@ export default function SpatialFooter() {
   const [subscribeEmail, setSubscribeEmail] = useState('');
   const [subscribing, setSubscribing] = useState(false);
   const [subscribed, setSubscribed] = useState(false);
+  const [subscribeHoneypot, setSubscribeHoneypot] = useState('');
+  const [footerLoadedAt] = useState(() => Date.now());
 
   const handleFooterSubscribe = async (e) => {
     e.preventDefault();
@@ -28,6 +30,8 @@ export default function SpatialFooter() {
           email: subscribeEmail,
           name: 'Footer Subscriber',
           sourcePage: window.location.pathname || '/',
+          honeypot: subscribeHoneypot,
+          submissionTimestamp: footerLoadedAt,
         }),
       });
 
@@ -187,7 +191,16 @@ export default function SpatialFooter() {
                 className="flex items-center gap-2"
               >
                 <input type="hidden" name="form-name" value="newsletter-subscribe" />
-                <input type="hidden" name="bot-field" />
+                <input
+                  type="text"
+                  name="website_url"
+                  tabIndex={-1}
+                  autoComplete="new-password"
+                  aria-hidden="true"
+                  value={subscribeHoneypot}
+                  onChange={(e) => setSubscribeHoneypot(e.target.value)}
+                  style={{ position: 'absolute', left: '-9999px', width: '1px', height: '1px', opacity: 0 }}
+                />
                 <input type="hidden" name="interest" value="general" />
                 <input type="hidden" name="name" value="Footer Subscriber" />
                 <input type="hidden" name="agree" value="true" />

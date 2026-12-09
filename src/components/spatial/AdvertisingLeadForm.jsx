@@ -13,6 +13,7 @@ import {
   netlifyEncode
 } from '../ui/WebliixInput';
 import { submitPublicLead } from '../../services/leadService';
+import { BotShieldFields, useBotProtection } from '../ui/BotShieldFields';
 
 const FORM_NAME = 'advertising-consultation';
 
@@ -37,6 +38,7 @@ export default function AdvertisingLeadForm({
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const { showToast } = useModal();
+  const botProtection = useBotProtection();
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -45,9 +47,11 @@ export default function AdvertisingLeadForm({
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const check = botProtection.validateHuman();
+    if (!check.valid) return;
     setSubmitting(true);
     try {
-      const reqText = `[Goal: ${formData.goal}] [Ad Budget: ${formData.adBudget}] [Target Location: ${formData.location || 'N/A'}] [Website: ${formData.website || 'None'}] ${formData.message || ''}`;
+      const reqText = `Goal: ${formData.goal}\nAd Budget: ${formData.adBudget}\nTarget Location: ${formData.location || 'N/A'}\nWebsite: ${formData.website || 'None'}${formData.message ? `\n\nBusiness & Goals:\n${formData.message}` : ''}`;
       await submitPublicLead({
         name: formData.name,
         email: formData.email,
@@ -57,7 +61,9 @@ export default function AdvertisingLeadForm({
         requirements: reqText,
         source: 'ADVERTISING_FORM',
         page: window.location.pathname,
+        ...botProtection.getBotPayload(),
       });
+      botProtection.resetProtection();
       setSubmitted(true);
       if (showToast) {
         showToast('Thank you! Your advertising consultation request has been received. Our campaign strategist will review your business details and get back to you within 2 to 4 business hours.', 'success');
@@ -320,6 +326,8 @@ export default function AdvertisingLeadForm({
                 <strong>100% Account Privacy:</strong> Webliix never asks for your personal passwords. Your ad accounts and ad spend stay 100% under your ownership.
               </span>
             </div>
+
+            <BotShieldFields protection={botProtection} idPrefix="adform" />
 
             {/* Submit Button */}
             <div className="pt-2">

@@ -29,6 +29,7 @@ import {
 import { submitPublicLead } from '../services/leadService';
 import { getPublicReviews, submitPublicReview } from '../services/reviewService';
 import { useModal } from '../context/ModalContext';
+import { BotShieldFields, useBotProtection } from '../components/ui/BotShieldFields';
 
 const FORM_NAME = 'client-feedback';
 
@@ -103,6 +104,7 @@ export default function Feedback() {
   const [reviewsLoading, setReviewsLoading] = useState(true);
   const [platformFilter, setPlatformFilter] = useState('ALL');
   const { showToast }           = useModal();
+  const botProtection           = useBotProtection();
 
   useEffect(() => {
     let cancelled = false;
@@ -169,9 +171,12 @@ export default function Feedback() {
     e.preventDefault();
     const errs = validate();
     if (Object.keys(errs).length) { setErrors(errs); return; }
+    const check = botProtection.validateHuman();
+    if (!check.valid) return;
 
     setSubmitting(true);
     try {
+      const botFields = botProtection.getBotPayload();
       await submitPublicReview({
         authorName: form.name,
         companyName: form.company,
@@ -181,6 +186,8 @@ export default function Feedback() {
         platform: 'WEBSITE',
         serviceUsed: form.service,
         publishConsent: form.publishConsent,
+        honeypot: botFields.honeypot,
+        submissionTimestamp: botFields.submissionTimestamp,
       });
 
       const feedbackReq = `[Rating: ${form.rating}/5] [Publish Consent: ${form.publishConsent ? 'Yes' : 'No'}] ${form.feedback}`;
@@ -192,7 +199,9 @@ export default function Feedback() {
         requirements: feedbackReq,
         source: 'CLIENT_FEEDBACK',
         page: '/feedback',
+        ...botFields,
       });
+      botProtection.resetProtection();
       setStep('success');
       if (showToast) {
         showToast('Thank you! Your feedback has been received.', 'success');
@@ -451,6 +460,8 @@ export default function Feedback() {
                   label="I consent to Webliix publishing my feedback (name, company, rating, and message) as a testimonial on their website and marketing materials. I understand my email address will never be published."
                 />
               </WebliixCard>
+
+              <BotShieldFields protection={botProtection} idPrefix="feedback" />
 
               <WebliixButton
                 type="submit"

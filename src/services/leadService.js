@@ -34,42 +34,42 @@ export function getAttributionData() {
 export async function submitPublicLead(payload = {}) {
   const attribution = getAttributionData();
 
-  // Clean and safely clamp fields so the combined backend requirements string
-  // never exceeds the PostgreSQL varchar(255) column limit on Render.
-  const cleanName = (payload.name || payload.contactPerson || payload.fullName || 'Valued Client').trim().slice(0, 100);
-  let cleanEmail = (payload.email || '').trim().toLowerCase().slice(0, 100);
-  const cleanPhone = (payload.phone || payload.contactPhone || payload.mobile || '').trim().slice(0, 25);
-  const cleanCompany = (payload.companyName || payload.company || payload.businessName || 'Business Owner').trim().slice(0, 100);
-  const cleanService = (payload.serviceRequested || payload.service || payload.package || 'General Inquiry').trim().slice(0, 50);
+  const cleanName = (payload.name || payload.contactPerson || payload.fullName || 'Valued Client').trim().slice(0, 150);
+  let cleanEmail = (payload.email || '').trim().toLowerCase().slice(0, 150);
+  const cleanPhone = (payload.phone || payload.contactPhone || payload.mobile || '').trim().slice(0, 30);
+  const cleanCompany = (payload.companyName || payload.company || payload.businessName || '').trim().slice(0, 150);
+  const cleanService = (payload.serviceRequested || payload.service || payload.package || 'General Inquiry').trim().slice(0, 120);
 
-  // If email is omitted on frontend, generate a valid fallback email so backend @NotBlank & @Email pass
+  // If email is omitted on frontend (e.g. phone-first popup), generate a valid fallback address
   if (!cleanEmail || !cleanEmail.includes('@')) {
     const rawDigits = cleanPhone.replace(/[^0-9]/g, '');
     cleanEmail = `${rawDigits || 'inquiry_' + Date.now()}@customer.webliix.com`;
   }
 
-  // The backend prepends [Service: ...] [Source: ...] [Page: ...] to requirements before saving.
-  // Clamp the raw requirements to 140 chars so the total saved string remains strictly under 250 characters.
+  // Backend leads.requirements is TEXT — preserve full inquiry message cleanly up to 4000 chars
   const rawReq = (payload.requirements || payload.inquiry || payload.message || payload.feedback || 'Project consultation inquiry').trim();
-  const cleanReq = rawReq.length > 140 ? rawReq.slice(0, 137) + '...' : rawReq;
+  const cleanReq = rawReq.length > 4000 ? rawReq.slice(0, 3997) + '...' : rawReq;
 
   const requestBody = {
     name: cleanName,
     email: cleanEmail,
     phone: cleanPhone,
-    companyName: cleanCompany,
+    companyName: cleanCompany || cleanName,
     serviceRequested: cleanService,
     requirements: cleanReq,
     estimatedBudget: payload.estimatedBudget || payload.budget || payload.price || null,
     honeypot: payload.honeypot || payload.botField || '',
-    source: (payload.source || attribution.source || 'WEBSITE').slice(0, 30),
-    page: (payload.page || attribution.page || '/').slice(0, 30),
-    referrer: (payload.referrer || attribution.referrer || '').slice(0, 100),
-    utmSource: (payload.utmSource || attribution.utmSource || '').slice(0, 40),
-    utmMedium: (payload.utmMedium || attribution.utmMedium || '').slice(0, 40),
-    utmCampaign: (payload.utmCampaign || attribution.utmCampaign || '').slice(0, 40),
-    utmTerm: (payload.utmTerm || attribution.utmTerm || '').slice(0, 40),
-    utmContent: (payload.utmContent || attribution.utmContent || '').slice(0, 40),
+    submissionTimestamp: payload.submissionTimestamp || undefined,
+    humanCheckAnswer: payload.humanCheckAnswer !== undefined ? String(payload.humanCheckAnswer).trim() : undefined,
+    humanCheckExpected: payload.humanCheckExpected !== undefined ? String(payload.humanCheckExpected).trim() : undefined,
+    source: (payload.source || attribution.source || 'WEBSITE').slice(0, 60),
+    page: (payload.page || attribution.page || '/').slice(0, 120),
+    referrer: (payload.referrer || attribution.referrer || '').slice(0, 250),
+    utmSource: (payload.utmSource || attribution.utmSource || '').slice(0, 60),
+    utmMedium: (payload.utmMedium || attribution.utmMedium || '').slice(0, 60),
+    utmCampaign: (payload.utmCampaign || attribution.utmCampaign || '').slice(0, 60),
+    utmTerm: (payload.utmTerm || attribution.utmTerm || '').slice(0, 60),
+    utmContent: (payload.utmContent || attribution.utmContent || '').slice(0, 60),
   };
 
   const endpoint = resolveUrl('/api/v1/public/leads');
@@ -98,7 +98,7 @@ export async function submitPublicLead(payload = {}) {
 
 /**
  * Submit a job or strategic partner career application
- * Routes reliably to the backend public pipeline
+ * Routes reliably to the backend public pipeline preserving full candidate notes
  * @param {Object} payload Career application form data
  * @returns {Promise<Object>} API response object
  */
@@ -106,19 +106,30 @@ export async function submitCareerApplication(payload = {}) {
   const jobTitle = (payload.jobTitle || payload.position || 'General Applicant').trim();
   const exp = (payload.experience || '1-3 Yrs').trim();
   const loc = (payload.location || 'Remote').trim();
-  const portfolio = (payload.portfolioUrl || payload.resumeLink || 'Provided in CV').trim().slice(0, 45);
-  const userMsg = (payload.message || '').trim().slice(0, 35);
+  const portfolio = (payload.portfolioUrl || payload.resumeLink || 'Provided in CV').trim().slice(0, 300);
+  const userMsg = (payload.message || '').trim().slice(0, 3000);
 
-  // Concise requirement summary strictly bounded under 140 chars
-  const briefReq = `[Exp: ${exp}] [Loc: ${loc}] [Link: ${portfolio}] ${userMsg ? `[${userMsg}]` : ''}`.trim().slice(0, 140);
+  const fullSummary = [
+    `Position: ${jobTitle}`,
+    `Experience: ${exp}`,
+    `Location: ${loc}`,
+    `Portfolio/CV: ${portfolio}`,
+    userMsg ? `\nApplication Notes:\n${userMsg}` : '',
+  ]
+    .filter(Boolean)
+    .join('\n');
 
   return submitPublicLead({
     name: payload.name || payload.fullName,
     email: payload.email,
     phone: payload.phone,
     companyName: payload.applicationType === 'partner' ? 'Strategic Partner' : 'Job Applicant',
-    serviceRequested: `Career: ${jobTitle}`.slice(0, 45),
-    requirements: briefReq,
+    serviceRequested: `Career: ${jobTitle}`.slice(0, 100),
+    requirements: fullSummary,
+    honeypot: payload.honeypot,
+    submissionTimestamp: payload.submissionTimestamp,
+    humanCheckAnswer: payload.humanCheckAnswer,
+    humanCheckExpected: payload.humanCheckExpected,
     source: 'CAREERS_PAGE',
     page: '/careers',
   });

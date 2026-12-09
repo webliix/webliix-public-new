@@ -45,9 +45,11 @@ import {
 import Breadcrumbs from '../components/ui/Breadcrumbs';
 import { submitCareerApplication, submitPublicLead } from '../services/leadService';
 import { useAudio } from '../context/AudioContext';
+import { BotShieldFields, useBotProtection } from '../components/ui/BotShieldFields';
 
 export default function Careers() {
   const { playSound } = useAudio();
+  const botProtection = useBotProtection();
   const [appType, setAppType] = useState('job'); // 'job' | 'partner'
   const [selectedRole, setSelectedRole] = useState('Frontend React / UI Engineer');
 
@@ -117,6 +119,12 @@ export default function Careers() {
       return;
     }
 
+    const check = botProtection.validateHuman();
+    if (!check.valid) {
+      playSound('error');
+      return;
+    }
+
     setFormStatus('submitting');
     setErrorMessage('');
     playSound('click');
@@ -137,7 +145,9 @@ export default function Careers() {
           : formData.message,
         payoutMethod: formData.payoutMethod,
         payoutDetails: formData.payoutDetails,
+        ...botProtection.getBotPayload(),
       });
+      botProtection.resetProtection();
       setFormStatus('success');
       playSound('success');
     } catch (err) {
@@ -870,6 +880,8 @@ export default function Careers() {
                   <span>{errorMessage}</span>
                 </div>
               )}
+
+              <BotShieldFields protection={botProtection} idPrefix="careers" />
 
               {/* Submit Button */}
               <WebliixButton
