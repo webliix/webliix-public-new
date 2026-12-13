@@ -13,6 +13,7 @@ import {
   WebliixInput,
   WebliixTextarea,
   WebliixSelect,
+  WebliixCheckbox,
   WebliixFieldGroup,
   netlifyEncode,
 } from '../components/ui/WebliixInput';
@@ -29,6 +30,8 @@ export default function Contact() {
     service: 'Webliix LaunchKit',
     message: '',
   });
+  const [privacyConsent, setPrivacyConsent] = useState(false);
+  const [consentError, setConsentError] = useState('');
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const { showToast } = useModal();
@@ -70,6 +73,13 @@ export default function Contact() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!privacyConsent) {
+      const msg = 'Please agree to the Privacy Policy before submitting your inquiry.';
+      setConsentError(msg);
+      showToast(msg, 'error');
+      return;
+    }
+    setConsentError('');
     const check = botProtection.validateHuman();
     if (!check.valid) return;
     setSubmitting(true);
@@ -85,6 +95,7 @@ export default function Contact() {
         ...botProtection.getBotPayload(),
       });
       botProtection.resetProtection();
+      setPrivacyConsent(false);
       setSubmitted(true);
       showToast('Thank you! Your inquiry has been received. Our team will review your project details and reach out within 2 to 4 business hours.', 'success');
     } catch (err) {
@@ -258,7 +269,15 @@ export default function Contact() {
               </div>
               <h3 className="text-2xl font-display font-bold text-theme-text">Inquiry Received!</h3>
               <p className="text-theme-muted text-sm max-w-sm mx-auto">Thank you! Your message has been received. Our team will review your project details and get back to you within 2 to 4 business hours.</p>
-              <button onClick={() => setSubmitted(false)} className="text-xs font-mono text-theme-primary hover:underline pt-4 block mx-auto">
+              <button
+                type="button"
+                onClick={() => {
+                  setPrivacyConsent(false);
+                  setConsentError('');
+                  setSubmitted(false);
+                }}
+                className="text-xs font-mono text-theme-primary hover:underline pt-4 block mx-auto"
+              >
                 Submit another inquiry
               </button>
             </div>
@@ -271,6 +290,7 @@ export default function Contact() {
                 <input type="email" name="email"   />
                 <input type="text"  name="service" />
                 <textarea          name="message" />
+                <input type="checkbox" name="privacyConsent" />
               </form>
 
               <form name={FORM_NAME} method="POST" data-netlify="true" netlify-honeypot="bot-field" onSubmit={handleSubmit} className="space-y-4">
@@ -305,6 +325,40 @@ export default function Contact() {
                 </WebliixFieldGroup>
 
                 <BotShieldFields protection={botProtection} idPrefix="contact" />
+
+                <div className="space-y-1">
+                  <WebliixCheckbox
+                    id="ct-privacy-consent"
+                    name="privacyConsent"
+                    checked={privacyConsent}
+                    aria-invalid={Boolean(consentError)}
+                    aria-describedby={consentError ? 'ct-privacy-error' : undefined}
+                    onChange={(e) => {
+                      const next = e.target.checked;
+                      setPrivacyConsent(next);
+                      if (next) setConsentError('');
+                    }}
+                    label={
+                      <span>
+                        I agree to the{' '}
+                        <Link
+                          to="/privacy-policy"
+                          onClick={(e) => e.stopPropagation()}
+                          className="text-theme-primary font-semibold underline underline-offset-2 hover:opacity-85"
+                        >
+                          Privacy Policy
+                        </Link>{' '}
+                        and consent to Webliix contacting me regarding this inquiry.{' '}
+                        <span className="text-theme-primary font-semibold">*</span>
+                      </span>
+                    }
+                  />
+                  {consentError && (
+                    <p id="ct-privacy-error" role="alert" className="text-xs text-rose-400 pl-8 font-medium">
+                      {consentError}
+                    </p>
+                  )}
+                </div>
 
                 <SpatialButton type="submit" variant="primary" className="w-full mt-2" icon={Send} disabled={submitting}>
                   {submitting ? 'Sending…' : 'Submit Inquiry Now'}

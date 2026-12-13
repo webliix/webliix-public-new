@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260">
+<style>
+  .ws-bg{fill:var(--color-bg,#07111F);transition:fill .3s ease}
+  .ws-pn{fill:var(--color-card,#0E2860);stroke:var(--color-primary,#38BDF8);stroke-opacity:.75;stroke-width:1.5;stroke-linejoin:miter;transition:fill .3s ease,stroke .3s ease}
+  .ws-ln{fill:none;stroke:var(--color-primary,#38BDF8);stroke-opacity:.85;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:miter;transition:stroke .3s ease}
+  .ws-thin{fill:none;stroke:var(--color-muted,#94A3B8);stroke-width:1;opacity:.45;transition:stroke .3s ease}
+  .ws-bar{fill:var(--color-muted,#94A3B8);opacity:.32;transition:fill .3s ease}
+  .ws-dot{fill:var(--color-primary,#38BDF8);opacity:.55;transition:fill .3s ease}
+  .ws-acc{fill:var(--color-success,#6EE7B7);transition:fill .3s ease}
+  .ws-amb{fill:var(--color-accent,#60A5FA);transition:fill .3s ease}
+  .ws-soft{fill:var(--color-success-bg,rgba(110,231,183,.18));stroke:var(--color-success,#6EE7B7);stroke-width:1.2;transition:fill .3s ease,stroke .3s ease}
+  .ws-tick{fill:none;stroke:var(--color-bg,#07111F);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;transition:stroke .3s ease}
+  .ws-tx{font-family:var(--font-sans,Inter,Arial,sans-serif);font-size:10.5px;font-weight:600;letter-spacing:.04em;fill:var(--color-text,#F8FAFC);transition:fill .3s ease}
+  .ws-pn-sub{rx:clamp(0px,calc(var(--radius-btn,4px) * 0.65),10px);ry:clamp(0px,calc(var(--radius-btn,4px) * 0.65),10px);transition:rx .3s cubic-bezier(.16,1,.3,1),ry .3s cubic-bezier(.16,1,.3,1),fill .3s ease,stroke .3s ease}
+  .ws-r-tile{rx:clamp(0px,calc(var(--radius-btn,4px) * 0.5),7px);ry:clamp(0px,calc(var(--radius-btn,4px) * 0.5),7px);transition:rx .3s cubic-bezier(.16,1,.3,1),ry .3s cubic-bezier(.16,1,.3,1),fill .3s ease,stroke .3s ease}
+  .ws-pn-pill{rx:clamp(0px,var(--radius-badge,4px),14px);ry:clamp(0px,var(--radius-badge,4px),14px);transition:rx .3s cubic-bezier(.16,1,.3,1),ry .3s cubic-bezier(.16,1,.3,1),fill .3s ease,stroke .3s ease}
+  .ws-r-bar{rx:clamp(0px,calc(var(--radius-input,4px) * 0.35),4px);ry:clamp(0px,calc(var(--radius-input,4px) * 0.35),4px);transition:rx .3s cubic-bezier(.16,1,.3,1),ry .3s cubic-bezier(.16,1,.3,1),fill .3s ease}
+  :root[data-corner-style="rounded"] .ws-pn,:root[data-corner-style="rounded"] .ws-ln,:root[data-corner-style="rounded"] .ws-soft{stroke-linejoin:round}
+</style>
+<circle class="ws-dot" cx="30" cy="60" r="2"/><circle class="ws-dot" cx="384" cy="130" r="2"/>
+<circle class="ws-dot" cx="60" cy="236" r="2"/><circle class="ws-dot" cx="250" cy="232" r="2.5"/>
+<rect class="ws-pn ws-pn-sub" x="112" y="40" width="84" height="66" rx="4"/>
+<rect class="ws-soft ws-r-tile" x="124" y="52" width="60" height="28" rx="3"/>
+<rect class="ws-bar ws-r-bar" x="124" y="90" width="40" height="6" rx="2"/>
+<rect class="ws-pn ws-pn-sub" x="214" y="28" width="84" height="66" rx="4"/>
+<circle class="ws-amb" cx="234" cy="54" r="8"/>
+<rect class="ws-bar ws-r-bar" x="226" y="72" width="50" height="6" rx="2"/>
+<path class="ws-ln" d="M58 92 L88 92 L106 106"/>
+<path class="ws-pn" d="M106 106 L310 106 L286 172 L116 172 Z"/>
+<line class="ws-thin" x1="150" y1="106" x2="136" y2="172"/>
+<line class="ws-thin" x1="200" y1="106" x2="194" y2="172"/>
+<line class="ws-thin" x1="252" y1="106" x2="254" y2="172"/>
+<circle class="ws-pn" cx="142" cy="192" r="9"/>
+<circle class="ws-pn" cx="256" cy="192" r="9"/>
+<path class="ws-amb" d="M318 150 L346 150 L372 176 L346 202 L318 202 Z"/>
+<circle class="ws-bg" cx="330" cy="176" r="4"/>
+<circle class="ws-acc" cx="346" cy="66" r="17"/>
+<path class="ws-tick" d="M338 66 L344 72 L355 60"/>
+<rect class="ws-pn ws-pn-pill" x="44" y="218" width="130" height="26" rx="4"/>
+<text class="ws-tx" x="109" y="235" text-anchor="middle">1-CLICK CHECKOUT</text>
+</svg>

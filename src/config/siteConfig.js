@@ -24,10 +24,10 @@ const logoDark =
   'https://res.cloudinary.com/vhth8clt/image/upload/w_480,c_limit,f_auto,q_auto/v1788210408/lightlogo.png';
 
 const logoLight =
-  'https://res.cloudinary.com/vhth8clt/image/upload/w_480,c_limit,f_auto,q_auto/v1788210409/logo.png';
+  'https://res.cloudinary.com/vhth8clt/image/upload/v1796907571/webliix-logo-light.svg';
 
 const iconMark =
-  'https://res.cloudinary.com/vhth8clt/image/upload/w_200,c_limit,f_auto,q_auto/v1788210407/icon-png.png';
+  'https://res.cloudinary.com/vhth8clt/image/upload/v1796907671/webliix-icon.svg';
 
 const auradrishtiImg =
   'https://res.cloudinary.com/vhth8clt/image/upload/w_800,c_limit,f_auto,q_auto/v1791157248/Auradrishti.png';

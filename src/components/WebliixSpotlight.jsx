@@ -5,7 +5,6 @@ import {
   ArrowRight,
   ArrowUpRight,
   CheckCircle2,
-  Rocket,
   Globe,
   ExternalLink
 } from 'lucide-react';
@@ -39,11 +38,6 @@ export default function WebliixSpotlight({ spotlight = currentSpotlight }) {
             </span>
             <span className="text-xs font-mono font-bold uppercase tracking-widest text-[#C9E6B4]">
               {spotlight.eyebrow || 'PROPRIETARY SAAS PRODUCT'}
-            </span>
-            <span className="hidden sm:inline-block text-[#C9E6B4]/40">•</span>
-            <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-[#C9E6B4]/15 text-[#C9E6B4] border border-[#C9E6B4]/30">
-              <Rocket className="w-3 h-3 text-[#C9E6B4]" />
-              <span>{spotlight.badgeText || 'Restaurant Platform'}</span>
             </span>
           </div>
         </div>

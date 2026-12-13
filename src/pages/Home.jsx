@@ -14,7 +14,6 @@ import {
   Code,
   Target,
   Sparkles,
-  Rocket,
   Search
 } from 'lucide-react';
 import { siteConfig } from '../config/siteConfig';
@@ -270,69 +269,8 @@ export default function Home() {
     { name: 'Restaurants & Cafes', desc: 'Menus, location information, digital menus and targeted social ad campaigns', link: '/paid-advertising', linkText: 'Paid Ads Management' }
   ];
 
-  // ─────────────────────────────────────────────────────────────────────────
-  // Comprehensive SEO Structured Data JSON-LD Schemas (Google Rich Snippets)
-  // ─────────────────────────────────────────────────────────────────────────
-  const organizationSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'Organization',
-    '@id': 'https://webliix.com/#organization',
-    name: siteConfig.brand.name,
-    alternateName: 'Webliix Digital Agency',
-    url: 'https://webliix.com',
-    logo: 'https://webliix.com/logo.png',
-    description: 'Webliix provides website development, e-commerce, SEO, digital marketing, branding and custom software solutions for businesses in India and international markets.',
-    foundingDate: siteConfig.brand.founded || '2025',
-    founders: [
-      {
-        '@type': 'Person',
-        name: 'Himanshu Sharma',
-        jobTitle: 'Managing Director'
-      },
-      {
-        '@type': 'Person',
-        name: 'Abdul Latif',
-        jobTitle: 'Technical Lead'
-      }
-    ],
-    address: {
-      '@type': 'PostalAddress',
-      streetAddress: '1st Floor, Hotel Raj Inn, Tetri, Naugachia Road',
-      addressLocality: 'Naugachia',
-      addressRegion: 'Bihar',
-      postalCode: '853204',
-      addressCountry: 'IN'
-    },
-    contactPoint: {
-      '@type': 'ContactPoint',
-      telephone: siteConfig.brand.contactPhone,
-      contactType: 'customer service',
-      areaServed: ['IN', 'US', 'CA', 'DE'],
-      availableLanguage: ['English', 'Hindi']
-    },
-    sameAs: [
-      siteConfig.brand.socials.linkedin,
-      siteConfig.brand.socials.instagram,
-      siteConfig.brand.socials.facebook
-    ]
-  };
-
-  const websiteSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'WebSite',
-    '@id': 'https://webliix.com/#website',
-    url: 'https://webliix.com',
-    name: siteConfig.brand.name,
-    description: 'Website development, SEO and digital solutions for businesses in India and international markets',
-    publisher: {
-      '@id': 'https://webliix.com/#organization'
-    },
-    potentialAction: {
-      '@type': 'SearchAction',
-      target: 'https://webliix.com/blog?keyword={search_term_string}',
-      'query-input': 'required name=search_term_string'
-    }
-  };
+  // Structured data for Organization & WebSite is injected in index.html;
+  // Home injects ProfessionalService and FAQPage below via Helmet.
 
   const professionalServiceSchema = {
     '@context': 'https://schema.org',
@@ -430,7 +368,7 @@ export default function Home() {
   };
 
   return (
-    <div className="relative min-h-screen pb-16">
+    <div className="relative min-h-screen overflow-x-hidden pb-16">
       {/* ADVANCED SEO METADATA & SCHEMA.ORG INJECTION */}
       <Helmet>
         <title>Webliix | Web Design, SEO & Custom Software Development Agency</title>
@@ -548,10 +486,10 @@ export default function Home() {
               <div className={isCentered ? 'max-w-3xl mx-auto' : 'grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 xl:gap-14 items-center'}>
                 {/* HERO COPY COLUMN */}
                 <div className={`${isCentered ? '' : 'lg:col-span-6 xl:col-span-6'} space-y-6 ${alignCenter ? 'text-center flex flex-col items-center' : 'text-left'}`}>
-                  {/* Eyebrow Tag */}
-                  <div className="inline-flex items-center gap-2 px-3 sm:px-3.5 py-1.5 rounded-full border border-theme-border/80 bg-theme-card/80 text-xs font-mono text-theme-muted max-w-full" style={mutedStyle}>
+                  {/* Eyebrow Kicker */}
+                  <div className={`text-[11px] sm:text-xs font-mono uppercase tracking-wider sm:tracking-widest text-theme-primary font-semibold flex items-center gap-2 max-w-full ${alignCenter ? 'justify-center' : ''}`} style={accentStyle || mutedStyle}>
                     <Sparkles className="w-3.5 h-3.5 text-theme-primary shrink-0" style={accentStyle} />
-                    <span className="truncate">{heroConfig.eyebrowText}</span>
+                    <span className="leading-snug">{heroConfig.eyebrowText}</span>
                   </div>
 
                   {/* Headline */}
@@ -637,17 +575,6 @@ export default function Home() {
                 {!isCentered && heroConfig.showSolutionStudio !== false && (
                   <div className="lg:col-span-6 xl:col-span-6 relative flex flex-col items-center lg:items-end w-full">
                     <div className="relative w-full max-w-[500px]">
-                      {/* Floating Metric Badge: Top Right */}
-                      <div className="hidden sm:flex absolute -top-5 -right-3 z-20 items-center gap-3 px-4 py-2.5 rounded-xl border border-theme-border/80 bg-theme-card shadow-spatial">
-                        <div>
-                          <span className="text-[10px] font-mono text-theme-muted uppercase tracking-wider block">A simple first step</span>
-                          <div className="flex items-baseline gap-1.5">
-                            <span className="text-xl font-display font-extrabold text-theme-primary" style={accentStyle}>{activeSolution.stat}</span>
-                            <span className="text-[11px] font-mono text-theme-muted">{activeSolution.statLabel}</span>
-                          </div>
-                        </div>
-                      </div>
-
                       {/* Interactive Workspace Studio Card */}
                       <div className="relative w-full rounded-2xl border border-theme-border/80 bg-theme-card p-5 sm:p-7 shadow-2xl overflow-hidden text-left space-y-5">
                         <div className="absolute top-0 left-0 w-3 h-3 border-t-2 border-l-2 border-theme-primary" />
@@ -655,7 +582,7 @@ export default function Home() {
                         <div className="absolute bottom-0 left-0 w-3 h-3 border-b-2 border-l-2 border-theme-primary" />
                         <div className="absolute bottom-0 right-0 w-3 h-3 border-b-2 border-r-2 border-theme-primary" />
 
-                        <div className="flex items-center justify-between pb-3 border-b border-theme-border/50">
+                        <div className="pb-3 border-b border-theme-border/50">
                           <div>
                             <span className="text-[10px] font-mono text-theme-primary uppercase tracking-widest block font-bold" style={accentStyle}>
                               {heroConfig.solutionCardEyebrow}
@@ -663,10 +590,6 @@ export default function Home() {
                             <h2 className="text-sm sm:text-base font-display font-bold text-theme-text">
                               {heroConfig.solutionCardTitle}
                             </h2>
-                          </div>
-                          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-[11px] font-mono text-emerald-400">
-                            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                            <span>{heroConfig.solutionCardStatusLabel || 'Online'}</span>
                           </div>
                         </div>
 
@@ -703,13 +626,10 @@ export default function Home() {
                             </h3>
                           </div>
 
-                          <div className="flex flex-wrap gap-1.5">
-                            {(activeSolution.stack || []).map((item, idx) => (
-                              <span
-                                key={idx}
-                                className="px-2.5 py-1 rounded-md text-[11px] font-mono bg-theme-primary/10 border border-theme-primary/25 text-theme-text font-medium"
-                              >
-                                {item}
+                          <div className="flex flex-wrap gap-x-3 gap-y-1 text-[11px] font-mono text-theme-muted">
+                            {(activeSolution.stack || []).map((item, idx, arr) => (
+                              <span key={idx}>
+                                {item}{idx < arr.length - 1 ? ' •' : ''}
                               </span>
                             ))}
                           </div>
@@ -731,22 +651,9 @@ export default function Home() {
                           </div>
                         </div>
 
-                        <div className="sm:hidden pt-3 border-t border-theme-border/40 flex items-center justify-between text-xs font-mono">
+                        <div className="pt-3 border-t border-theme-border/40 flex items-center justify-between text-xs font-mono">
                           <span className="text-theme-muted">First response time:</span>
                           <span className="text-theme-primary font-bold" style={accentStyle}>{activeSolution.stat} {activeSolution.statLabel}</span>
-                        </div>
-                      </div>
-
-                      {/* Floating Metric Badge: Bottom Left */}
-                      <div className="hidden sm:flex absolute -bottom-5 -left-4 z-20 items-center gap-3 px-4 py-2.5 rounded-xl border border-theme-border/80 bg-theme-card shadow-spatial">
-                        <div className="flex -space-x-2">
-                          <div className="w-7 h-7 rounded-full bg-theme-primary/20 border-2 border-theme-card flex items-center justify-center text-[10px] font-mono font-bold text-theme-primary">UX</div>
-                          <div className="w-7 h-7 rounded-full bg-theme-secondary/20 border-2 border-theme-card flex items-center justify-center text-[10px] font-mono font-bold text-theme-secondary">FE</div>
-                          <div className="w-7 h-7 rounded-full bg-emerald-500/20 border-2 border-theme-card flex items-center justify-center text-[10px] font-mono font-bold text-emerald-400">BE</div>
-                        </div>
-                        <div>
-                          <span className="text-xs font-display font-bold text-theme-text block leading-none">{heroConfig.teamBadgeTitle}</span>
-                          <span className="text-[10px] font-mono text-theme-muted">{heroConfig.teamBadgeSubtitle}</span>
                         </div>
                       </div>
                     </div>
@@ -762,11 +669,11 @@ export default function Home() {
                   <span className="font-semibold text-theme-text/80 uppercase tracking-wider" style={textStyle}>
                     {heroConfig.bottomBarLabel}
                   </span>
-                  <div className="flex flex-wrap items-center gap-x-6 gap-y-2 font-bold tracking-widest text-theme-muted/90">
+                  <div className="flex flex-wrap items-center gap-x-4 sm:gap-x-6 gap-y-1.5 font-bold tracking-widest text-theme-muted/90">
                     {(heroConfig.bottomBarTags || DEFAULT_HERO_CONFIG.bottomBarTags).map((tag, idx, arr) => (
                       <React.Fragment key={idx}>
                         <span className="hover:text-theme-primary transition-colors">{tag}</span>
-                        {idx < arr.length - 1 && <span className="text-theme-primary" style={accentStyle}>•</span>}
+                        {idx < arr.length - 1 && <span className="hidden sm:inline text-theme-primary" style={accentStyle}>•</span>}
                       </React.Fragment>
                     ))}
                   </div>
@@ -793,23 +700,23 @@ export default function Home() {
         </div>
         
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
-          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3 sm:gap-4 items-center">
+          <div className="grid grid-cols-3 lg:grid-cols-9 gap-2.5 sm:gap-3.5 items-center">
             {siteConfig.clients.map((client, idx) => (
               <WebliixCard
                 key={idx}
                 variant="panel"
-                className="p-2 sm:p-3 h-16 sm:h-20 lg:h-24 bg-white border border-gray-200/80 shadow-sm theme-rounded-card group hover:border-theme-primary/60 transition-all flex items-center justify-center overflow-hidden"
+                className="p-2 sm:p-3 h-16 sm:h-20 bg-white border border-gray-200/80 shadow-sm theme-rounded-card group hover:border-theme-primary/60 transition-all flex items-center justify-center overflow-hidden"
               >
                 <img
                   src={optimizeCloudinaryUrl(client.logo, { width: 240 })}
                   srcSet={`${optimizeCloudinaryUrl(client.logo, { width: 120 })} 120w, ${optimizeCloudinaryUrl(client.logo, { width: 240 })} 240w`}
-                  sizes="(max-width: 640px) 120px, 120px"
+                  sizes="(max-width: 640px) 110px, 120px"
                   alt={`${client.name} - Webliix Client`}
                   width="120"
                   height="56"
-                  loading="lazy"
+                  loading="eager"
                   decoding="async"
-                  className="w-auto h-auto max-h-11 sm:max-h-14 max-w-[85%] object-contain mx-auto group-hover:scale-105 transition-all duration-300"
+                  className="w-auto h-auto max-h-10 sm:max-h-12 max-w-[85%] object-contain mx-auto group-hover:scale-105 transition-all duration-300"
                 />
               </WebliixCard>
             ))}
@@ -885,43 +792,40 @@ export default function Home() {
             <WebliixCard
               key={service.id}
               variant="featured"
-              className="p-5 sm:p-6 flex flex-col justify-between space-y-4 group hover:border-theme-primary/60 transition-all duration-300"
+              className="p-5 sm:p-6 flex flex-col justify-between gap-4 group hover:border-theme-primary/60 transition-all duration-300"
             >
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <div className="p-2 rounded-xl bg-theme-primary/10 text-theme-primary group-hover:bg-theme-primary group-hover:text-white transition-colors duration-200">
+              <div className="flex-1 flex flex-col justify-between gap-3.5">
+                <div className="space-y-2.5">
+                  <div className="inline-flex p-2 theme-rounded-btn bg-theme-primary/10 text-theme-primary group-hover:bg-theme-primary group-hover:text-white transition-colors duration-200">
                     <WebliixIcon icon={service.icon} size="md" />
                   </div>
-                  <span className="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-theme-primary/15 text-theme-primary border border-theme-primary/30">
-                    {service.tag}
-                  </span>
+                  <h3 className="text-base font-display font-bold text-theme-text group-hover:text-theme-primary transition-colors">
+                    <Link to={service.link || '/services'} className="hover:underline">
+                      {service.title}
+                    </Link>
+                  </h3>
+                  <p className="text-theme-muted text-[13px] sm:text-sm leading-relaxed">
+                    {service.shortDesc}
+                  </p>
                 </div>
-                <h3 className="text-base font-display font-bold text-theme-text group-hover:text-theme-primary transition-colors">
-                  <Link to={service.link || '/services'} className="hover:underline">
-                    {service.title}
-                  </Link>
-                </h3>
-                <p className="text-theme-muted text-[13px] sm:text-sm leading-relaxed">
-                  {service.shortDesc}
-                </p>
-                <ServiceCardIllustration serviceId={service.id} />
+                <ServiceCardIllustration serviceId={service.id} title={service.title} />
               </div>
 
-              <div className="pt-3 border-t border-theme-border flex items-center justify-between text-xs gap-2">
+              <div className="pt-3 border-t border-theme-border flex flex-wrap items-center justify-between text-xs gap-2">
                 <span className="font-mono font-bold text-theme-primary">
                   {service.startingPrice}
                 </span>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-3 shrink-0">
                   <button
                     type="button"
                     onClick={() => handleOpenServiceModal(service)}
-                    className="text-theme-muted hover:text-theme-text text-[11px] font-mono font-semibold transition-colors"
+                    className="min-h-[36px] inline-flex items-center text-theme-muted hover:text-theme-text text-[11px] font-mono font-semibold transition-colors cursor-pointer"
                   >
                     Quick View
                   </button>
                   <Link
                     to={service.link || '/services'}
-                    className="text-theme-primary font-semibold flex items-center gap-1 group-hover:translate-x-1 transition-transform"
+                    className="min-h-[36px] inline-flex items-center text-theme-primary font-semibold gap-1 group-hover:translate-x-1 transition-transform"
                   >
                     Details <ArrowRight className="w-3 h-3" />
                   </Link>
@@ -948,8 +852,8 @@ export default function Home() {
         <div className="relative z-10">
           <WebliixCard variant="accent" accentColor="primary" className="p-5 sm:p-10 flex flex-col md:flex-row items-center justify-between gap-6 border border-theme-primary/50 shadow-spatial">
             <div className="space-y-3 max-w-2xl text-center md:text-left">
-              <span className="px-3 py-1 rounded-full bg-theme-primary/15 text-theme-primary text-xs font-mono font-bold border border-theme-primary/30 inline-flex items-center gap-1.5">
-                <WebliixIcon icon={Rocket} variant="inline" size="xs" color="primary" /> Turnkey Business Launch Kit
+              <span className="text-xs font-mono uppercase tracking-widest text-theme-primary font-bold block">
+                Turnkey Business Launch Kit
               </span>
               <h3 className="text-2xl sm:text-3xl font-display font-bold text-theme-text">
                 Webliix LaunchKit: Complete Business Launch Package
@@ -1061,34 +965,26 @@ export default function Home() {
         </div>
       </section>
 
-      {/* FEATURED CLIENT PROJECTS */}
+      {/* FEATURED CLIENT PROJECTS (STATIC SHOWCASE — UNCLICKABLE) */}
       <section className="deferred-section relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-12">
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 sm:mb-10 gap-4">
-          <div>
-            <span className="text-xs font-mono uppercase tracking-widest text-theme-primary font-semibold">
-              Selected Work
-            </span>
-            <h2 className="text-2xl sm:text-4xl font-display font-bold text-theme-text mt-1">
-              Selected Website & Digital Projects
-            </h2>
-          </div>
-          <Link to="/portfolio">
-            <WebliixButton variant="ghost" size="sm" icon={ArrowRight}>
-              View All Projects
-            </WebliixButton>
-          </Link>
+        <div className="mb-8 sm:mb-10">
+          <span className="text-xs font-mono uppercase tracking-widest text-theme-primary font-semibold">
+            Selected Work
+          </span>
+          <h2 className="text-2xl sm:text-4xl font-display font-bold text-theme-text mt-1">
+            Selected Website &amp; Digital Projects
+          </h2>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {siteConfig.portfolio.slice(0, 6).map((item) => (
-            <a
-              key={item.id}
-              href={item.liveUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="block group h-full"
-            >
-              <WebliixCard variant="featured" className="p-4 sm:p-5 space-y-3 h-full flex flex-col justify-between border border-theme-border/80 hover:border-theme-primary/60 transition-all duration-300 hover:shadow-spatial">
+            <div key={item.id} className="h-full cursor-default select-text">
+              <WebliixCard
+                variant="featured"
+                hoverable={false}
+                hoverGlare={false}
+                className="p-4 sm:p-5 space-y-3 h-full flex flex-col justify-between border border-theme-border/80"
+              >
                 <div className="space-y-3">
                   <div className="theme-rounded-card overflow-hidden border border-theme-border/60 bg-white p-2 shadow-sm flex items-center justify-center">
                     <div className="aspect-[16/9] sm:aspect-video w-full flex items-center justify-center relative">
@@ -1099,16 +995,16 @@ export default function Home() {
                         alt={`${item.title} - Website Project by Webliix`}
                         width="360"
                         height="200"
-                        loading="lazy"
+                        loading="eager"
                         decoding="async"
-                        className="h-32 sm:h-36 max-h-[96%] max-w-[96%] object-contain mx-auto group-hover:scale-105 transition-transform duration-300"
+                        className="h-32 sm:h-36 max-h-[96%] max-w-[96%] object-contain mx-auto"
                       />
                     </div>
                   </div>
 
                   <div className="space-y-1.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-theme-primary px-2 py-0.5 rounded-full bg-theme-primary/10 border border-theme-primary/20">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-theme-primary">
                         {item.category}
                       </span>
                       <span className="text-[11px] font-mono text-theme-success font-bold">
@@ -1116,7 +1012,7 @@ export default function Home() {
                       </span>
                     </div>
 
-                    <h3 className="text-base font-display font-bold text-theme-text group-hover:text-theme-primary transition-colors line-clamp-1">
+                    <h3 className="text-base font-display font-bold text-theme-text line-clamp-1">
                       {item.title}
                     </h3>
 
@@ -1126,18 +1022,11 @@ export default function Home() {
                   </div>
                 </div>
 
-                <div className="pt-2 border-t border-theme-border/40 flex flex-wrap gap-1.5">
-                  {item.deliveredServices?.slice(0, 3).map((srv, sIdx) => (
-                    <span
-                      key={sIdx}
-                      className="text-[11px] font-mono text-theme-muted px-2 py-0.5 rounded bg-theme-card/60 border border-theme-border/40"
-                    >
-                      {srv}
-                    </span>
-                  ))}
+                <div className="pt-2 border-t border-theme-border/40 text-[11px] font-mono text-theme-muted">
+                  {(item.deliveredServices || []).slice(0, 3).join(' • ')}
                 </div>
               </WebliixCard>
-            </a>
+            </div>
           ))}
         </div>
       </section>

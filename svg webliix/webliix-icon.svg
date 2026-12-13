@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <style>
+    .wi-mark { fill: var(--color-text, #2C2C2C); transition: fill 0.3s ease; }
+    @media (prefers-color-scheme: dark) {
+      .wi-mark { fill: var(--color-text, #FFFFFF); }
+    }
+  </style>
+  <polygon class="wi-mark" points="32,142.3 111,142.3 217.6,308.2 178.1,369.7"/>
+  <polygon class="wi-mark" points="188.3,142.3 323.7,142.3 256,248.7"/>
+  <polygon class="wi-mark" points="401,142.3 480,142.3 333.9,369.7 294.4,308.2"/>
+</svg>

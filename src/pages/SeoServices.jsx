@@ -237,12 +237,12 @@ export default function SeoServices() {
             "hasOfferCatalog": {
               "@type": "OfferCatalog",
               "name": "Specialized SEO Modules",
-              "itemListElement": modules.map((mod, idx) => ({
+              "itemListElement": seoModules.map((mod, idx) => ({
                 "@type": "Offer",
                 "position": idx + 1,
                 "name": mod.title,
                 "description": mod.desc,
-                "price": mod.price.replace(/[^0-9]/g, ""),
+                "price": (mod.price || '').replace(/[^0-9]/g, ""),
                 "priceCurrency": "INR",
                 "url": "https://webliix.com/seo"
               }))

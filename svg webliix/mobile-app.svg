@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260">
+<style>
+  .ws-pn{fill:var(--color-card,#0E2860);stroke:var(--color-primary,#38BDF8);stroke-opacity:.75;stroke-width:1.5;stroke-linejoin:miter;transition:fill .3s ease,stroke .3s ease}
+  .ws-ln{fill:none;stroke:var(--color-primary,#38BDF8);stroke-opacity:.85;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:miter;transition:stroke .3s ease}
+  .ws-flow{stroke-dasharray:4 5}
+  .ws-bar{fill:var(--color-muted,#94A3B8);opacity:.32;transition:fill .3s ease}
+  .ws-dot{fill:var(--color-primary,#38BDF8);opacity:.55;transition:fill .3s ease}
+  .ws-acc{fill:var(--color-success,#6EE7B7);transition:fill .3s ease}
+  .ws-amb{fill:var(--color-accent,#60A5FA);transition:fill .3s ease}
+  .ws-sec{fill:var(--color-secondary,#2563EB);transition:fill .3s ease}
+  .ws-tx{font-family:var(--font-sans,Inter,Arial,sans-serif);font-size:10.5px;font-weight:600;letter-spacing:.04em;fill:var(--color-text,#F8FAFC);transition:fill .3s ease}
+  .ws-pn-device{rx:clamp(2px,calc(var(--radius-card,4px) * 0.85),20px);ry:clamp(2px,calc(var(--radius-card,4px) * 0.85),20px);transition:rx .3s cubic-bezier(.16,1,.3,1),ry .3s cubic-bezier(.16,1,.3,1),fill .3s ease,stroke .3s ease}
+  .ws-pn-sub{rx:clamp(0px,calc(var(--radius-btn,4px) * 0.65),10px);ry:clamp(0px,calc(var(--radius-btn,4px) * 0.65),10px);transition:rx .3s cubic-bezier(.16,1,.3,1),ry .3s cubic-bezier(.16,1,.3,1),fill .3s ease,stroke .3s ease}
+  .ws-r-tile{rx:clamp(0px,calc(var(--radius-btn,4px) * 0.5),7px);ry:clamp(0px,calc(var(--radius-btn,4px) * 0.5),7px);transition:rx .3s cubic-bezier(.16,1,.3,1),ry .3s cubic-bezier(.16,1,.3,1),fill .3s ease,stroke .3s ease}
+  .ws-r-bar{rx:clamp(0px,calc(var(--radius-input,4px) * 0.35),4px);ry:clamp(0px,calc(var(--radius-input,4px) * 0.35),4px);transition:rx .3s cubic-bezier(.16,1,.3,1),ry .3s cubic-bezier(.16,1,.3,1),fill .3s ease}
+  :root[data-corner-style="rounded"] .ws-pn,:root[data-corner-style="rounded"] .ws-ln{stroke-linejoin:round}
+</style>
+<circle class="ws-dot" cx="28" cy="230" r="2"/><circle class="ws-dot" cx="372" cy="36" r="2"/>
+<circle class="ws-dot" cx="380" cy="200" r="2"/><circle class="ws-dot" cx="24" cy="30" r="2"/>
+<rect class="ws-pn ws-pn-device" x="148" y="26" width="104" height="208" rx="4"/>
+<rect class="ws-bar ws-r-bar" x="184" y="36" width="32" height="5" rx="2"/>
+<rect class="ws-acc ws-r-tile" x="166" y="60" width="26" height="26" rx="2"/>
+<rect class="ws-amb ws-r-tile" x="200" y="60" width="26" height="26" rx="2"/>
+<rect class="ws-pn ws-r-tile" x="234" y="60" width="26" height="26" rx="2"/>
+<rect class="ws-pn ws-r-tile" x="166" y="98" width="26" height="26" rx="2"/>
+<rect class="ws-sec ws-r-tile" x="200" y="98" width="26" height="26" rx="2"/>
+<rect class="ws-acc ws-r-tile" x="234" y="98" width="26" height="26" rx="2" opacity=".5"/>
+<rect class="ws-bar ws-r-bar" x="166" y="138" width="68" height="6" rx="2"/>
+<rect class="ws-bar ws-r-bar" x="166" y="150" width="46" height="6" rx="2"/>
+<rect class="ws-pn ws-pn-sub" x="166" y="168" width="68" height="48" rx="4"/>
+<path class="ws-ln" d="M172 200 L186 186 L198 196 L210 180 L226 194"/>
+<rect class="ws-pn ws-pn-sub" x="40" y="58" width="108" height="46" rx="4"/>
+<circle class="ws-sec" cx="58" cy="81" r="9"/>
+<rect class="ws-bar ws-r-bar" x="74" y="73" width="66" height="6" rx="2"/>
+<rect class="ws-bar ws-r-bar" x="74" y="85" width="44" height="6" rx="2"/>
+<path class="ws-ln ws-flow" d="M40 150 L58 150"/>
+<rect class="ws-pn ws-pn-sub" x="262" y="150" width="100" height="44" rx="4"/>
+<text class="ws-tx" x="312" y="177" text-anchor="middle">PUSH LIVE</text>
+</svg>

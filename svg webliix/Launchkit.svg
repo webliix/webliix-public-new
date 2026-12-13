@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260">
+<style>
+  .ws-pn{fill:var(--color-card,#0E2860);stroke:var(--color-primary,#38BDF8);stroke-opacity:.75;stroke-width:1.5;stroke-linejoin:miter;transition:fill .3s ease,stroke .3s ease}
+  .ws-ln{fill:none;stroke:var(--color-primary,#38BDF8);stroke-opacity:.85;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:miter;transition:stroke .3s ease}
+  .ws-thin{fill:none;stroke:var(--color-muted,#94A3B8);stroke-width:1;opacity:.45;transition:stroke .3s ease}
+  .ws-dash{stroke-dasharray:3 6}
+  .ws-bar{fill:var(--color-muted,#94A3B8);opacity:.32;transition:fill .3s ease}
+  .ws-dot{fill:var(--color-primary,#38BDF8);opacity:.55;transition:fill .3s ease}
+  .ws-acc{fill:var(--color-success,#6EE7B7);transition:fill .3s ease}
+  .ws-amb{fill:var(--color-accent,#60A5FA);transition:fill .3s ease}
+  .ws-sec{fill:var(--color-secondary,#2563EB);transition:fill .3s ease}
+  .ws-ok{fill:none;stroke:var(--color-success,#6EE7B7);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:stroke .3s ease}
+  .ws-pn-card{rx:clamp(0px,calc(var(--radius-card,4px) * 0.55),14px);ry:clamp(0px,calc(var(--radius-card,4px) * 0.55),14px);transition:rx .3s cubic-bezier(.16,1,.3,1),ry .3s cubic-bezier(.16,1,.3,1),fill .3s ease,stroke .3s ease}
+  .ws-r-bar{rx:clamp(0px,calc(var(--radius-input,4px) * 0.35),4px);ry:clamp(0px,calc(var(--radius-input,4px) * 0.35),4px);transition:rx .3s cubic-bezier(.16,1,.3,1),ry .3s cubic-bezier(.16,1,.3,1),fill .3s ease}
+  :root[data-corner-style="rounded"] .ws-pn,:root[data-corner-style="rounded"] .ws-ln{stroke-linejoin:round}
+</style>
+<circle class="ws-dot" cx="34" cy="150" r="2"/><circle class="ws-dot" cx="366" cy="150" r="2"/>
+<circle class="ws-dot" cx="88" cy="226" r="2"/><circle class="ws-dot" cx="330" cy="222" r="2.5"/>
+<circle class="ws-dot" cx="190" cy="34" r="1.8"/><circle class="ws-dot" cx="250" cy="236" r="1.8"/>
+<ellipse class="ws-thin ws-dash" cx="200" cy="140" rx="168" ry="60" transform="rotate(-10 200 140)"/>
+<rect class="ws-pn ws-pn-card" x="36" y="36" width="122" height="78" rx="4"/>
+<line class="ws-ln" x1="36" y1="56" x2="158" y2="56"/>
+<circle class="ws-sec" cx="46" cy="46" r="3"/><circle class="ws-amb" cx="56" cy="46" r="3"/><circle class="ws-acc" cx="66" cy="46" r="3"/>
+<rect class="ws-bar ws-r-bar" x="50" y="68" width="90" height="8" rx="2"/>
+<rect class="ws-bar ws-r-bar" x="50" y="84" width="60" height="8" rx="2"/>
+<path class="ws-pn" d="M300 50 L324 60 L324 84 Q324 102 300 112 Q276 102 276 84 L276 60 Z"/>
+<path class="ws-ok" d="M290 82 L298 90 L312 74"/>
+<polygon class="ws-pn" points="112,192 200,148 288,192 200,236"/>
+<polygon class="ws-pn" points="112,192 200,236 200,246 112,202"/>
+<polygon class="ws-pn" points="288,192 200,236 200,246 288,202"/>
+<path class="ws-amb" d="M191 194 Q200 224 209 194 Z"/>
+<path class="ws-pn" d="M184 174 L168 196 L184 192 Z"/>
+<path class="ws-pn" d="M216 174 L232 196 L216 192 Z"/>
+<path class="ws-pn" d="M184 160 Q200 98 216 160 L216 192 L184 192 Z"/>
+<circle class="ws-acc" cx="200" cy="140" r="7"/>
+<circle class="ws-ln" cx="200" cy="140" r="11" opacity=".5"/>
+</svg>

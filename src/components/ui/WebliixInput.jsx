@@ -237,13 +237,13 @@ export const WebliixCheckbox = forwardRef(function WebliixCheckbox(
           disabled={disabled}
           checked={isChecked}
           onChange={handleChange}
-          className="sr-only"
+          className="sr-only peer"
           {...props}
         />
         {/* Edgy Square Checkbox Box */}
         <div
           className={[
-            'w-5 h-5 rounded-[3px] border transition-all duration-150 flex items-center justify-center',
+            'w-5 h-5 rounded-[3px] border transition-all duration-150 flex items-center justify-center peer-focus-visible:ring-2 peer-focus-visible:ring-theme-primary peer-focus-visible:ring-offset-1',
             isChecked
               ? 'bg-theme-primary border-theme-primary text-white shadow-sm ring-1 ring-theme-primary/40'
               : 'bg-theme-bg/80 border-theme-border/80 group-hover:border-theme-primary/60',

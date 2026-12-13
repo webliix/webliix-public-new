@@ -1,8 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
-  Menu,
-  X,
   ArrowUpRight,
   Phone,
   ChevronDown,
@@ -16,7 +14,6 @@ import {
   Wrench,
   ArrowRight,
   Layers,
-  Zap,
   CheckCircle2,
   Target,
   Share2,
@@ -47,16 +44,20 @@ export default function SpatialNavbar() {
   const [companyDropdownOpen, setCompanyDropdownOpen] = useState(false);
   const [mobileCompanyOpen, setMobileCompanyOpen] = useState(false);
   const location = useLocation();
-  const { currentTheme, glassBlur } = useTheme();
+  const { currentTheme } = useTheme();
   const dropdownTimeoutRef = useRef(null);
   const companyTimeoutRef = useRef(null);
+  const headerRef = useRef(null);
 
   // Categorized services data for the Mega Menu
   const serviceCategories = [
     {
       id: 'engineering',
       title: 'Web & App Engineering',
+      shortTitle: 'Engineering',
       badge: 'Custom Architecture',
+      shortBadge: 'Full-Stack',
+      icon: Layout,
       items: [
         {
           name: 'Veytable (Restaurant QR)',
@@ -103,7 +104,10 @@ export default function SpatialNavbar() {
     {
       id: 'advertising',
       title: 'Growth & Advertising',
+      shortTitle: 'Growth & Ads',
       badge: 'ROI Focused',
+      shortBadge: 'ROI Driven',
+      icon: Target,
       items: [
         {
           name: 'Paid Advertising',
@@ -142,7 +146,10 @@ export default function SpatialNavbar() {
     {
       id: 'creative',
       title: 'Creative & Care',
+      shortTitle: 'Design & Care',
       badge: 'Full Lifecycle',
+      shortBadge: '24/7 Support',
+      icon: Palette,
       items: [
         {
           name: 'Branding & UI/UX Design',
@@ -296,9 +303,53 @@ export default function SpatialNavbar() {
     };
   }, [mobileOpen]);
 
-  const handleMouseEnterServices = () => {
+  const clearHoverTimeouts = () => {
     if (dropdownTimeoutRef.current) clearTimeout(dropdownTimeoutRef.current);
     if (companyTimeoutRef.current) clearTimeout(companyTimeoutRef.current);
+  };
+
+  const closeDesktopMenus = () => {
+    clearHoverTimeouts();
+    setServicesDropdownOpen(false);
+    setCompanyDropdownOpen(false);
+  };
+
+  const closeAllMenus = () => {
+    closeDesktopMenus();
+    setMobileOpen(false);
+    setMobileServicesOpen(false);
+    setMobileCompanyOpen(false);
+  };
+
+  useEffect(() => {
+    return () => clearHoverTimeouts();
+  }, []);
+
+  useEffect(() => {
+    if (!servicesDropdownOpen && !companyDropdownOpen && !mobileOpen) return undefined;
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        closeAllMenus();
+      }
+    };
+
+    const handlePointerDownOutside = (event) => {
+      if (headerRef.current && !headerRef.current.contains(event.target)) {
+        closeDesktopMenus();
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    document.addEventListener('pointerdown', handlePointerDownOutside);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener('pointerdown', handlePointerDownOutside);
+    };
+  }, [servicesDropdownOpen, companyDropdownOpen, mobileOpen]);
+
+  const handleMouseEnterServices = () => {
+    clearHoverTimeouts();
     setCompanyDropdownOpen(false);
     setServicesDropdownOpen(true);
   };
@@ -306,12 +357,11 @@ export default function SpatialNavbar() {
   const handleMouseLeaveServices = () => {
     dropdownTimeoutRef.current = setTimeout(() => {
       setServicesDropdownOpen(false);
-    }, 180);
+    }, 150);
   };
 
   const handleMouseEnterCompany = () => {
-    if (companyTimeoutRef.current) clearTimeout(companyTimeoutRef.current);
-    if (dropdownTimeoutRef.current) clearTimeout(dropdownTimeoutRef.current);
+    clearHoverTimeouts();
     setServicesDropdownOpen(false);
     setCompanyDropdownOpen(true);
   };
@@ -319,7 +369,79 @@ export default function SpatialNavbar() {
   const handleMouseLeaveCompany = () => {
     companyTimeoutRef.current = setTimeout(() => {
       setCompanyDropdownOpen(false);
-    }, 180);
+    }, 150);
+  };
+
+  const renderMegaItem = (item, showTag = false) => {
+    const Icon = item.icon;
+    const isCurrent = item.path ? location.pathname === item.path : false;
+    const content = (
+      <>
+        <div
+          className={`p-2 rounded-lg shrink-0 mt-0.5 transition-colors duration-150 ${
+            isCurrent
+              ? 'bg-theme-primary text-white shadow-xs'
+              : 'bg-theme-primary/10 text-theme-primary group-hover:bg-theme-primary group-hover:text-white'
+          }`}
+        >
+          <Icon className="w-4 h-4" aria-hidden="true" />
+        </div>
+        <div className="space-y-0.5 flex-1 min-w-0">
+          <div className="flex items-center justify-between gap-1.5">
+            <h4 className="text-xs font-display font-semibold text-theme-text group-hover:text-theme-primary transition-colors truncate flex items-center gap-1">
+              <span>{item.name}</span>
+              {item.isExternal && (
+                <ArrowUpRight className="w-3 h-3 opacity-60 group-hover:opacity-100 shrink-0 transition-opacity" aria-hidden="true" />
+              )}
+            </h4>
+            {showTag && item.tag && (
+              <span className="text-[9px] font-mono text-theme-primary/85 px-1.5 py-0.5 rounded bg-theme-primary/10 shrink-0">
+                {item.tag}
+              </span>
+            )}
+          </div>
+          <p className="text-[11px] text-theme-muted line-clamp-1 leading-snug">
+            {item.desc}
+          </p>
+          <div className="text-[9px] font-mono text-theme-primary/80 font-medium pt-0.5 truncate">
+            {item.meta}
+          </div>
+        </div>
+      </>
+    );
+
+    const itemClasses = `p-2 rounded-xl transition-colors duration-150 group flex items-start gap-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-theme-primary ${
+      isCurrent
+        ? 'bg-theme-primary/15 text-theme-primary font-semibold'
+        : 'hover:bg-theme-primary/[0.08] text-theme-text'
+    }`;
+
+    if (item.isExternal) {
+      return (
+        <a
+          key={item.href || item.name}
+          href={item.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={closeAllMenus}
+          className={itemClasses}
+        >
+          {content}
+        </a>
+      );
+    }
+
+    return (
+      <Link
+        key={item.path}
+        to={item.path}
+        aria-current={isCurrent ? 'page' : undefined}
+        onClick={closeAllMenus}
+        className={itemClasses}
+      >
+        {content}
+      </Link>
+    );
   };
 
   const navLinks = [
@@ -381,11 +503,15 @@ export default function SpatialNavbar() {
   const logoSrc = currentTheme?.isDark === false
     ? siteConfig.brand.logoLight
     : siteConfig.brand.logoDark;
+  const isTightLogoSvg = typeof logoSrc === 'string' && logoSrc.endsWith('.svg');
 
   const isDocked = scrolled || mobileOpen;
 
+  const desktopDropdownTopClass = isDocked ? 'top-full' : 'top-[calc(100%-12px)]';
+
   return (
     <header
+      ref={headerRef}
       className={`fixed top-0 left-0 right-0 z-[60] w-full transition-all duration-300 ease-out ${
         isDocked
           ? 'border-b border-theme-border/70 shadow-sm'
@@ -405,30 +531,35 @@ export default function SpatialNavbar() {
         }`}
       >
         {/* Brand Logo - Pinned to the Left */}
-        <Link to="/" className="flex items-center gap-2.5 shrink-0 group">
+        <Link to="/" className="flex items-center shrink-0 group py-2 pr-3 -my-1 min-h-[44px]">
           <img
             src={logoSrc}
             alt={siteConfig.brand.name}
-            width="280"
-            height="72"
+            width={isTightLogoSvg ? 85 : 280}
+            height={isTightLogoSvg ? 22 : 72}
             fetchPriority="high"
             decoding="async"
             className={`w-auto object-contain transition-all duration-300 ease-out group-hover:scale-105 ${
-              isDocked
-                ? 'h-[36px] sm:h-[40px] lg:h-[46px]'
-                : 'h-[38px] sm:h-[42px] lg:h-[48px]'
+              isTightLogoSvg
+                ? isDocked
+                  ? 'h-[17px] sm:h-[19px] lg:h-[20px]'
+                  : 'h-[18px] sm:h-[20px] lg:h-[22px]'
+                : isDocked
+                  ? 'h-[36px] sm:h-[40px] lg:h-[46px]'
+                  : 'h-[38px] sm:h-[42px] lg:h-[48px]'
             }`}
           />
         </Link>
 
         {/* Right Section: Desktop Navigation Links + Actions & Socials */}
-        <div className="hidden lg:flex items-center justify-end gap-3 xl:gap-5 min-w-0 shrink-0 ml-auto">
-          {/* Desktop Navigation Links with generous breathing room */}
-          <nav className="flex items-center gap-1.5 xl:gap-2.5 shrink-0">
+        <div className="hidden lg:flex items-center justify-end gap-3 xl:gap-5 min-w-0 shrink-0 ml-auto h-full">
+          {/* Desktop Navigation Links with full-height hover targets */}
+          <nav aria-label="Primary" className="flex items-center gap-1.5 xl:gap-2.5 shrink-0 h-full">
           {/* Home Link - only rendered when NOT on home page */}
           {location.pathname !== '/' && (
             <Link
               to="/"
+              aria-current={isActive('/') ? 'page' : undefined}
               className={`text-sm font-display font-medium tracking-tight transition-colors py-1.5 px-3 rounded-lg flex items-center gap-1.5 ${
                 isActive('/')
                   ? 'text-theme-primary font-bold bg-theme-primary/10'
@@ -441,638 +572,79 @@ export default function SpatialNavbar() {
 
           {/* Mega Services Trigger */}
           <div
-            className="relative py-2"
+            className="relative h-full flex items-center"
             onMouseEnter={handleMouseEnterServices}
             onMouseLeave={handleMouseLeaveServices}
           >
-            <div className="flex items-center gap-1 cursor-pointer">
+            <div className="flex items-center">
               <Link
                 to="/services"
-                className={`text-sm font-display font-medium tracking-tight transition-colors py-1.5 px-3 rounded-lg flex items-center gap-1.5 ${
+                aria-expanded={servicesDropdownOpen}
+                aria-controls="mega-services-menu"
+                onClick={closeAllMenus}
+                className={`text-sm font-display font-medium tracking-tight transition-colors py-1.5 px-3 rounded-l-lg flex items-center gap-1.5 ${
                   isServicesActive()
                     ? 'text-theme-primary font-bold bg-theme-primary/10'
                     : 'text-theme-muted hover:text-theme-text hover:bg-theme-primary/[0.06]'
                 }`}
               >
                 <span>Services & Solutions</span>
+              </Link>
+              <button
+                type="button"
+                aria-label="Toggle Services & Solutions menu"
+                aria-expanded={servicesDropdownOpen}
+                aria-controls="mega-services-menu"
+                onClick={() => {
+                  clearHoverTimeouts();
+                  setCompanyDropdownOpen(false);
+                  setServicesDropdownOpen((prev) => !prev);
+                }}
+                className={`py-1.5 pr-2.5 pl-1 rounded-r-lg transition-colors cursor-pointer ${
+                  isServicesActive() || servicesDropdownOpen
+                    ? 'text-theme-primary bg-theme-primary/10'
+                    : 'text-theme-muted hover:text-theme-text hover:bg-theme-primary/[0.06]'
+                }`}
+              >
                 <ChevronDown
+                  aria-hidden="true"
                   className={`w-3.5 h-3.5 transition-transform duration-200 ${
                     servicesDropdownOpen ? 'rotate-180 text-theme-primary' : ''
                   }`}
                 />
-              </Link>
+              </button>
             </div>
-
-            {/* Desktop Full Mega Dropdown Menu - Viewport-centered & theme-glass reactive */}
-            {servicesDropdownOpen && (
-              <div
-                onMouseEnter={handleMouseEnterServices}
-                onMouseLeave={handleMouseLeaveServices}
-                className={`fixed ${isDocked ? "top-14 sm:top-16" : "top-[76px] sm:top-[90px] md:top-[98px]"} left-1/2 -translate-x-1/2 w-[95vw] max-w-[1140px] xl:max-w-[1200px] pt-2 z-50 pointer-events-auto animate-fade-fast`}
-              >
-                  <WebliixCard
-                    variant="panel"
-                    tilt={false}
-                    hoverable={false}
-                    className="p-5 sm:p-6 space-y-4 sm:space-y-5 border border-theme-primary/40 shadow-[0_24px_70px_rgba(0,0,0,0.35)] overflow-hidden glass-spatial max-h-[calc(100vh-84px)] overflow-y-auto transition-[background-color,border-color,backdrop-filter,border-radius] duration-300"
-                    style={{
-                      backdropFilter: 'blur(var(--glass-blur, 12px))',
-                      WebkitBackdropFilter: 'blur(var(--glass-blur, 12px))'
-                    }}
-                  >
-                    {/* Header bar */}
-                    <div className="flex items-center justify-between pb-3 border-b border-theme-border/20">
-                      <div className="flex items-center gap-3">
-                        <div className="flex items-center gap-2">
-                          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                          <span className="text-xs font-mono font-bold uppercase tracking-wider text-theme-primary">
-                            Webliix Engineering & Growth Ecosystem
-                          </span>
-                        </div>
-                        <span className="hidden sm:inline-block text-[11px] font-mono text-theme-muted/70 pl-3 border-l border-theme-border/20">
-                          11+ Dedicated Solutions for Ambitious Businesses
-                        </span>
-                      </div>
-
-                      <div className="flex items-center gap-3">
-                        <Link
-                          to="/services"
-                          className="text-xs font-mono font-semibold text-theme-muted hover:text-theme-primary transition flex items-center gap-1.5 group px-2.5 py-1 rounded-lg hover:bg-theme-primary/10"
-                        >
-                          <span>Explore All Services</span>
-                          <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform text-theme-primary" />
-                        </Link>
-                      </div>
-                    </div>
-
-                    {/* Main Mega Grid: 3 Service Columns + 1 LaunchKit Spotlight Rail */}
-                    <div className="grid grid-cols-12 gap-5">
-                      
-                      {/* Left: 3 Categorized Service Columns (9 cols) */}
-                      <div className="col-span-12 lg:col-span-9 grid grid-cols-1 md:grid-cols-3 gap-3">
-                        
-                        {/* Column 1: Web & App Engineering */}
-                        <div className="space-y-1.5">
-                          <div className="flex items-center justify-between px-2 pb-1">
-                            <span className="text-xs font-mono font-bold text-theme-text uppercase tracking-wider flex items-center gap-1.5">
-                              <Layout className="w-3.5 h-3.5 text-theme-primary" />
-                              <span>Engineering</span>
-                            </span>
-                            <span className="text-[10px] font-mono text-theme-muted/80 px-2 py-0.5 rounded-full bg-theme-primary/5">
-                              Full-Stack
-                            </span>
-                          </div>
-
-                          <div className="space-y-0.5">
-                            {serviceCategories[0].items.map((service) => {
-                              const Icon = service.icon;
-                              const isCurrent = location.pathname === service.path;
-                              return (
-                                <Link
-                                  key={service.path}
-                                  to={service.path}
-                                  className={`p-2.5 rounded-xl transition-all duration-200 group flex items-start gap-3 ${
-                                    isCurrent
-                                      ? 'bg-theme-primary/15 text-theme-primary font-semibold'
-                                      : 'hover:bg-theme-primary/[0.08] text-theme-text'
-                                  }`}
-                                >
-                                  <div className={`p-2 rounded-lg shrink-0 mt-0.5 transition-all duration-200 ${
-                                    isCurrent
-                                      ? 'bg-theme-primary text-white shadow-sm'
-                                      : 'bg-theme-primary/10 text-theme-primary group-hover:bg-theme-primary group-hover:text-white'
-                                  }`}>
-                                    <Icon className="w-4 h-4" />
-                                  </div>
-                                  <div className="space-y-0.5 flex-1 min-w-0">
-                                    <div className="flex items-center justify-between gap-1">
-                                      <h4 className="text-xs font-display font-semibold text-theme-text group-hover:text-theme-primary transition-colors truncate">
-                                        {service.name}
-                                      </h4>
-                                    </div>
-                                    <p className="text-[11px] text-theme-muted line-clamp-1 leading-snug">
-                                      {service.desc}
-                                    </p>
-                                    <div className="text-[9px] font-mono text-theme-primary/80 font-medium pt-0.5 truncate">
-                                      {service.meta}
-                                    </div>
-                                  </div>
-                                </Link>
-                              );
-                            })}
-                          </div>
-                        </div>
-
-                        {/* Column 2: Growth & Advertising */}
-                        <div className="space-y-1.5">
-                          <div className="flex items-center justify-between px-2 pb-1">
-                            <span className="text-xs font-mono font-bold text-theme-text uppercase tracking-wider flex items-center gap-1.5">
-                              <Target className="w-3.5 h-3.5 text-theme-primary" />
-                              <span>Growth & Ads</span>
-                            </span>
-                            <span className="text-[10px] font-mono text-theme-muted/80 px-2 py-0.5 rounded-full bg-theme-primary/5">
-                              ROI Driven
-                            </span>
-                          </div>
-
-                          <div className="space-y-0.5">
-                            {serviceCategories[1].items.map((service) => {
-                              const Icon = service.icon;
-                              const isCurrent = location.pathname === service.path;
-                              return (
-                                <Link
-                                  key={service.path}
-                                  to={service.path}
-                                  className={`p-2.5 rounded-xl transition-all duration-200 group flex items-start gap-3 ${
-                                    isCurrent
-                                      ? 'bg-theme-primary/15 text-theme-primary font-semibold'
-                                      : 'hover:bg-theme-primary/[0.08] text-theme-text'
-                                  }`}
-                                >
-                                  <div className={`p-2 rounded-lg shrink-0 mt-0.5 transition-all duration-200 ${
-                                    isCurrent
-                                      ? 'bg-theme-primary text-white shadow-sm'
-                                      : 'bg-theme-primary/10 text-theme-primary group-hover:bg-theme-primary group-hover:text-white'
-                                  }`}>
-                                    <Icon className="w-4 h-4" />
-                                  </div>
-                                  <div className="space-y-0.5 flex-1 min-w-0">
-                                    <div className="flex items-center justify-between gap-1">
-                                      <h4 className="text-xs font-display font-semibold text-theme-text group-hover:text-theme-primary transition-colors truncate">
-                                        {service.name}
-                                      </h4>
-                                    </div>
-                                    <p className="text-[11px] text-theme-muted line-clamp-1 leading-snug">
-                                      {service.desc}
-                                    </p>
-                                    <div className="text-[9px] font-mono text-theme-primary/80 font-medium pt-0.5 truncate">
-                                      {service.meta}
-                                    </div>
-                                  </div>
-                                </Link>
-                              );
-                            })}
-                          </div>
-                        </div>
-
-                        {/* Column 3: Creative & Care + Interactive Cost Estimator CTA */}
-                        <div className="space-y-1.5">
-                          <div className="flex items-center justify-between px-2 pb-1">
-                            <span className="text-xs font-mono font-bold text-theme-text uppercase tracking-wider flex items-center gap-1.5">
-                              <Palette className="w-3.5 h-3.5 text-theme-primary" />
-                              <span>Design & Care</span>
-                            </span>
-                            <span className="text-[10px] font-mono text-theme-muted/80 px-2 py-0.5 rounded-full bg-theme-primary/5">
-                              24/7 Support
-                            </span>
-                          </div>
-
-                          <div className="space-y-0.5">
-                            {serviceCategories[2].items.map((service) => {
-                              const Icon = service.icon;
-                              const isCurrent = location.pathname === service.path;
-                              return (
-                                <Link
-                                  key={service.path}
-                                  to={service.path}
-                                  className={`p-2.5 rounded-xl transition-all duration-200 group flex items-start gap-3 ${
-                                    isCurrent
-                                      ? 'bg-theme-primary/15 text-theme-primary font-semibold'
-                                      : 'hover:bg-theme-primary/[0.08] text-theme-text'
-                                  }`}
-                                >
-                                  <div className={`p-2 rounded-lg shrink-0 mt-0.5 transition-all duration-200 ${
-                                    isCurrent
-                                      ? 'bg-theme-primary text-white shadow-sm'
-                                      : 'bg-theme-primary/10 text-theme-primary group-hover:bg-theme-primary group-hover:text-white'
-                                  }`}>
-                                    <Icon className="w-4 h-4" />
-                                  </div>
-                                  <div className="space-y-0.5 flex-1 min-w-0">
-                                    <div className="flex items-center justify-between gap-1">
-                                      <h4 className="text-xs font-display font-semibold text-theme-text group-hover:text-theme-primary transition-colors truncate">
-                                        {service.name}
-                                      </h4>
-                                    </div>
-                                    <p className="text-[11px] text-theme-muted line-clamp-1 leading-snug">
-                                      {service.desc}
-                                    </p>
-                                    <div className="text-[9px] font-mono text-theme-primary/80 font-medium pt-0.5 truncate">
-                                      {service.meta}
-                                    </div>
-                                  </div>
-                                </Link>
-                              );
-                            })}
-                          </div>
-                        </div>
-
-                      </div>
-
-                      {/* Right: Featured Showcase Rail (3 cols) */}
-                      <div className="col-span-12 lg:col-span-3 flex flex-col gap-3">
-                        {/* 1. Veytable Flagship SaaS Solution */}
-                        <div
-                          className="p-3.5 sm:p-4 rounded-2xl bg-gradient-to-br from-emerald-500/15 via-theme-bg/60 to-transparent border border-emerald-500/30 relative overflow-hidden flex flex-col justify-between space-y-2.5 transition-all duration-300 shadow-sm"
-                        >
-                          <div className="space-y-1.5 relative z-10">
-                            <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-[9px] font-mono font-bold">
-                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                              <span>PROPRIETARY PRODUCT</span>
-                            </div>
-
-                            <div className="flex items-center gap-2">
-                              <div className="w-7 h-7 rounded-lg bg-[#C9E6B4] flex items-center justify-center text-[#17241A] font-bold shadow-xs">
-                                <Utensils className="w-4 h-4 text-[#17241A]" />
-                              </div>
-                              <div>
-                                <h3 className="text-xs font-display font-black text-theme-text tracking-tight flex items-center gap-1">
-                                  <span>Veytable</span>
-                                  <span className="text-[10px] text-theme-muted font-normal">OS</span>
-                                </h3>
-                                <p className="text-[10px] text-theme-muted">QR Dining &amp; Booking</p>
-                              </div>
-                            </div>
-
-                            <p className="text-[11px] text-theme-muted leading-tight line-clamp-2">
-                              Less time managing the process. More time welcoming guests.
-                            </p>
-                          </div>
-
-                          <div className="pt-2 border-t border-theme-border/20 flex items-center justify-between relative z-10">
-                            <Link
-                              to="/products"
-                              className="text-[10px] font-mono font-bold text-emerald-400 hover:underline flex items-center gap-1"
-                            >
-                              <span>View Products</span>
-                              <ArrowRight className="w-2.5 h-2.5" />
-                            </Link>
-
-                            <a
-                              href="https://veytable.webliix.com"
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="px-2 py-1 rounded bg-emerald-500 hover:bg-emerald-600 text-white text-[10px] font-bold flex items-center gap-1 transition-colors"
-                            >
-                              <span>App</span>
-                              <ArrowUpRight className="w-2.5 h-2.5" />
-                            </a>
-                          </div>
-                        </div>
-
-
-                        <div
-                          className="p-4 sm:p-5 rounded-2xl bg-theme-card/60 border border-theme-primary/20 relative overflow-hidden flex flex-col justify-between h-full space-y-3.5 transition-[background-color,border-color,border-radius] duration-300"
-                          style={{
-                            backdropFilter: 'blur(var(--glass-blur, 12px))',
-                            WebkitBackdropFilter: 'blur(var(--glass-blur, 12px))'
-                          }}
-                        >
-                          {/* Ambient glow accent */}
-                          <div className="absolute -top-12 -right-12 w-28 h-28 bg-theme-primary/15 rounded-full blur-2xl pointer-events-none" />
-
-                          <div className="space-y-2.5 relative z-10">
-                            <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-theme-primary/15 text-theme-primary text-[10px] font-mono font-bold">
-                              <Sparkles className="w-3 h-3" />
-                              <span>FLAGSHIP ALL-IN-ONE</span>
-                            </div>
-
-                            <h3 className="text-sm font-display font-black text-theme-text tracking-tight">
-                              Webliix LaunchKit™
-                            </h3>
-
-                            <p className="text-[11px] text-theme-muted leading-relaxed">
-                              Turnkey digital launch package for new and growing businesses worldwide.
-                            </p>
-
-                            <div className="space-y-1.5 pt-1">
-                              <div className="flex items-center gap-1.5 text-[11px] text-theme-text/90 font-medium">
-                                <CheckCircle2 className="w-3 h-3 text-emerald-400 shrink-0" />
-                                <span>Turnkey Logo & Brand Kit</span>
-                              </div>
-                              <div className="flex items-center gap-1.5 text-[11px] text-theme-text/90 font-medium">
-                                <CheckCircle2 className="w-3 h-3 text-emerald-400 shrink-0" />
-                                <span>5-Page Fast React Website</span>
-                              </div>
-                              <div className="flex items-center gap-1.5 text-[11px] text-theme-text/90 font-medium">
-                                <CheckCircle2 className="w-3 h-3 text-emerald-400 shrink-0" />
-                                <span>Domain, SSL & Work Email</span>
-                              </div>
-                              <div className="flex items-center gap-1.5 text-[11px] text-theme-text/90 font-medium">
-                                <CheckCircle2 className="w-3 h-3 text-emerald-400 shrink-0" />
-                                <span>Google Maps & WhatsApp Chat</span>
-                              </div>
-                            </div>
-                          </div>
-
-                          <div className="pt-2 border-t border-theme-border/20 relative z-10 space-y-2">
-                            <div className="flex items-baseline justify-between">
-                              <span className="text-[10px] font-mono text-theme-muted uppercase">Starting From</span>
-                              <span className="text-xs font-mono font-bold text-theme-primary">₹9,999</span>
-                            </div>
-
-                            <Link to="/launch-kit" className="block w-full">
-                              <SpatialButton
-                                variant="primary"
-                                className="w-full py-2 text-xs font-bold justify-center shadow-sm"
-                                icon={ArrowRight}
-                              >
-                                Explore LaunchKit
-                              </SpatialButton>
-                            </Link>
-                          </div>
-                        </div>
-                      </div>
-
-                    </div>
-
-                    {/* Bottom Trust & Guarantee Strip */}
-                    <div className="pt-3 border-t border-theme-border/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs font-mono bg-theme-primary/[0.03] -mx-5 -mb-5 sm:-mx-6 sm:-mb-6 px-5 py-3 sm:px-6 rounded-b-[inherit]">
-                      <div className="flex flex-wrap items-center gap-4 text-theme-muted text-[11px]">
-                        <div className="flex items-center gap-1.5">
-                          <Clock className="w-3.5 h-3.5 text-theme-primary shrink-0" />
-                          <span>5–7 Days Turnkey Delivery</span>
-                        </div>
-                        <div className="flex items-center gap-1.5">
-                          <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                          <span>100% Code & Asset Ownership</span>
-                        </div>
-                        <div className="flex items-center gap-1.5">
-                          <Globe2 className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
-                          <span>Global Delivery Across 12+ Countries</span>
-                        </div>
-                      </div>
-
-                      <Link
-                        to="/contact"
-                        className="text-xs font-bold text-theme-primary hover:underline flex items-center gap-1 self-end sm:self-auto"
-                      >
-                        <span>Need Custom Engineering? Talk to Architects →</span>
-                      </Link>
-                    </div>
-                  </WebliixCard>
-              </div>
-            )}
           </div>
 
           {/* Mega Company Trigger */}
           <div
-            className="relative py-2"
+            className="relative h-full flex items-center"
             onMouseEnter={handleMouseEnterCompany}
             onMouseLeave={handleMouseLeaveCompany}
           >
-            <div className="flex items-center gap-1 cursor-pointer">
-              <button
-                type="button"
-                onClick={() => setCompanyDropdownOpen(!companyDropdownOpen)}
-                className={`text-sm font-display font-medium tracking-tight transition-colors py-1.5 px-3 rounded-lg flex items-center gap-1.5 cursor-pointer ${
-                  isCompanyActive()
-                    ? 'text-theme-primary font-bold bg-theme-primary/10'
-                    : 'text-theme-muted hover:text-theme-text hover:bg-theme-primary/[0.06]'
+            <button
+              type="button"
+              aria-expanded={companyDropdownOpen}
+              aria-controls="mega-company-menu"
+              onClick={() => {
+                clearHoverTimeouts();
+                setServicesDropdownOpen(false);
+                setCompanyDropdownOpen((prev) => !prev);
+              }}
+              className={`text-sm font-display font-medium tracking-tight transition-colors py-1.5 px-3 rounded-lg flex items-center gap-1.5 cursor-pointer ${
+                isCompanyActive() || companyDropdownOpen
+                  ? 'text-theme-primary font-bold bg-theme-primary/10'
+                  : 'text-theme-muted hover:text-theme-text hover:bg-theme-primary/[0.06]'
+              }`}
+            >
+              <span>Company</span>
+              <ChevronDown
+                aria-hidden="true"
+                className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                  companyDropdownOpen ? 'rotate-180 text-theme-primary' : ''
                 }`}
-              >
-                <span>Company</span>
-                <ChevronDown
-                  className={`w-3.5 h-3.5 transition-transform duration-200 ${
-                    companyDropdownOpen ? 'rotate-180 text-theme-primary' : ''
-                  }`}
-                />
-              </button>
-            </div>
-
-            {/* Desktop Full Mega Dropdown Menu for Company */}
-            {companyDropdownOpen && (
-              <div
-                onMouseEnter={handleMouseEnterCompany}
-                onMouseLeave={handleMouseLeaveCompany}
-                className={`fixed ${isDocked ? "top-14 sm:top-16" : "top-[76px] sm:top-[90px] md:top-[98px]"} left-1/2 -translate-x-1/2 w-[95vw] max-w-[1060px] xl:max-w-[1120px] pt-2 z-50 pointer-events-auto animate-fade-fast`}
-              >
-                  <WebliixCard
-                    variant="panel"
-                    tilt={false}
-                    hoverable={false}
-                    className="p-5 sm:p-6 space-y-4 sm:space-y-5 border border-theme-primary/40 shadow-[0_24px_70px_rgba(0,0,0,0.35)] overflow-hidden glass-spatial max-h-[calc(100vh-84px)] overflow-y-auto transition-[background-color,border-color,backdrop-filter,border-radius] duration-300"
-                    style={{
-                      backdropFilter: 'blur(var(--glass-blur, 12px))',
-                      WebkitBackdropFilter: 'blur(var(--glass-blur, 12px))'
-                    }}
-                  >
-                    {/* Header bar */}
-                    <div className="flex items-center justify-between pb-3 border-b border-theme-border/20">
-                      <div className="flex items-center gap-3">
-                        <div className="flex items-center gap-2">
-                          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                          <span className="text-xs font-mono font-bold uppercase tracking-wider text-theme-primary">
-                            Webliix Agency & Corporate Ecosystem
-                          </span>
-                        </div>
-                        <span className="hidden sm:inline-block text-[11px] font-mono text-theme-muted/70 pl-3 border-l border-theme-border/20">
-                          Bespoke Digital Engineering & Certified Enterprise Trust
-                        </span>
-                      </div>
-
-                      <div className="flex items-center gap-2">
-                        <a
-                          href="https://login.webliix.com"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-xs font-mono font-semibold text-theme-primary bg-theme-primary/10 hover:bg-theme-primary/20 px-2.5 py-1 rounded-lg transition flex items-center gap-1.5 border border-theme-primary/30"
-                        >
-                          <LogIn className="w-3.5 h-3.5" />
-                          <span>Client Portal Login</span>
-                          <ArrowUpRight className="w-3 h-3" />
-                        </a>
-                        <Link
-                          to="/about"
-                          className="text-xs font-mono font-semibold text-theme-muted hover:text-theme-primary transition flex items-center gap-1.5 group px-2.5 py-1 rounded-lg hover:bg-theme-primary/10"
-                        >
-                          <span>About Us</span>
-                          <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform text-theme-primary" />
-                        </Link>
-                      </div>
-                    </div>
-
-                    {/* Main Mega Grid: 2 Company Columns (8 cols) + 1 Trust Spotlight Rail (4 cols) */}
-                    <div className="grid grid-cols-12 gap-5">
-                      
-                      {/* Left: 2 Categorized Columns */}
-                      <div className="col-span-12 lg:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-4">
-                        {companyCategories.map((category) => {
-                          const CategoryIcon = category.icon;
-                          return (
-                            <div key={category.id} className="space-y-1.5">
-                              <div className="flex items-center justify-between px-2 pb-1">
-                                <span className="text-xs font-mono font-bold text-theme-text uppercase tracking-wider flex items-center gap-1.5">
-                                  <CategoryIcon className="w-3.5 h-3.5 text-theme-primary" />
-                                  <span>{category.title}</span>
-                                </span>
-                                <span className="text-[10px] font-mono text-theme-muted/80 px-2 py-0.5 rounded-full bg-theme-primary/5">
-                                  {category.badge}
-                                </span>
-                              </div>
-
-                              <div className="space-y-0.5">
-                                {category.items.map((item) => {
-                                  const Icon = item.icon;
-                                  const isCurrent = item.path ? location.pathname === item.path : false;
-                                  
-                                  if (item.isExternal) {
-                                    return (
-                                      <a
-                                        key={item.href || item.name}
-                                        href={item.href}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="p-2.5 rounded-xl transition-all duration-200 group flex items-start gap-3 hover:bg-theme-primary/[0.08] text-theme-text"
-                                      >
-                                        <div className="p-2 rounded-lg shrink-0 mt-0.5 transition-all duration-200 bg-theme-primary/10 text-theme-primary group-hover:bg-theme-primary group-hover:text-white">
-                                          <Icon className="w-4 h-4" />
-                                        </div>
-                                        <div className="space-y-0.5 flex-1 min-w-0">
-                                          <div className="flex items-center justify-between gap-1">
-                                            <h4 className="text-xs font-display font-semibold text-theme-text group-hover:text-theme-primary transition-colors truncate flex items-center gap-1">
-                                              <span>{item.name}</span>
-                                              <ArrowUpRight className="w-3 h-3 opacity-60 group-hover:opacity-100 transition-opacity" />
-                                            </h4>
-                                            <span className="text-[9px] font-mono text-theme-primary/80 px-1.5 py-0.5 rounded bg-theme-primary/10 shrink-0">
-                                              {item.tag}
-                                            </span>
-                                          </div>
-                                          <p className="text-[11px] text-theme-muted line-clamp-1 leading-snug">
-                                            {item.desc}
-                                          </p>
-                                          <div className="text-[9px] font-mono text-theme-primary/80 font-medium pt-0.5 truncate">
-                                            {item.meta}
-                                          </div>
-                                        </div>
-                                      </a>
-                                    );
-                                  }
-
-                                  return (
-                                    <Link
-                                      key={item.path}
-                                      to={item.path}
-                                      className={`p-2.5 rounded-xl transition-all duration-200 group flex items-start gap-3 ${
-                                        isCurrent
-                                          ? 'bg-theme-primary/15 text-theme-primary font-semibold'
-                                          : 'hover:bg-theme-primary/[0.08] text-theme-text'
-                                      }`}
-                                    >
-                                      <div className={`p-2 rounded-lg shrink-0 mt-0.5 transition-all duration-200 ${
-                                        isCurrent
-                                          ? 'bg-theme-primary text-white shadow-sm'
-                                          : 'bg-theme-primary/10 text-theme-primary group-hover:bg-theme-primary group-hover:text-white'
-                                      }`}>
-                                        <Icon className="w-4 h-4" />
-                                      </div>
-                                      <div className="space-y-0.5 flex-1 min-w-0">
-                                        <div className="flex items-center justify-between gap-1">
-                                          <h4 className="text-xs font-display font-semibold text-theme-text group-hover:text-theme-primary transition-colors truncate">
-                                            {item.name}
-                                          </h4>
-                                          <span className="text-[9px] font-mono text-theme-primary/80 px-1.5 py-0.5 rounded bg-theme-primary/10 shrink-0">
-                                            {item.tag}
-                                          </span>
-                                        </div>
-                                        <p className="text-[11px] text-theme-muted line-clamp-1 leading-snug">
-                                          {item.desc}
-                                        </p>
-                                        <div className="text-[9px] font-mono text-theme-primary/80 font-medium pt-0.5 truncate">
-                                          {item.meta}
-                                        </div>
-                                      </div>
-                                    </Link>
-                                  );
-                                })}
-                              </div>
-                            </div>
-                          );
-                        })}
-                      </div>
-
-                      {/* Right: Company Spotlight Card */}
-                      <div className="col-span-12 lg:col-span-4 flex flex-col justify-between p-4 rounded-xl border border-theme-primary/30 bg-theme-card/60 relative overflow-hidden group">
-                        <div className="absolute top-0 right-0 w-32 h-32 bg-theme-primary/20 blur-2xl rounded-full pointer-events-none" />
-
-                        <div className="space-y-3 relative z-10">
-                          <div className="flex items-center justify-between">
-                            <span className="text-[10px] font-mono uppercase font-bold text-theme-primary tracking-wider px-2 py-0.5 rounded-full bg-theme-primary/10">
-                              Why Webliix?
-                            </span>
-                            <span className="text-[10px] font-mono text-emerald-400 font-semibold flex items-center gap-1">
-                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                              MSME Verified
-                            </span>
-                          </div>
-
-                          <div>
-                            <h3 className="text-sm font-display font-bold text-theme-text group-hover:text-theme-primary transition-colors">
-                              Engineered for Speed & Direct ROI
-                            </h3>
-                            <p className="text-xs text-theme-muted mt-1 leading-relaxed">
-                              Zero bloated page builders. We build ultra-fast bespoke digital experiences with guaranteed 95+ PageSpeed scores and direct architect communication.
-                            </p>
-                          </div>
-
-                          <div className="space-y-1.5 pt-1">
-                            <div className="flex items-center gap-1.5 text-[11px] text-theme-text/90 font-medium">
-                              <CheckCircle2 className="w-3 h-3 text-emerald-400 shrink-0" />
-                              <span>100% In-House Code Ownership</span>
-                            </div>
-                            <div className="flex items-center gap-1.5 text-[11px] text-theme-text/90 font-medium">
-                              <CheckCircle2 className="w-3 h-3 text-emerald-400 shrink-0" />
-                              <span>Direct Access to Senior Architects</span>
-                            </div>
-                            <div className="flex items-center gap-1.5 text-[11px] text-theme-text/90 font-medium">
-                              <CheckCircle2 className="w-3 h-3 text-emerald-400 shrink-0" />
-                              <span>Zero Lock-In & Transparent Pricing</span>
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="pt-3 border-t border-theme-border/20 relative z-10 space-y-2 mt-3">
-                          <Link to="/portfolio" className="block w-full">
-                            <SpatialButton
-                              variant="primary"
-                              className="w-full py-2 text-xs font-bold justify-center shadow-sm"
-                              icon={ArrowRight}
-                            >
-                              Explore Portfolio
-                            </SpatialButton>
-                          </Link>
-                        </div>
-                      </div>
-
-                    </div>
-
-                    {/* Bottom Trust Strip */}
-                    <div className="pt-3 border-t border-theme-border/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs font-mono bg-theme-primary/[0.03] -mx-5 -mb-5 sm:-mx-6 sm:-mb-6 px-5 py-3 sm:px-6 rounded-b-[inherit]">
-                      <div className="flex flex-wrap items-center gap-4 text-theme-muted text-[11px]">
-                        <div className="flex items-center gap-1.5">
-                          <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                          <span>Govt of India MSME Registered</span>
-                        </div>
-                        <div className="flex items-center gap-1.5">
-                          <Star className="w-3.5 h-3.5 text-amber-400 shrink-0 fill-amber-400" />
-                          <span>4.9/5★ Verified Client Satisfaction</span>
-                        </div>
-                        <div className="flex items-center gap-1.5">
-                          <Globe2 className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
-                          <span>Global Execution Across 12+ Countries</span>
-                        </div>
-                      </div>
-
-                      <Link
-                        to="/contact"
-                        className="text-xs font-bold text-theme-primary hover:underline flex items-center gap-1 self-end sm:self-auto"
-                      >
-                        <span>Schedule a 30-min Technical Discovery Call →</span>
-                      </Link>
-                    </div>
-                  </WebliixCard>
-              </div>
-            )}
+              />
+            </button>
           </div>
 
 
@@ -1176,9 +748,376 @@ export default function SpatialNavbar() {
         </button>
       </div>
 
+      {/* Desktop Mega Dropdown: Services & Solutions (Anchored tightly to header bottom) */}
+      {servicesDropdownOpen && (
+        <div
+          id="mega-services-menu"
+          className={`hidden lg:flex justify-center absolute left-0 right-0 px-4 xl:px-6 pointer-events-none z-50 ${desktopDropdownTopClass}`}
+        >
+          <div
+            onMouseEnter={handleMouseEnterServices}
+            onMouseLeave={handleMouseLeaveServices}
+            className="w-full max-w-[1080px] xl:max-w-[1160px] pt-1 pointer-events-auto animate-mega-dropdown"
+          >
+            <WebliixCard
+              variant="panel"
+              tilt={false}
+              hoverable={false}
+              className="p-4 xl:p-5 space-y-3.5 border border-theme-primary/35 shadow-[0_20px_56px_rgba(0,0,0,0.32)] overflow-x-hidden overflow-y-auto overscroll-contain glass-spatial max-h-[calc(100dvh-76px)]"
+              style={{
+                backdropFilter: 'blur(var(--glass-blur, 14px))',
+                WebkitBackdropFilter: 'blur(var(--glass-blur, 14px))'
+              }}
+            >
+              {/* Header Bar */}
+              <div className="flex items-center justify-between gap-3 pb-2.5 border-b border-theme-border/25">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="flex items-center gap-2 shrink-0">
+                    <span className="w-2 h-2 rounded-full bg-emerald-400" />
+                    <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-theme-primary">
+                      Webliix Engineering & Growth Ecosystem
+                    </span>
+                  </div>
+                  <span className="hidden xl:inline-block text-[11px] font-mono text-theme-muted/75 pl-3 border-l border-theme-border/25 truncate">
+                    11+ Dedicated Solutions for Ambitious Businesses
+                  </span>
+                </div>
+
+                <Link
+                  to="/services"
+                  onClick={closeAllMenus}
+                  className="text-xs font-mono font-semibold text-theme-muted hover:text-theme-primary transition flex items-center gap-1.5 group px-2.5 py-1 rounded-lg hover:bg-theme-primary/10 shrink-0"
+                >
+                  <span>Explore All Services</span>
+                  <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform text-theme-primary" aria-hidden="true" />
+                </Link>
+              </div>
+
+              {/* Main Mega Grid: 3 Service Columns + Spotlight Rail */}
+              <div className="grid grid-cols-12 gap-3.5 xl:gap-4">
+                {/* Left: 3 Categorized Service Columns */}
+                <div className="col-span-12 lg:col-span-8 xl:col-span-9 grid grid-cols-1 md:grid-cols-3 gap-2.5 xl:gap-3">
+                  {serviceCategories.map((category) => {
+                    const CategoryIcon = category.icon;
+                    return (
+                      <div key={category.id} className="space-y-1.5 min-w-0">
+                        <div className="flex items-center justify-between px-2 pb-1.5 border-b border-theme-border/25">
+                          <span className="text-[11px] font-mono font-bold text-theme-text uppercase tracking-wider flex items-center gap-1.5 truncate">
+                            <CategoryIcon className="w-3.5 h-3.5 text-theme-primary shrink-0" aria-hidden="true" />
+                            <span>{category.shortTitle}</span>
+                          </span>
+                          <span className="text-[9px] font-mono text-theme-muted/85 px-1.5 py-0.5 rounded bg-theme-primary/[0.07] shrink-0">
+                            {category.shortBadge}
+                          </span>
+                        </div>
+
+                        <div className="space-y-0.5">
+                          {category.items.map((service) => renderMegaItem(service, false))}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Right: Featured Product & LaunchKit Rail */}
+                <div className="col-span-12 lg:col-span-4 xl:col-span-3 flex flex-col gap-2.5">
+                  {/* Veytable SaaS Highlight */}
+                  <div className="p-3.5 rounded-xl bg-emerald-500/[0.08] border border-emerald-500/30 flex flex-col justify-between space-y-2.5">
+                    <div className="space-y-1.5">
+                      <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-[9px] font-mono font-bold">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                        <span>PROPRIETARY PRODUCT</span>
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        <div className="w-7 h-7 rounded-lg bg-[#C9E6B4] flex items-center justify-center text-[#17241A] font-bold shrink-0">
+                          <Utensils className="w-4 h-4 text-[#17241A]" aria-hidden="true" />
+                        </div>
+                        <div className="min-w-0">
+                          <h3 className="text-xs font-display font-black text-theme-text tracking-tight flex items-center gap-1">
+                            <span>Veytable</span>
+                            <span className="text-[10px] text-theme-muted font-normal">OS</span>
+                          </h3>
+                          <p className="text-[10px] text-theme-muted truncate">QR Dining &amp; Booking</p>
+                        </div>
+                      </div>
+
+                      <p className="text-[11px] text-theme-muted leading-snug line-clamp-2">
+                        Less time managing the process. More time welcoming guests.
+                      </p>
+                    </div>
+
+                    <div className="pt-2 border-t border-theme-border/20 flex items-center justify-between gap-2">
+                      <Link
+                        to="/products"
+                        onClick={closeAllMenus}
+                        className="text-[10px] font-mono font-bold text-emerald-400 hover:underline flex items-center gap-1"
+                      >
+                        <span>View Products</span>
+                        <ArrowRight className="w-2.5 h-2.5" aria-hidden="true" />
+                      </Link>
+
+                      <a
+                        href="https://veytable.webliix.com"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={closeAllMenus}
+                        className="px-2 py-1 rounded bg-emerald-500 hover:bg-emerald-600 text-white text-[10px] font-bold flex items-center gap-1 transition-colors"
+                      >
+                        <span>App</span>
+                        <ArrowUpRight className="w-2.5 h-2.5" aria-hidden="true" />
+                      </a>
+                    </div>
+                  </div>
+
+                  {/* Webliix LaunchKit */}
+                  <div className="p-3.5 xl:p-4 rounded-xl bg-theme-card/70 border border-theme-primary/25 flex flex-col justify-between flex-1 space-y-3">
+                    <div className="space-y-2">
+                      <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-theme-primary/15 text-theme-primary text-[9px] font-mono font-bold">
+                        <Sparkles className="w-3 h-3" aria-hidden="true" />
+                        <span>FLAGSHIP ALL-IN-ONE</span>
+                      </div>
+
+                      <h3 className="text-sm font-display font-black text-theme-text tracking-tight">
+                        Webliix LaunchKit™
+                      </h3>
+
+                      <p className="text-[11px] text-theme-muted leading-snug">
+                        Turnkey digital launch package for new and growing businesses worldwide.
+                      </p>
+
+                      <div className="space-y-1 pt-0.5">
+                        {[
+                          'Turnkey Logo & Brand Kit',
+                          '5-Page Fast React Website',
+                          'Domain, SSL & Work Email',
+                          'Google Maps & WhatsApp Chat'
+                        ].map((feature) => (
+                          <div key={feature} className="flex items-center gap-1.5 text-[11px] text-theme-text/90 font-medium">
+                            <CheckCircle2 className="w-3 h-3 text-emerald-400 shrink-0" aria-hidden="true" />
+                            <span className="truncate">{feature}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="pt-2 border-t border-theme-border/20 space-y-2">
+                      <div className="flex items-baseline justify-between">
+                        <span className="text-[10px] font-mono text-theme-muted uppercase">Starting From</span>
+                        <span className="text-xs font-mono font-bold text-theme-primary">₹9,999</span>
+                      </div>
+
+                      <Link to="/launch-kit" onClick={closeAllMenus} className="block w-full">
+                        <SpatialButton
+                          variant="primary"
+                          className="w-full py-2 text-xs font-bold justify-center shadow-xs"
+                          icon={ArrowRight}
+                        >
+                          Explore LaunchKit
+                        </SpatialButton>
+                      </Link>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Bottom Trust & Guarantee Strip */}
+              <div className="pt-2.5 border-t border-theme-border/25 flex flex-wrap items-center justify-between gap-2.5 text-xs font-mono bg-theme-primary/[0.03] -mx-4 -mb-4 xl:-mx-5 xl:-mb-5 px-4 py-2.5 xl:px-5 rounded-b-[inherit]">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-theme-muted text-[11px]">
+                  <div className="flex items-center gap-1.5">
+                    <Clock className="w-3.5 h-3.5 text-theme-primary shrink-0" aria-hidden="true" />
+                    <span>5–7 Days Turnkey Delivery</span>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" aria-hidden="true" />
+                    <span>100% Code & Asset Ownership</span>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <Globe2 className="w-3.5 h-3.5 text-cyan-400 shrink-0" aria-hidden="true" />
+                    <span>Global Delivery Across 12+ Countries</span>
+                  </div>
+                </div>
+
+                <Link
+                  to="/contact"
+                  onClick={closeAllMenus}
+                  className="text-xs font-bold text-theme-primary hover:underline flex items-center gap-1 shrink-0"
+                >
+                  <span>Need Custom Engineering? Talk to Architects →</span>
+                </Link>
+              </div>
+            </WebliixCard>
+          </div>
+        </div>
+      )}
+
+      {/* Desktop Mega Dropdown: Company (Anchored tightly to header bottom) */}
+      {companyDropdownOpen && (
+        <div
+          id="mega-company-menu"
+          className={`hidden lg:flex justify-center absolute left-0 right-0 px-4 xl:px-6 pointer-events-none z-50 ${desktopDropdownTopClass}`}
+        >
+          <div
+            onMouseEnter={handleMouseEnterCompany}
+            onMouseLeave={handleMouseLeaveCompany}
+            className="w-full max-w-[980px] xl:max-w-[1060px] pt-1 pointer-events-auto animate-mega-dropdown"
+          >
+            <WebliixCard
+              variant="panel"
+              tilt={false}
+              hoverable={false}
+              className="p-4 xl:p-5 space-y-3.5 border border-theme-primary/35 shadow-[0_20px_56px_rgba(0,0,0,0.32)] overflow-x-hidden overflow-y-auto overscroll-contain glass-spatial max-h-[calc(100dvh-76px)]"
+              style={{
+                backdropFilter: 'blur(var(--glass-blur, 14px))',
+                WebkitBackdropFilter: 'blur(var(--glass-blur, 14px))'
+              }}
+            >
+              {/* Header Bar */}
+              <div className="flex items-center justify-between gap-3 pb-2.5 border-b border-theme-border/25">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="flex items-center gap-2 shrink-0">
+                    <span className="w-2 h-2 rounded-full bg-emerald-400" />
+                    <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-theme-primary">
+                      Webliix Agency & Corporate Ecosystem
+                    </span>
+                  </div>
+                  <span className="hidden xl:inline-block text-[11px] font-mono text-theme-muted/75 pl-3 border-l border-theme-border/25 truncate">
+                    Bespoke Digital Engineering & Certified Enterprise Trust
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  <a
+                    href="https://login.webliix.com"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={closeAllMenus}
+                    className="text-xs font-mono font-semibold text-theme-primary bg-theme-primary/10 hover:bg-theme-primary/20 px-2.5 py-1 rounded-lg transition flex items-center gap-1.5 border border-theme-primary/30"
+                  >
+                    <LogIn className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Client Portal Login</span>
+                    <ArrowUpRight className="w-3 h-3" aria-hidden="true" />
+                  </a>
+                  <Link
+                    to="/about"
+                    onClick={closeAllMenus}
+                    className="text-xs font-mono font-semibold text-theme-muted hover:text-theme-primary transition flex items-center gap-1.5 group px-2.5 py-1 rounded-lg hover:bg-theme-primary/10"
+                  >
+                    <span>About Us</span>
+                    <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform text-theme-primary" aria-hidden="true" />
+                  </Link>
+                </div>
+              </div>
+
+              {/* Main Mega Grid: 2 Company Columns + Spotlight Card */}
+              <div className="grid grid-cols-12 gap-3.5 xl:gap-4">
+                {/* Left: 2 Categorized Columns */}
+                <div className="col-span-12 lg:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-3 xl:gap-4">
+                  {companyCategories.map((category) => {
+                    const CategoryIcon = category.icon;
+                    return (
+                      <div key={category.id} className="space-y-1.5 min-w-0">
+                        <div className="flex items-center justify-between px-2 pb-1.5 border-b border-theme-border/25">
+                          <span className="text-[11px] font-mono font-bold text-theme-text uppercase tracking-wider flex items-center gap-1.5 truncate">
+                            <CategoryIcon className="w-3.5 h-3.5 text-theme-primary shrink-0" aria-hidden="true" />
+                            <span>{category.title}</span>
+                          </span>
+                          <span className="text-[9px] font-mono text-theme-muted/85 px-1.5 py-0.5 rounded bg-theme-primary/[0.07] shrink-0">
+                            {category.badge}
+                          </span>
+                        </div>
+
+                        <div className="space-y-0.5">
+                          {category.items.map((item) => renderMegaItem(item, true))}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Right: Company Spotlight Card */}
+                <div className="col-span-12 lg:col-span-4 flex flex-col justify-between p-4 rounded-xl border border-theme-primary/25 bg-theme-card/70 group">
+                  <div className="space-y-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[10px] font-mono uppercase font-bold text-theme-primary tracking-wider px-2 py-0.5 rounded-full bg-theme-primary/10">
+                        Why Webliix?
+                      </span>
+                      <span className="text-[10px] font-mono text-emerald-400 font-semibold flex items-center gap-1">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                        MSME Verified
+                      </span>
+                    </div>
+
+                    <div>
+                      <h3 className="text-sm font-display font-bold text-theme-text group-hover:text-theme-primary transition-colors">
+                        Engineered for Speed & Direct ROI
+                      </h3>
+                      <p className="text-xs text-theme-muted mt-1 leading-relaxed">
+                        Zero bloated page builders. We build ultra-fast bespoke digital experiences with guaranteed 95+ PageSpeed scores and direct architect communication.
+                      </p>
+                    </div>
+
+                    <div className="space-y-1.5 pt-0.5">
+                      {[
+                        '100% In-House Code Ownership',
+                        'Direct Access to Senior Architects',
+                        'Zero Lock-In & Transparent Pricing'
+                      ].map((point) => (
+                        <div key={point} className="flex items-center gap-1.5 text-[11px] text-theme-text/90 font-medium">
+                          <CheckCircle2 className="w-3 h-3 text-emerald-400 shrink-0" aria-hidden="true" />
+                          <span>{point}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="pt-3 border-t border-theme-border/20 mt-3">
+                    <Link to="/portfolio" onClick={closeAllMenus} className="block w-full">
+                      <SpatialButton
+                        variant="primary"
+                        className="w-full py-2 text-xs font-bold justify-center shadow-xs"
+                        icon={ArrowRight}
+                      >
+                        Explore Portfolio
+                      </SpatialButton>
+                    </Link>
+                  </div>
+                </div>
+              </div>
+
+              {/* Bottom Trust Strip */}
+              <div className="pt-2.5 border-t border-theme-border/25 flex flex-wrap items-center justify-between gap-2.5 text-xs font-mono bg-theme-primary/[0.03] -mx-4 -mb-4 xl:-mx-5 xl:-mb-5 px-4 py-2.5 xl:px-5 rounded-b-[inherit]">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-theme-muted text-[11px]">
+                  <div className="flex items-center gap-1.5">
+                    <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" aria-hidden="true" />
+                    <span>Govt of India MSME Registered</span>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <Star className="w-3.5 h-3.5 text-amber-400 shrink-0 fill-amber-400" aria-hidden="true" />
+                    <span>4.9/5★ Verified Client Satisfaction</span>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <Globe2 className="w-3.5 h-3.5 text-cyan-400 shrink-0" aria-hidden="true" />
+                    <span>Global Execution Across 12+ Countries</span>
+                  </div>
+                </div>
+
+                <Link
+                  to="/contact"
+                  onClick={closeAllMenus}
+                  className="text-xs font-bold text-theme-primary hover:underline flex items-center gap-1 shrink-0"
+                >
+                  <span>Schedule a 30-min Technical Discovery Call →</span>
+                </Link>
+              </div>
+            </WebliixCard>
+          </div>
+        </div>
+      )}
+
       {/* Mobile Drawer inheriting WebliixCard */}
       {mobileOpen && (
-        <div className="lg:hidden pointer-events-auto w-full max-w-7xl mx-auto pt-2 overflow-hidden animate-fade-fast">
+        <div className="lg:hidden pointer-events-auto w-full max-w-7xl mx-auto px-3 sm:px-6 pt-2 overflow-hidden animate-fade-fast">
             <WebliixCard
               variant="spatial"
               tilt={false}

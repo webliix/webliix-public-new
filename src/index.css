@@ -358,6 +358,32 @@ h1, h2, h3, h4, h5, h6, .font-display {
   }
 }
 
+/* ─── Theme-Aware Grounded Footer Surface ────────────────────────────────────────
+   Slightly darker than --color-bg / --color-card in every preset while retaining
+   the active theme palette (primary tint in light mode, deeper shade in dark). */
+.webliix-footer-surface {
+  background-color: color-mix(in srgb, var(--color-bg, #090d16) 72%, #000000 28%);
+  background-image: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--color-primary, #38bdf8) 5%, transparent),
+    transparent 120px
+  );
+  border-top: 1px solid color-mix(in srgb, var(--color-border, rgba(96, 165, 250, 0.25)) 85%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-primary, #38bdf8) 8%, transparent);
+  transition: background-color 0.28s ease, border-color 0.28s ease;
+}
+
+:root[data-theme-mode="light"] .webliix-footer-surface {
+  background-color: color-mix(in srgb, var(--color-bg, #f8fafc) 89%, var(--color-primary, #0e2860) 11%);
+  background-image: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--color-primary, #0e2860) 4%, transparent),
+    color-mix(in srgb, #000000 3%, transparent)
+  );
+  border-top: 1px solid color-mix(in srgb, var(--color-primary, #0e2860) 18%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
 /* ─── Primary Button ─────────────────────────────────────────────
    Handles bg, text, shadow, hover, disabled purely in CSS.
    color-mix() darkens primary by 15% for hover — no hardcoded colors.
@@ -786,16 +812,9 @@ h1, h2, h3, h4, h5, h6, .font-display {
   will-change: transform, opacity;
 }
 
-/* ─── Modern Web Guidance: Deferred Off-screen Content Rendering ───────────── */
+/* ─── Section Layout Containment (avoid content-visibility blank-tile bugs on mobile) ─── */
 .deferred-section {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 520px;
-}
-
-@media (max-width: 767px) {
-  .deferred-section {
-    contain-intrinsic-size: auto 420px;
-  }
+  contain: layout style;
 }
 
 @keyframes fadeInFast {
@@ -811,6 +830,29 @@ h1, h2, h3, h4, h5, h6, .font-display {
 
 .animate-fade-fast {
   animation: fadeInFast 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes megaDropdownIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -6px, 0) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.animate-mega-dropdown {
+  transform-origin: top center;
+  animation: megaDropdownIn 0.16s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-fast,
+  .animate-mega-dropdown {
+    animation-duration: 0.01ms;
+  }
 }
 
 /* ─── Hero Spatial Studio & Polygon Button Styling (Theme Colors Only) ─────── */
@@ -863,4 +905,129 @@ h1, h2, h3, h4, h5, h6, .font-display {
   background-size: 36px 36px;
   mask-image: radial-gradient(ellipse, black, transparent 70%);
   pointer-events: none;
+}
+
+/* Theme-reactive Service Card Cloudinary Vector Showcase */
+.webliix-service-svg {
+  background-color: transparent;
+}
+
+/* Dark / Custom Theme Menu overrides: use live theme palette + accent colors */
+.webliix-service-svg .ws-amb {
+  fill: var(--color-accent, #60A5FA);
+}
+
+.webliix-service-svg .ws-dot {
+  fill: var(--color-accent, var(--color-primary, #38BDF8));
+  opacity: 0.65;
+}
+
+.webliix-service-svg .ws-flow {
+  stroke: var(--color-accent, var(--color-primary, #38BDF8));
+  stroke-opacity: 0.85;
+}
+
+.webliix-service-svg .ws-gval {
+  stroke: var(--color-accent, var(--color-success, #6EE7B7));
+}
+
+.group:hover .webliix-service-svg .ws-pn {
+  stroke: var(--color-accent, var(--color-primary, #38BDF8));
+  stroke-opacity: 0.92;
+}
+
+/* Default Light Theme: preserve original crisp vector fills & colors (no container bg, corners still dynamic) */
+:root[data-theme-mode="light"]:not([data-custom-primary="true"]) .webliix-service-svg .ws-bg {
+  fill: #0E2860;
+}
+
+:root[data-theme-mode="light"]:not([data-custom-primary="true"]) .webliix-service-svg .ws-pn {
+  fill: #0E2860;
+  stroke: #8ADFF0;
+  stroke-opacity: 1;
+}
+
+:root[data-theme-mode="light"]:not([data-custom-primary="true"]) .webliix-service-svg .ws-ln {
+  stroke: #8ADFF0;
+  stroke-opacity: 1;
+}
+
+:root[data-theme-mode="light"]:not([data-custom-primary="true"]) .webliix-service-svg .ws-thin {
+  stroke: #8ADFF0;
+  opacity: 0.45;
+}
+
+:root[data-theme-mode="light"]:not([data-custom-primary="true"]) .webliix-service-svg .ws-bar {
+  fill: #8ADFF0;
+  opacity: 0.32;
+}
+
+:root[data-theme-mode="light"]:not([data-custom-primary="true"]) .webliix-service-svg .ws-dot {
+  fill: #8ADFF0;
+  opacity: 0.7;
+}
+
+:root[data-theme-mode="light"]:not([data-custom-primary="true"]) .webliix-service-svg .ws-flow {
+  stroke: #8ADFF0;
+  stroke-opacity: 1;
+}
+
+:root[data-theme-mode="light"]:not([data-custom-primary="true"]) .webliix-service-svg .ws-acc {
+  fill: #6EE7B7;
+}
+
+:root[data-theme-mode="light"]:not([data-custom-primary="true"]) .webliix-service-svg .ws-amb {
+  fill: #FBBF24;
+}
+
+:root[data-theme-mode="light"]:not([data-custom-primary="true"]) .webliix-service-svg .ws-sec {
+  fill: #E879F9;
+}
+
+:root[data-theme-mode="light"]:not([data-custom-primary="true"]) .webliix-service-svg .ws-soft {
+  fill: rgba(110, 231, 183, 0.22);
+  stroke: #6EE7B7;
+}
+
+:root[data-theme-mode="light"]:not([data-custom-primary="true"]) .webliix-service-svg .ws-ok,
+:root[data-theme-mode="light"]:not([data-custom-primary="true"]) .webliix-service-svg .ws-ok-line {
+  stroke: #6EE7B7;
+}
+
+:root[data-theme-mode="light"]:not([data-custom-primary="true"]) .webliix-service-svg .ws-tick {
+  stroke: #0E2860;
+}
+
+:root[data-theme-mode="light"]:not([data-custom-primary="true"]) .webliix-service-svg .ws-tx {
+  fill: #8ADFF0;
+}
+
+:root[data-theme-mode="light"]:not([data-custom-primary="true"]) .webliix-service-svg .ws-tx-mono {
+  fill: #6EE7B7;
+}
+
+:root[data-theme-mode="light"]:not([data-custom-primary="true"]) .webliix-service-svg .ws-tn {
+  fill: #FBBF24;
+}
+
+:root[data-theme-mode="light"]:not([data-custom-primary="true"]) .webliix-service-svg .ws-gval {
+  fill: none;
+  stroke: #FBBF24;
+}
+
+:root[data-theme-mode="light"]:not([data-custom-primary="true"]) .webliix-service-svg .ws-gtrack {
+  stroke: #8ADFF0;
+  opacity: 0.25;
+}
+
+:root[data-theme-mode="light"]:not([data-custom-primary="true"]) .webliix-service-svg .ws-cursor {
+  fill: #F8FAFC;
+  stroke: #0E2860;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .webliix-service-svg,
+  .webliix-service-svg * {
+    transition-duration: 0.01ms !important;
+  }
 }

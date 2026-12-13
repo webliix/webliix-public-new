@@ -88,7 +88,7 @@ export async function submitPublicLead(payload = {}) {
     try {
       const errJson = await res.json();
       errMsg = errJson.message || errJson.error || errMsg;
-    } catch (_) {}
+    } catch {}
     throw new Error(errMsg);
   }
 
@@ -97,40 +97,72 @@ export async function submitPublicLead(payload = {}) {
 }
 
 /**
+ * Fetch active public job & partner openings controlled from Webliix CRM
+ * @returns {Promise<Array>} Array of active job opening objects
+ */
+export async function fetchActiveJobOpenings() {
+  const endpoint = resolveUrl('/api/v1/public/careers/openings');
+  const res = await fetch(endpoint, {
+    method: 'GET',
+    headers: { 'Accept': 'application/json' },
+  });
+  if (!res.ok) {
+    throw new Error(`Unable to fetch open roles (HTTP ${res.status})`);
+  }
+  const json = await res.json();
+  const data = json.data ?? json;
+  return Array.isArray(data) ? data : [];
+}
+
+/**
  * Submit a job or strategic partner career application
- * Routes reliably to the backend public pipeline preserving full candidate notes
+ * Routes directly to /api/v1/public/careers/apply (stored in CRM Jobs, never Leads)
  * @param {Object} payload Career application form data
  * @returns {Promise<Object>} API response object
  */
 export async function submitCareerApplication(payload = {}) {
-  const jobTitle = (payload.jobTitle || payload.position || 'General Applicant').trim();
-  const exp = (payload.experience || '1-3 Yrs').trim();
-  const loc = (payload.location || 'Remote').trim();
-  const portfolio = (payload.portfolioUrl || payload.resumeLink || 'Provided in CV').trim().slice(0, 300);
-  const userMsg = (payload.message || '').trim().slice(0, 3000);
+  const appType = payload.applicationType === 'partner' ? 'partner' : 'job';
+  const requestBody = {
+    jobOpeningId: payload.jobOpeningId || null,
+    jobTitle: (payload.jobTitle || payload.position || (appType === 'partner' ? 'Strategic Growth Partner' : 'General Applicant')).trim().slice(0, 255),
+    applicationType: appType,
+    name: (payload.name || payload.fullName || '').trim().slice(0, 255),
+    email: (payload.email || '').trim().toLowerCase().slice(0, 255),
+    phone: (payload.phone || '').trim().slice(0, 100),
+    location: (payload.location || 'Remote').trim().slice(0, 255),
+    experience: (payload.experience || '').trim().slice(0, 100),
+    portfolioUrl: (payload.portfolioUrl || '').trim().slice(0, 2048),
+    resumeLink: (payload.resumeLink || '').trim().slice(0, 2048),
+    message: (payload.message || '').trim().slice(0, 5000),
+    payoutMethod: appType === 'partner' ? (payload.payoutMethod || '').trim().slice(0, 100) : undefined,
+    payoutDetails: appType === 'partner' ? (payload.payoutDetails || '').trim().slice(0, 500) : undefined,
+    clientLead: appType === 'partner' ? (payload.clientLead || '').trim().slice(0, 5000) : undefined,
+    agreementAccepted: appType === 'partner' ? Boolean(payload.agreementAccepted) : false,
+    honeypot: payload.honeypot || '',
+    submissionTimestamp: payload.submissionTimestamp || undefined,
+    humanCheckAnswer: payload.humanCheckAnswer !== undefined ? String(payload.humanCheckAnswer).trim() : undefined,
+    humanCheckExpected: payload.humanCheckExpected !== undefined ? String(payload.humanCheckExpected).trim() : undefined,
+  };
 
-  const fullSummary = [
-    `Position: ${jobTitle}`,
-    `Experience: ${exp}`,
-    `Location: ${loc}`,
-    `Portfolio/CV: ${portfolio}`,
-    userMsg ? `\nApplication Notes:\n${userMsg}` : '',
-  ]
-    .filter(Boolean)
-    .join('\n');
-
-  return submitPublicLead({
-    name: payload.name || payload.fullName,
-    email: payload.email,
-    phone: payload.phone,
-    companyName: payload.applicationType === 'partner' ? 'Strategic Partner' : 'Job Applicant',
-    serviceRequested: `Career: ${jobTitle}`.slice(0, 100),
-    requirements: fullSummary,
-    honeypot: payload.honeypot,
-    submissionTimestamp: payload.submissionTimestamp,
-    humanCheckAnswer: payload.humanCheckAnswer,
-    humanCheckExpected: payload.humanCheckExpected,
-    source: 'CAREERS_PAGE',
-    page: '/careers',
+  const endpoint = resolveUrl('/api/v1/public/careers/apply');
+  const res = await fetch(endpoint, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Accept': 'application/json',
+    },
+    body: JSON.stringify(requestBody),
   });
+
+  if (!res.ok) {
+    let errMsg = `Server returned HTTP ${res.status}`;
+    try {
+      const errJson = await res.json();
+      errMsg = errJson.message || errJson.error || errMsg;
+    } catch {}
+    throw new Error(errMsg);
+  }
+
+  const json = await res.json();
+  return json.data || json;
 }

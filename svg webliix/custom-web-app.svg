@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260">
+<style>
+  .ws-pn{fill:var(--color-card,#0E2860);stroke:var(--color-primary,#38BDF8);stroke-opacity:.75;stroke-width:1.5;stroke-linejoin:miter;transition:fill .3s ease,stroke .3s ease}
+  .ws-ln{fill:none;stroke:var(--color-primary,#38BDF8);stroke-opacity:.85;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:miter;transition:stroke .3s ease}
+  .ws-thin{fill:none;stroke:var(--color-muted,#94A3B8);stroke-width:1;opacity:.45;transition:stroke .3s ease}
+  .ws-flow{stroke-dasharray:4 5}
+  .ws-dash{stroke-dasharray:3 6}
+  .ws-bar{fill:var(--color-muted,#94A3B8);opacity:.32;transition:fill .3s ease}
+  .ws-dot{fill:var(--color-primary,#38BDF8);opacity:.55;transition:fill .3s ease}
+  .ws-acc{fill:var(--color-success,#6EE7B7);transition:fill .3s ease}
+  .ws-amb{fill:var(--color-accent,#60A5FA);transition:fill .3s ease}
+  .ws-soft{fill:var(--color-success-bg,rgba(110,231,183,.18));stroke:var(--color-success,#6EE7B7);stroke-width:1.2;transition:fill .3s ease,stroke .3s ease}
+  .ws-tx-mono{font-family:var(--font-mono,'JetBrains Mono',Inter,monospace);font-size:10.5px;font-weight:600;fill:var(--color-success,#6EE7B7);transition:fill .3s ease}
+  .ws-pn-sub{rx:clamp(0px,calc(var(--radius-btn,4px) * 0.65),10px);ry:clamp(0px,calc(var(--radius-btn,4px) * 0.65),10px);transition:rx .3s cubic-bezier(.16,1,.3,1),ry .3s cubic-bezier(.16,1,.3,1),fill .3s ease,stroke .3s ease}
+  .ws-pn-pill{rx:clamp(0px,var(--radius-badge,4px),14px);ry:clamp(0px,var(--radius-badge,4px),14px);transition:rx .3s cubic-bezier(.16,1,.3,1),ry .3s cubic-bezier(.16,1,.3,1),fill .3s ease,stroke .3s ease}
+  .ws-r-bar{rx:clamp(0px,calc(var(--radius-input,4px) * 0.35),4px);ry:clamp(0px,calc(var(--radius-input,4px) * 0.35),4px);transition:rx .3s cubic-bezier(.16,1,.3,1),ry .3s cubic-bezier(.16,1,.3,1),fill .3s ease}
+  :root[data-corner-style="rounded"] .ws-pn,:root[data-corner-style="rounded"] .ws-ln,:root[data-corner-style="rounded"] .ws-soft{stroke-linejoin:round}
+</style>
+<circle class="ws-dot" cx="30" cy="40" r="2"/><circle class="ws-dot" cx="370" cy="44" r="2"/>
+<circle class="ws-dot" cx="36" cy="236" r="2"/><circle class="ws-dot" cx="372" cy="232" r="2"/>
+<path class="ws-pn" d="M56 108 L56 160 A34 10 0 0 0 124 160 L124 108"/>
+<ellipse class="ws-pn" cx="90" cy="108" rx="34" ry="10"/>
+<path class="ws-ln" d="M56 132 A34 10 0 0 0 124 132"/>
+<line class="ws-ln ws-flow" x1="124" y1="130" x2="168" y2="130"/>
+<polygon class="ws-soft" points="200,98 232,114 200,130 168,114"/>
+<polygon class="ws-pn" points="168,114 200,130 200,164 168,148"/>
+<polygon class="ws-pn" points="200,130 232,114 232,148 200,164"/>
+<path class="ws-ln ws-flow" d="M232 128 L262 105"/>
+<path class="ws-ln ws-flow" d="M232 132 L262 137"/>
+<path class="ws-ln ws-flow" d="M232 138 L262 169"/>
+<rect class="ws-pn ws-pn-sub" x="262" y="92" width="92" height="26" rx="4"/>
+<rect class="ws-pn ws-pn-sub" x="262" y="124" width="92" height="26" rx="4"/>
+<rect class="ws-pn ws-pn-sub" x="262" y="156" width="92" height="26" rx="4"/>
+<rect class="ws-bar ws-r-bar" x="272" y="101" width="50" height="6" rx="2"/>
+<rect class="ws-bar ws-r-bar" x="272" y="133" width="50" height="6" rx="2"/>
+<rect class="ws-bar ws-r-bar" x="272" y="165" width="50" height="6" rx="2"/>
+<circle class="ws-acc" cx="340" cy="104" r="3"/>
+<circle class="ws-amb" cx="340" cy="136" r="3"/>
+<circle class="ws-acc" cx="340" cy="168" r="3"/>
+<rect class="ws-pn ws-pn-pill" x="124" y="204" width="152" height="28" rx="4"/>
+<text class="ws-tx-mono" x="200" y="222" text-anchor="middle">POST /api/v1/auth · 200 OK</text>
+<circle class="ws-thin ws-dash" cx="200" cy="140" r="104" fill="none"/>
+</svg>

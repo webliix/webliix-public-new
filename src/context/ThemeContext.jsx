@@ -153,6 +153,14 @@ export const ThemeProvider = ({ children }) => {
 
     const isDark = activeTheme ? activeTheme.isDark !== false : false;
     root.setAttribute('data-theme-mode', isDark ? 'dark' : 'light');
+    if (activeTheme?.id) {
+      root.setAttribute('data-theme-id', activeTheme.id);
+    }
+    if (customPrimary) {
+      root.setAttribute('data-custom-primary', 'true');
+    } else {
+      root.removeAttribute('data-custom-primary');
+    }
     if (isDark) {
       root.classList.add('dark');
     } else {

@@ -68,6 +68,7 @@ export default function FirstVisitEnquiry() {
   const logoSrc = currentTheme.isDark === false
     ? siteConfig.brand.logoLight
     : siteConfig.brand.logoDark;
+  const isTightLogoSvg = typeof logoSrc === 'string' && logoSrc.endsWith('.svg');
 
   /* show once */
   useEffect(() => {
@@ -205,10 +206,10 @@ export default function FirstVisitEnquiry() {
                         <img
                           src={logoSrc}
                           alt={siteConfig.brand.name}
-                          width="160"
-                          height="44"
+                          width={isTightLogoSvg ? 85 : 160}
+                          height={isTightLogoSvg ? 22 : 44}
                           decoding="async"
-                          className="h-9 sm:h-11 w-auto object-contain"
+                          className={`${isTightLogoSvg ? 'h-[20px] sm:h-[22px] mb-0.5' : 'h-9 sm:h-11'} w-auto object-contain`}
                           draggable={false}
                         />
                         <div className="space-y-2">
@@ -371,10 +372,10 @@ export default function FirstVisitEnquiry() {
                       <img
                         src={logoSrc}
                         alt={siteConfig.brand.name}
-                        width="160"
-                        height="44"
+                        width={isTightLogoSvg ? 85 : 160}
+                        height={isTightLogoSvg ? 22 : 44}
                         decoding="async"
-                        className="h-9 sm:h-11 w-auto object-contain"
+                        className={`${isTightLogoSvg ? 'h-[20px] sm:h-[22px]' : 'h-9 sm:h-11'} w-auto object-contain`}
                         draggable={false}
                       />
 

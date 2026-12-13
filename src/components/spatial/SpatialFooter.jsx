@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Mail, Phone, MapPin, MessageSquare, ShieldCheck, Award, Send, CheckCircle2, Sparkles } from 'lucide-react';
+import { Mail, Award, CheckCircle2 } from 'lucide-react';
 import { siteConfig } from '../../config/siteConfig';
 import { businessConfig } from '../../config/businessConfig';
 import { useTheme } from '../../context/ThemeContext';
@@ -55,6 +55,7 @@ export default function SpatialFooter() {
   const logoSrc = currentTheme.isDark === false
     ? siteConfig.brand.logoLight
     : siteConfig.brand.logoDark;
+  const isTightLogoSvg = typeof logoSrc === 'string' && logoSrc.endsWith('.svg');
 
 
   const socialLinks = [
@@ -88,7 +89,7 @@ export default function SpatialFooter() {
   ];
 
   return (
-    <footer className="relative z-10 border-t border-theme-border/60 glass-spatial mt-0 pt-10 sm:pt-16 pb-10 sm:pb-12 px-4 sm:px-6">
+    <footer className="relative z-10 webliix-footer-surface mt-0 pt-10 sm:pt-16 pb-10 sm:pb-12 px-4 sm:px-6">
       {/* Hidden Netlify detection form */}
       <form name="newsletter-subscribe" data-netlify="true" netlify-honeypot="bot-field" hidden>
         <input type="email" name="email" />
@@ -101,17 +102,21 @@ export default function SpatialFooter() {
         
         {/* Brand Overview, Social Handles & Subscribe Input */}
         <div className="lg:col-span-2 space-y-4">
-          <Link to="/" className="inline-block group space-y-1">
+          <Link to="/" className="inline-flex flex-col items-start group gap-2 pt-0.5 pb-1">
             <img
               src={logoSrc}
               alt={siteConfig.brand.name}
-              width="300"
-              height="86"
+              width={isTightLogoSvg ? 101 : 300}
+              height={isTightLogoSvg ? 26 : 86}
               loading="lazy"
               decoding="async"
-              className="h-16 sm:h-[78px] lg:h-[86px] w-auto object-contain transition-transform group-hover:scale-105"
+              className={`w-auto object-contain transition-transform group-hover:scale-105 ${
+                isTightLogoSvg
+                  ? 'h-[22px] sm:h-[24px] lg:h-[26px]'
+                  : 'h-16 sm:h-[78px] lg:h-[86px]'
+              }`}
             />
-            <span className="block font-mono text-xs font-bold text-theme-primary tracking-wide">
+            <span className="block font-mono text-[11px] sm:text-xs font-bold text-theme-primary tracking-wide">
               {siteConfig.brand.tagline}
             </span>
           </Link>
@@ -240,7 +245,7 @@ export default function SpatialFooter() {
           <ul className="space-y-2 text-xs text-theme-muted">
             <li>
               <Link to="/products" className="hover:text-theme-primary transition-colors flex items-center gap-1 group">
-                <span className="group-hover:translate-x-1 transition-transform font-medium text-emerald-400">Veytable Restaurant Platform</span>
+                <span className="group-hover:translate-x-1 transition-transform font-semibold" style={{ color: 'var(--color-success, #34d399)' }}>Veytable Restaurant Platform</span>
               </Link>
             </li>
             <li>

@@ -1,9 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Helmet } from 'react-helmet-async';
-import { Link } from 'react-router-dom';
 import {
   Briefcase,
-  Users,
   DollarSign,
   CheckCircle2,
   Sparkles,
@@ -13,23 +11,18 @@ import {
   Award,
   ChevronDown,
   MessageCircle,
-  HelpCircle,
   Clock,
-  TrendingUp,
   FileCheck,
   Handshake,
   Send,
   AlertCircle,
-  Wallet,
   Code,
   Laptop,
   Palette,
   Search,
   Globe,
   HeartHandshake,
-  MapPin,
-  FileText,
-  Smile
+  MapPin
 } from 'lucide-react';
 import { siteConfig } from '../config/siteConfig';
 import WebliixCard from '../components/ui/WebliixCard';
@@ -39,23 +32,46 @@ import {
   WebliixTextarea,
   WebliixSelect,
   WebliixCheckbox,
-  WebliixFieldGroup,
-  netlifyEncode
+  WebliixFieldGroup
 } from '../components/ui/WebliixInput';
 import Breadcrumbs from '../components/ui/Breadcrumbs';
-import { submitCareerApplication, submitPublicLead } from '../services/leadService';
+import { fetchActiveJobOpenings, submitCareerApplication } from '../services/leadService';
 import { useAudio } from '../context/AudioContext';
 import { BotShieldFields, useBotProtection } from '../components/ui/BotShieldFields';
+
+function resolveRoleIcon(opening) {
+  const dept = String(opening?.department || '').toLowerCase();
+  const title = String(opening?.title || '').toLowerCase();
+  const type = String(opening?.applicationType || opening?.type || '').toLowerCase();
+  if (type.includes('partner') || title.includes('partner')) return DollarSign;
+  if (dept.includes('design') || title.includes('design') || title.includes('ui/ux')) return Palette;
+  if (dept.includes('marketing') || dept.includes('seo') || title.includes('seo')) return Search;
+  if (dept.includes('backend') || title.includes('full-stack') || title.includes('node')) return Laptop;
+  if (dept.includes('engineering') || title.includes('react') || title.includes('frontend')) return Code;
+  return Briefcase;
+}
+
+function parseRequirementsList(raw) {
+  if (!raw || typeof raw !== 'string') return [];
+  return raw
+    .split(/[;\n|]+/)
+    .map((item) => item.trim())
+    .filter(Boolean);
+}
 
 export default function Careers() {
   const { playSound } = useAudio();
   const botProtection = useBotProtection();
   const [appType, setAppType] = useState('job'); // 'job' | 'partner'
-  const [selectedRole, setSelectedRole] = useState('Frontend React / UI Engineer');
+  const [openRoles, setOpenRoles] = useState([]);
+  const [rolesLoading, setRolesLoading] = useState(true);
+  const [rolesError, setRolesError] = useState('');
+  const [selectedOpeningId, setSelectedOpeningId] = useState(null);
+  const [selectedRole, setSelectedRole] = useState('');
 
   const [formData, setFormData] = useState({
     applicationType: 'Job / Internship Application',
-    position: 'Frontend React / UI Engineer',
+    position: '',
     name: '',
     email: '',
     phone: '',
@@ -69,6 +85,40 @@ export default function Careers() {
     clientLead: '',
     agreementAccepted: false
   });
+
+  useEffect(() => {
+    let active = true;
+    setRolesLoading(true);
+    setRolesError('');
+    fetchActiveJobOpenings()
+      .then((list) => {
+        if (!active) return;
+        setOpenRoles(list);
+        const firstJob = list.find((r) => String(r.applicationType || '').toLowerCase() !== 'partner') || list[0];
+        if (firstJob) {
+          setSelectedRole(firstJob.title);
+          setSelectedOpeningId(firstJob.id);
+          setFormData((prev) => ({
+            ...prev,
+            position: prev.position || firstJob.title,
+          }));
+        } else {
+          setSelectedRole('General Application');
+          setFormData((prev) => ({ ...prev, position: prev.position || 'General Application' }));
+        }
+      })
+      .catch((err) => {
+        if (!active) return;
+        setRolesError(err?.message || 'Unable to load current openings right now.');
+        setFormData((prev) => ({ ...prev, position: prev.position || 'General Application' }));
+      })
+      .finally(() => {
+        if (active) setRolesLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const [formStatus, setFormStatus] = useState('idle'); // idle | submitting | success | error
   const [errorMessage, setErrorMessage] = useState('');
@@ -88,22 +138,31 @@ export default function Careers() {
 
   const handleTypeSwitch = (type) => {
     setAppType(type);
+    const matchingOpening = openRoles.find((r) =>
+      type === 'partner'
+        ? String(r.applicationType || '').toLowerCase() === 'partner'
+        : String(r.applicationType || '').toLowerCase() !== 'partner'
+    );
+    setSelectedOpeningId(matchingOpening?.id || null);
     setFormData(prev => ({
       ...prev,
       applicationType: type === 'job' ? 'Job / Internship Application' : 'Growth & Business Partner Program',
-      position: type === 'job' ? selectedRole : 'Strategic Growth Partner'
+      position: type === 'job' ? (selectedRole || matchingOpening?.title || 'General Application') : (matchingOpening?.title || 'Strategic Growth Partner')
     }));
     playSound('tab');
   };
 
-  const handleRoleSelect = (roleTitle) => {
+  const handleRoleSelect = (role) => {
+    const roleTitle = typeof role === 'string' ? role : role?.title || 'General Application';
+    const isPartner = typeof role === 'object' && String(role?.applicationType || '').toLowerCase() === 'partner';
     setSelectedRole(roleTitle);
+    setSelectedOpeningId(typeof role === 'object' ? role?.id || null : null);
     setFormData(prev => ({
       ...prev,
+      applicationType: isPartner ? 'Growth & Business Partner Program' : 'Job / Internship Application',
       position: roleTitle
     }));
-    setAppType('job');
-    // Scroll to form smoothly
+    setAppType(isPartner ? 'partner' : 'job');
     const formEl = document.getElementById('career-form');
     if (formEl) {
       formEl.scrollIntoView({ behavior: 'smooth' });
@@ -131,7 +190,8 @@ export default function Careers() {
 
     try {
       await submitCareerApplication({
-        jobTitle: formData.position || selectedRole || 'General Candidate',
+        jobOpeningId: selectedOpeningId,
+        jobTitle: formData.position || selectedRole || (appType === 'partner' ? 'Strategic Growth Partner' : 'General Application'),
         applicationType: appType,
         name: formData.name,
         email: formData.email,
@@ -140,11 +200,11 @@ export default function Careers() {
         experience: formData.experience,
         portfolioUrl: formData.portfolioUrl,
         resumeLink: formData.resumeLink,
-        message: appType === 'partner' && formData.clientLead
-          ? `[Partner Pitch] ${formData.message || ''} ${formData.clientLead ? `[Client Lead: ${formData.clientLead}]` : ''}`
-          : formData.message,
+        message: formData.message,
         payoutMethod: formData.payoutMethod,
         payoutDetails: formData.payoutDetails,
+        clientLead: formData.clientLead,
+        agreementAccepted: formData.agreementAccepted,
         ...botProtection.getBotPayload(),
       });
       botProtection.resetProtection();
@@ -158,58 +218,9 @@ export default function Careers() {
     }
   };
 
-  const openRoles = [
-    {
-      id: 'frontend',
-      title: 'Frontend React / UI Engineer',
-      type: 'Full-Time / Internship',
-      location: 'Remote (India)',
-      tag: 'Engineering',
-      icon: Code,
-      desc: 'Build high-performance, spatial web applications using React, Vite, TailwindCSS, and Framer Motion with sub-second loading speeds.',
-      requirements: ['Strong proficiency in React.js, TailwindCSS & modern ES6+', 'Eye for micro-interactions, responsive UI & Core Web Vitals', 'Familiarity with Git and component architecture']
-    },
-    {
-      id: 'fullstack',
-      title: 'Full-Stack Node.js Developer',
-      type: 'Full-Time / Contract',
-      location: 'Remote (India)',
-      tag: 'Backend & APIs',
-      icon: Laptop,
-      desc: 'Architect scalable Node.js/Express backends, RESTful APIs, database schemas (PostgreSQL / MongoDB), and secure payment gateway webhooks.',
-      requirements: ['Hands-on experience with Node.js, Express, REST APIs & SQL/NoSQL', 'Integration experience with Razorpay/Stripe and Auth systems', 'Clean code practices, error handling & automated testing']
-    },
-    {
-      id: 'ui-ux',
-      title: 'UI/UX & Spatial Product Designer',
-      type: 'Contract / Part-Time',
-      location: 'Remote (Global)',
-      tag: 'Design',
-      icon: Palette,
-      desc: 'Create modern spatial interfaces, glassmorphism design tokens, wireframes, and design systems in Figma that elevate brand credibility.',
-      requirements: ['Strong portfolio showcasing web UI design systems in Figma', 'Understanding of responsive grid layouts & accessibility', 'Experience designing high-converting client landing pages']
-    },
-    {
-      id: 'seo-growth',
-      title: 'SEO Specialist & Growth Marketer',
-      type: 'Part-Time / Performance',
-      location: 'Remote (India)',
-      tag: 'Growth Marketing',
-      icon: Search,
-      desc: 'Execute data-driven search dominance campaigns, technical audits, Google Business Profile optimizations, and content silo architectures.',
-      requirements: ['Proven track record in On-Page & Technical SEO ranking', 'Google Business Profile (GMB) optimization expertise', 'Experience with Google Search Console & GA4']
-    },
-    {
-      id: 'partner',
-      title: 'Strategic Growth & Referral Partner',
-      type: 'Revenue Share / Performance',
-      location: 'Remote (Global)',
-      tag: 'Strategic Partner',
-      icon: DollarSign,
-      desc: 'Introduce prospective businesses seeking web development, e-commerce, or enterprise software solutions and earn competitive revenue-share compensation on confirmed project milestones.',
-      requirements: ['Established network of business contacts, founders, or agencies', 'Professional client introduction & coordination', 'Direct milestone-based revenue share distributions']
-    }
-  ];
+  const jobTrackOpenings = openRoles.filter(
+    (r) => String(r.applicationType || '').toLowerCase() !== 'partner'
+  );
 
   const companyPerks = [
     {
@@ -437,75 +448,133 @@ export default function Careers() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {openRoles.map((role) => (
-            <WebliixCard
-              key={role.id}
-              variant="featured"
-              className="p-6 sm:p-8 flex flex-col justify-between space-y-6 border border-theme-border/80 hover:border-theme-primary transition-all duration-300"
+        {rolesLoading ? (
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {[1, 2, 3, 4].map((idx) => (
+              <div
+                key={idx}
+                className="p-6 sm:p-8 theme-rounded-card glass-spatial border border-theme-border/60 animate-pulse space-y-4"
+              >
+                <div className="h-5 w-1/3 bg-theme-primary/20 rounded" />
+                <div className="h-7 w-2/3 bg-theme-border/40 rounded" />
+                <div className="h-16 w-full bg-theme-border/30 rounded" />
+                <div className="h-10 w-36 bg-theme-primary/20 rounded ml-auto" />
+              </div>
+            ))}
+          </div>
+        ) : rolesError ? (
+          <WebliixCard variant="panel" className="p-6 text-center space-y-3 border border-theme-border/70">
+            <p className="text-sm text-theme-muted">{rolesError}</p>
+            <WebliixButton
+              variant="secondary"
+              size="sm"
+              onClick={() => {
+                setRolesLoading(true);
+                setRolesError('');
+                fetchActiveJobOpenings()
+                  .then((list) => setOpenRoles(list))
+                  .catch((err) => setRolesError(err?.message || 'Unable to load current openings right now.'))
+                  .finally(() => setRolesLoading(false));
+              }}
             >
-              <div className="space-y-4">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex items-center gap-3">
-                    <span className="p-3 theme-rounded-card bg-theme-primary/15 border border-theme-primary/30 text-theme-primary">
-                      <role.icon className="w-6 h-6" />
-                    </span>
-                    <div>
-                      <span className="px-2.5 py-0.5 theme-rounded-badge text-[10px] font-mono font-bold uppercase tracking-wider bg-theme-primary/15 text-theme-primary border border-theme-primary/30">
-                        {role.tag}
-                      </span>
-                      <h3 className="text-xl font-display font-bold text-theme-text mt-1">
-                        {role.title}
-                      </h3>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-3 text-xs font-mono text-theme-muted">
-                  <span className="flex items-center gap-1">
-                    <Briefcase className="w-3.5 h-3.5 text-theme-primary" /> {role.type}
-                  </span>
-                  <span>•</span>
-                  <span className="flex items-center gap-1">
-                    <MapPin className="w-3.5 h-3.5 text-theme-primary" /> {role.location}
-                  </span>
-                </div>
-
-                <p className="text-xs sm:text-sm text-theme-muted leading-relaxed">
-                  {role.desc}
-                </p>
-
-                <div className="space-y-2 pt-2 border-t border-theme-border/40">
-                  <span className="text-[11px] font-mono font-bold text-theme-primary uppercase tracking-wider block">
-                    What We Look For:
-                  </span>
-                  <ul className="space-y-1.5 text-xs text-theme-text">
-                    {role.requirements.map((req, j) => (
-                      <li key={j} className="flex items-start gap-2">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-theme-primary shrink-0 mt-0.5" />
-                        <span>{req}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-
-              <div className="pt-4 border-t border-theme-border/60 flex items-center justify-between">
-                <span className="text-[11px] font-mono text-theme-muted">
-                  48-hour response guarantee
-                </span>
-                <WebliixButton
-                  variant="primary"
-                  size="sm"
-                  icon={ArrowUpRight}
-                  onClick={() => handleRoleSelect(role.title)}
+              Retry Loading Roles
+            </WebliixButton>
+          </WebliixCard>
+        ) : openRoles.length === 0 ? (
+          <WebliixCard variant="panel" className="p-8 text-center space-y-3 border border-theme-border/70">
+            <h3 className="text-lg font-display font-bold text-theme-text">
+              No Scheduled Openings Right Now
+            </h3>
+            <p className="text-xs sm:text-sm text-theme-muted max-w-lg mx-auto">
+              You can still submit a general application or join our Strategic Growth Partner Network using the application portal below.
+            </p>
+          </WebliixCard>
+        ) : (
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {openRoles.map((role) => {
+              const RoleIcon = resolveRoleIcon(role);
+              const reqItems = parseRequirementsList(role.requirements);
+              const roleTag = role.department || (role.applicationType === 'partner' ? 'Strategic Partner' : 'Webliix Team');
+              return (
+                <WebliixCard
+                  key={role.id}
+                  variant="featured"
+                  className="p-6 sm:p-8 flex flex-col justify-between space-y-6 border border-theme-border/80 hover:border-theme-primary transition-all duration-300"
                 >
-                  Apply for Role
-                </WebliixButton>
-              </div>
-            </WebliixCard>
-          ))}
-        </div>
+                  <div className="space-y-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-center gap-3">
+                        <span className="p-3 theme-rounded-card bg-theme-primary/15 border border-theme-primary/30 text-theme-primary shrink-0">
+                          <RoleIcon className="w-6 h-6" />
+                        </span>
+                        <div>
+                          <span className="px-2.5 py-0.5 theme-rounded-badge text-[10px] font-mono font-bold uppercase tracking-wider bg-theme-primary/15 text-theme-primary border border-theme-primary/30">
+                            {roleTag}
+                          </span>
+                          <h3 className="text-xl font-display font-bold text-theme-text mt-1">
+                            {role.title}
+                          </h3>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-3 text-xs font-mono text-theme-muted">
+                      <span className="flex items-center gap-1">
+                        <Briefcase className="w-3.5 h-3.5 text-theme-primary" /> {role.type}
+                      </span>
+                      <span>•</span>
+                      <span className="flex items-center gap-1">
+                        <MapPin className="w-3.5 h-3.5 text-theme-primary" /> {role.location}
+                      </span>
+                      {role.experience && (
+                        <>
+                          <span>•</span>
+                          <span>Exp: {role.experience}</span>
+                        </>
+                      )}
+                    </div>
+
+                    {role.description && (
+                      <p className="text-xs sm:text-sm text-theme-muted leading-relaxed">
+                        {role.description}
+                      </p>
+                    )}
+
+                    {reqItems.length > 0 && (
+                      <div className="space-y-2 pt-2 border-t border-theme-border/40">
+                        <span className="text-[11px] font-mono font-bold text-theme-primary uppercase tracking-wider block">
+                          What We Look For:
+                        </span>
+                        <ul className="space-y-1.5 text-xs text-theme-text">
+                          {reqItems.map((req, j) => (
+                            <li key={j} className="flex items-start gap-2">
+                              <CheckCircle2 className="w-3.5 h-3.5 text-theme-primary shrink-0 mt-0.5" />
+                              <span>{req}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="pt-4 border-t border-theme-border/60 flex flex-wrap items-center justify-between gap-3">
+                    <span className="text-[11px] font-mono text-theme-muted">
+                      {role.compensation || '48-hour response guarantee'}
+                    </span>
+                    <WebliixButton
+                      variant="primary"
+                      size="sm"
+                      icon={ArrowUpRight}
+                      onClick={() => handleRoleSelect(role)}
+                    >
+                      {role.applicationType === 'partner' ? 'Join as Partner' : 'Apply for Role'}
+                    </WebliixButton>
+                  </div>
+                </WebliixCard>
+              );
+            })}
+          </div>
+        )}
       </section>
 
       {/* HIRING PROCESS */}
@@ -653,14 +722,19 @@ export default function Careers() {
                     name="position"
                     required
                     value={formData.position}
-                    onChange={handleInputChange}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      const match = jobTrackOpenings.find((r) => r.title === val);
+                      setSelectedOpeningId(match?.id || null);
+                      setFormData((prev) => ({ ...prev, position: val }));
+                    }}
                   >
-                    <option value="Frontend React / UI Engineer">Frontend React / UI Engineer</option>
-                    <option value="Full-Stack Node.js Developer">Full-Stack Node.js Developer</option>
-                    <option value="UI/UX & Spatial Product Designer">UI/UX & Spatial Product Designer</option>
-                    <option value="SEO Specialist & Growth Marketer">SEO Specialist & Growth Marketer</option>
-                    <option value="Frontend Engineering Intern">Frontend Engineering Intern</option>
-                    <option value="General Technical Inquiries">General Technical Inquiries / Other</option>
+                    {jobTrackOpenings.map((r) => (
+                      <option key={r.id} value={r.title}>
+                        {r.title}
+                      </option>
+                    ))}
+                    <option value="General Technical Inquiries / Other">General Technical Inquiries / Other</option>
                   </WebliixSelect>
                 </WebliixFieldGroup>
               ) : (
